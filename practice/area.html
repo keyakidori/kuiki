@@ -210,7 +210,7 @@ function draw(){
     g.style.gridTemplateColumns=w?Array.from({length:col(w.width)},(_,i)=>w.even&&i%3===2?'4px':'minmax(34px,1fr)').join(' '):`repeat(${s.cols},minmax(0,1fr))`;
     if(w&&w.even)for(let n=1;n<=w.width/2;n++){const h=el('h3',{textContent:'階段'+(w.from/2+n)});h.style.gridArea=`1/${n*3-2}/2/span 2`;if(w.from+n*2<=w.last)g.append(h)}
     g.append(...s.rooms.map((r,i)=>{
-      const k=seeing(r),state=k.color==='赤'?'訪問しない':r.state||'まだ',ago=since(r.met,today),b=el('button',{type:'button',className:`room c-${k.color}${k.mark&&' m-'+k.mark}${Number(r.room)>999?' four':''}${only&&!k.mark?' off':''}`,onclick:()=>openRoom(r)},el('b',{textContent:r.room}),el('i',{textContent:k.mark+(r.note?'＊':'')}),el('span',{textContent:state}),el('em',{className:ago[1].endsWith('年')?'long':'',textContent:w&&(px/w.width<72||w.width>8)?ago[1]:ago[0]}));
+      const k=seeing(r),state=k.color==='赤'?'訪問しない':r.state||'まだ',ago=since(r.met,today),b=el('button',{type:'button',className:`room c-${k.color}${k.mark&&' m-'+k.mark}${Number(r.room)>999?' four':''}${ban(r)||only&&!k.mark?' off':''}`,onclick:()=>openRoom(r)},el('b',{textContent:r.room}),el('i',{textContent:k.mark+(r.note?'＊':'')}),el('span',{textContent:state}),el('em',{className:ago[1].endsWith('年')?'long':'',textContent:w&&(px/w.width<72||w.width>8)?ago[1]:ago[0]}));
       b.setAttribute('aria-label',`${r.room} ${state} ${k.mark}${r.note?' 情報あり':''} 最後に会えてから ${ago[0]}`);
       if(w){b.style.gridColumn=col(w.at(r)-w.from);b.style.gridRow=top-fl(r)+2}else if(i&&fl(r)!==fl(s.rooms[i-1]))b.style.gridColumnStart=1;
       return b}));
@@ -349,7 +349,7 @@ async function read(k,again){
 let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){wide=innerWidth;draw()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 // 新しい画面が公開されていたら、アドレスを変えずに読み直す。書いている途中や、部屋を開いているときは待つ
-const VERSION='a448b543';
+const VERSION='6d5dc781';
 async function renew(){
   try{
     const r=await fetch(location.pathname+location.search,{cache:'reload'}),v=((r.ok?await r.text():'').match(/const VERSION='(\w+)'/)||[])[1];
