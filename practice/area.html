@@ -121,7 +121,7 @@ a.go{display:block;text-align:center;padding:12px;border:1px solid #1a5fd0;borde
 </section>
 <section id="buildings"><h2 id="aname"></h2><div class="chips" id="sheets" role="group" aria-label="シート"></div>
   <div class="seg" id="view" role="group" aria-label="建物の選び方" style="margin:10px 0"><button type="button" data-v="list">一覧で選ぶ</button><button type="button" data-v="map">地図で選ぶ</button></div>
-  <div id="mapbox" hidden><div id="field"></div><p class="key">上で選んだ種類の棟だけが出ます。「すべて」を押すと、全部の棟が出ます。丸を押すと棟をひらけます。大きくすると数字と名前が出ます。数字は、その棟の<span class="k-■">■</span>最優先の部屋数です。<span class="sw p2"></span>半分以上が■　<span class="sw p1"></span>■がある　<span class="sw p0"></span>■なし　<span class="sw" style="background:#c62017"></span>訪問禁止など</p></div><div class="list" id="blist"></div></section>
+  <div id="mapbox" hidden><div id="field"></div><p class="key"><b>丸の色</b>は、先に訪ねたい「最優先」の部屋の多さです。<br><span><span class="sw p2"></span>多い（部屋の半分以上）</span><span><span class="sw p1"></span>少しある</span><span><span class="sw p0"></span>ない</span><span><span class="sw" style="background:#c62017"></span>訪問禁止など</span><br>地図を大きくすると、最優先の部屋の数と棟の名前が出ます。丸を押すと棟をひらけます。上で選んだ種類の棟だけが出ます。</p></div><div class="list" id="blist"></div></section>
 <section id="building" hidden>
   <div class="bar"><button type="button" id="back">‹ 建物を選ぶ</button><h2 id="bname" style="margin:0"></h2></div>
   <div class="bar"><span id="lot"></span><a class="map" id="map" target="_blank" rel="noopener">地図で開く</a></div>
@@ -149,8 +149,17 @@ const DEMO={"ok":true,"today":"","states":["会えた","手紙投函","不在"],
 // ログインした端末に残す鍵。招待のリンク（#i=）は、暗証番号だけで入り直せるように控えておく
 const store={get(k){try{return localStorage.getItem('kuiki-practice-'+k)||''}catch{return''}},set(k,v){try{v?localStorage.setItem('kuiki-practice-'+k,v):localStorage.removeItem('kuiki-practice-'+k)}catch{}}};
 let token=store.get('t'),me=null,invite=(location.hash.match(/^#i=(\w+)$/)||['',''])[1]||store.get('i');
-const send=(q,ms)=>fetch(API,{method:'POST',credentials:'omit',signal:ms?AbortSignal.timeout(ms):undefined,body:JSON.stringify({t:token,...q})}).then(r=>r.json()).then(j=>{
-  if(!j.ok){const e=Error(j.error&&j.error!=='server'?j.error:'うまくいきませんでした。もう一度お試しください');e.login=!!j.login;if(e.login)gate(token?'もう一度ログインしてください':'');throw e}return j});
+// 混んでいて受け付けてもらえなかったときは、少しずつ待って自動でやり直す。記入には番号を付けるので、二重には書かれない
+const once=(q,ms)=>fetch(API,{method:'POST',credentials:'omit',signal:ms?AbortSignal.timeout(ms):undefined,body:JSON.stringify({t:token,...q})}).then(r=>r.text()).then(t=>{try{return JSON.parse(t)}catch{return{ok:false,busy:true,error:'混み合っています。少し待って、もう一度お試しください'}}});
+async function send(q,ms){
+  if(q.do==='visit'||q.do==='undo')q={...q,id:Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('')};
+  const again=!/^(login|copy|invite|again)$/.test(q.do);
+  for(let n=1;;n++){
+    const j=await once(q,ms);if(j.ok)return j;
+    if(j.busy&&again&&n<7){await new Promise(k=>setTimeout(k,(1000+Math.random()*2000)*Math.min(n,3)));continue}
+    const e=Error(j.error&&j.error!=='server'?j.error:'うまくいきませんでした。もう一度お試しください');e.login=!!j.login;if(e.login)gate(token?'もう一度ログインしてください':'');throw e;
+  }
+}
 /*RULES 計算式と条件付き書式と同じ決まり。simulate.js もここを読む*/
 const DAY=864e5;
 const plus=(d,n)=>{const e=new Date(d.getFullYear(),d.getMonth()+n+1,0).getDate();return new Date(d.getFullYear(),d.getMonth()+n,Math.min(d.getDate(),e))};
@@ -488,7 +497,7 @@ $('recopy').onclick=async e=>{if(!confirm('実データを本番から写し直�
 let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){wide=innerWidth;draw()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 // 新しい画面が公開されていたら、アドレスを変えずに読み直す。書いている途中や、部屋を開いているときは待つ
-const VERSION='7c68e843';
+const VERSION='caa6e40e';
 async function renew(){
   try{
     const r=await fetch(location.pathname+location.search,{cache:'reload'}),v=((r.ok?await r.text():'').match(/const VERSION='(\w+)'/)||[])[1];
