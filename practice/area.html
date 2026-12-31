@@ -43,6 +43,11 @@ h2{font-size:20px;margin:18px 0 6px}
 .whole.small .room{min-height:58px;padding:4px 0;text-align:center;border-radius:7px}.whole.small .room b{font-size:15px;padding:0}.whole.small .room span{display:none}.whole.small .room i{position:static;display:block;height:20px;font-size:14px}.whole.small h3{font-size:13px}
 .key span{white-space:nowrap}
 .sw{display:inline-block;width:1em;height:1em;border:1px solid #8a929c;border-radius:3px;vertical-align:-2px;margin:0 4px 0 10px}
+/* ねらう部屋の色。区域表の文字の色と同じ（■ #ff00ff、▲ #ff9900、● #9fc5e8）。番号は読めるように少し濃くする */
+.room.m-■{border:3px solid #ff00ff;background:#ffe3ff}.room.m-▲{border:3px solid #ff9900;background:#fff1dc}.room.m-●{border:3px solid #9fc5e8;background:#eef6fd}
+.m-■ b{color:#b800b8}.m-▲ b{color:#a85f00}
+.k-■,.m-■ i{color:#ff00ff}.k-▲,.m-▲ i{color:#ff9900}.k-●,.m-● i{color:#6fa8dc}
+.n>span{margin-left:8px}
 .off{opacity:.28}
 #sheet{position:fixed;inset:auto 0 0;background:#fff;border-top:2px solid #1b1f24;padding:14px 16px 20px;max-height:85vh;overflow:auto;box-shadow:0 -6px 24px #0003}
 #sheet>div{max-width:680px;margin:0 auto}
@@ -67,7 +72,7 @@ a.go{display:block;text-align:center;padding:12px;border:1px solid #1a5fd0;borde
   <div class="bar"><div class="seg" id="order" role="group" aria-label="部屋の並び"><button type="button" data-o="stair">階段ごと</button><button type="button" data-o="floor">1棟まとめて</button></div>
   <button type="button" id="only" aria-pressed="false">訪ねる部屋だけ目立たせる</button></div>
   <div class="stairs" id="rooms"></div>
-  <p class="key">■最優先　▲優先　●早期　＊情報あり。<br><span><span class="sw c-オレンジ"></span>会えた</span><span><span class="sw c-水色"></span>不在</span><span><span class="sw c-青"></span>手紙投函</span><span><span class="sw c-赤"></span>訪問しない</span></p>
+  <p class="key"><span class="k-■">■</span>最優先　<span class="k-▲">▲</span>優先　<span class="k-●">●</span>早期　＊情報あり。<br><span><span class="sw c-オレンジ"></span>会えた</span><span><span class="sw c-水色"></span>不在</span><span><span class="sw c-青"></span>手紙投函</span><span><span class="sw c-赤"></span>訪問しない</span></p>
 </section>
 </main>
 <div id="sheet" role="dialog" aria-modal="false" aria-labelledby="rname" hidden><div>
@@ -127,7 +132,7 @@ function draw(){
   if(!building){
     $('aname').textContent=areas.find(a=>a.k===area).name;
     const g=new Map();rooms.filter(r=>r.k===area).forEach(r=>{const k=r.sheet+'|'+r.addr;g.set(k,[...(g.get(k)||[]),r])});
-    $('blist').replaceChildren(...[...g].map(([k,l])=>{const c=count(l);return el('button',{type:'button',onclick(){building=k;draw();scrollTo(0,0)}},el('span',{},el('b',{textContent:l[0].building}),el('small',{textContent:`${l[0].sheet}・${l.length}部屋`})),el('span',{className:'n',textContent:`■${c['■']} ▲${c['▲']} ●${c['●']}`}))}));
+    $('blist').replaceChildren(...[...g].map(([k,l])=>{const c=count(l);return el('button',{type:'button',onclick(){building=k;draw();scrollTo(0,0)}},el('span',{},el('b',{textContent:l[0].building}),el('small',{textContent:`${l[0].sheet}・${l.length}部屋`})),el('span',{className:'n'},...['■','▲','●'].map(m=>el('span',{},el('span',{className:'k-'+m,textContent:m}),c[m]))))}));
     return;
   }
   const l=rooms.filter(r=>r.sheet+'|'+r.addr===building);
@@ -142,7 +147,7 @@ function draw(){
     g.style.gridTemplateColumns=w?Array.from({length:col(w.width)},(_,i)=>w.even&&i%3===2?'4px':'minmax(34px,1fr)').join(' '):`repeat(${s.cols},minmax(0,1fr))`;
     if(w&&w.even)for(let n=1;n<=w.width/2;n++){const h=el('h3',{textContent:'階段'+(w.from/2+n)});h.style.gridArea=`1/${n*3-2}/2/span 2`;if(w.from+n*2<=w.last)g.append(h)}
     g.append(...s.rooms.map((r,i)=>{
-      const k=seeing(r),state=k.color==='赤'?'訪問しない':r.state||'まだ',b=el('button',{type:'button',className:`room c-${k.color}${only&&!k.mark?' off':''}`,onclick:()=>openRoom(r)},el('b',{textContent:r.room}),el('i',{textContent:k.mark+(r.note?'＊':'')}),el('span',{textContent:state}));
+      const k=seeing(r),state=k.color==='赤'?'訪問しない':r.state||'まだ',b=el('button',{type:'button',className:`room c-${k.color}${k.mark&&' m-'+k.mark}${only&&!k.mark?' off':''}`,onclick:()=>openRoom(r)},el('b',{textContent:r.room}),el('i',{textContent:k.mark+(r.note?'＊':'')}),el('span',{textContent:state}));
       b.setAttribute('aria-label',`${r.room} ${state} ${k.mark}${r.note?' 情報あり':''}`);
       if(w){b.style.gridColumn=col(Number(r.room)%100-w.from);b.style.gridRow=top-fl(r)+2}else if(i&&fl(r)!==fl(s.rooms[i-1]))b.style.gridColumnStart=1;
       return b}));
@@ -185,7 +190,7 @@ document.addEventListener('visibilitychange',async()=>{if(!API||document.hidden|
 let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){wide=innerWidth;draw()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 // ブラウザに残った古い画面を開いたときは、新しい画面に替える
-const VERSION='847cf411';
+const VERSION='3590e90b';
 fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=(t.match(/const VERSION='(\w+)'/)||[])[1];if(v&&v!==VERSION&&!location.search.includes(v))location.replace('?v='+v)}).catch(()=>{});
 (async()=>{
   let j=null;
