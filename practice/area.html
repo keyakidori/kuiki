@@ -309,7 +309,7 @@ document.addEventListener('visibilitychange',()=>{if(API&&!document.hidden&&got.
 async function read(k,again){
   if(!API||reading.has(k)||got.has(k)&&!again||again&&waiting)return;
   const n=writes;reading.add(k);failed.delete(k);
-  try{const j=await(await fetch(API+'?do=list&k='+k+(CODE&&'&c='+CODE),{credentials:'omit'})).json();if(!j.ok)throw 0;
+  try{const j=await(await fetch(API+'?do=list&k='+k+(CODE&&'&code='+CODE),{credentials:'omit'})).json();if(!j.ok)throw 0;
     // 読んでいる間に記入したときは、古い内容で上書きしない
     if(!got.has(k)||n===writes){take(j);if(k===area&&room)shut()}}
   catch(e){if(!got.has(k))failed.add(k);if(!got.size)throw e}
@@ -318,7 +318,7 @@ async function read(k,again){
 let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){wide=innerWidth;draw()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 // ブラウザに残った古い画面を開いたときは、新しい画面に替える
-const VERSION='613b0362';
+const VERSION='12eef1bc';
 fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=(t.match(/const VERSION='(\w+)'/)||[])[1];if(v&&v!==VERSION&&!location.search.includes(v))location.replace('?v='+v+location.hash)}).catch(()=>{});
 (async()=>{
   let ok=false;area=CODE?'real':'danchi';
