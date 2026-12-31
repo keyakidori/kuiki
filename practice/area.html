@@ -53,7 +53,7 @@ h2{font-size:20px;margin:18px 0 6px}
 #field{height:min(68vh,620px);border:1px solid #c5cad1;border-radius:12px;z-index:0}
 .p2{background:#ff4dff}.p1{background:#ffd0ff}.p0{background:#e3e6ea}
 .pin{display:grid!important;place-items:center}.pin i{display:grid;place-items:center;width:100%;height:100%;border:2px solid #7a007a;border-radius:50%;font:700 13px/1 system-ui,sans-serif;color:#1b1f24;box-shadow:0 1px 3px #0005}
-.pin .p0{border-color:#8a929c}.pin .no{background:#c62017;border-color:#7a0d07;color:#fff}
+.pin .pl{background:#1a5fd0;border-color:#0d3d8f;color:#fff}.pin .p0{border-color:#8a929c}.pin .no{background:#c62017;border-color:#7a0d07;color:#fff}
 #door,#admin{max-width:680px}#door form,#admin form{display:grid;gap:14px;margin:14px 0}#door form[hidden]{display:none}label{display:block}label input:not([type=checkbox]){display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:12px;font:inherit;border:1px solid #8a929c;border-radius:10px}label[hidden]{display:none}.check input{width:22px;height:22px;vertical-align:middle}button.main{background:#1a5fd0;color:#fff;border-color:#1a5fd0;font-weight:700}#door>p{white-space:pre-line}select{font:inherit;padding:8px;border-radius:10px}#mebar{font-size:15px}
 .person{border:1px solid #c5cad1;border-radius:10px;background:#fff;padding:10px 14px}.person .bar{margin:6px 0 0}#invited{margin:12px 0;padding:12px 14px;border-radius:10px;background:#e3f4e3;overflow-wrap:anywhere}
 #log div{padding:8px 0;border-bottom:1px solid #dfe3e8}#log small{color:#4a525c}
@@ -117,11 +117,11 @@ a.go{display:block;text-align:center;padding:12px;border:1px solid #1a5fd0;borde
   <h2>外国語をさがす</h2>
   <div class="chips" id="tongues" role="group" aria-label="言語"></div>
   <p id="langsay" role="status"></p>
-  <div class="list" id="langlist"></div>
 </section>
-<section id="buildings"><h2 id="aname"></h2><div class="chips" id="sheets" role="group" aria-label="シート"></div>
+<section id="buildings"><h2 id="aname"></h2><div class="chips" id="sheets" role="group" aria-label="シート"></div></section>
+<section id="pick">
   <div class="seg" id="view" role="group" aria-label="建物の選び方" style="margin:10px 0"><button type="button" data-v="list">一覧で選ぶ</button><button type="button" data-v="map">地図で選ぶ</button></div>
-  <div id="mapbox" hidden><div id="field"></div><p class="key"><b>丸の色</b>は、先に訪ねたい「最優先」の部屋の多さです。<br><span><span class="sw p2"></span>多い（部屋の半分以上）</span><span><span class="sw p1"></span>少しある</span><span><span class="sw p0"></span>ない</span><span><span class="sw" style="background:#c62017"></span>訪問禁止など</span><br>地図を大きくすると、最優先の部屋の数と棟の名前が出ます。丸を押すと棟をひらけます。上で選んだ種類の棟だけが出ます。</p></div><div class="list" id="blist"></div></section>
+  <div id="mapbox" hidden><div id="field"></div><p class="key" id="langkey" hidden>青い丸の数字は、選んだ言語の部屋の数です。<span><span class="sw" style="background:#c62017"></span>訪問禁止など</span><br>地図を大きくすると、数と棟の名前が出ます。丸を押すと、部屋番号が見え、棟をひらけます。</p><p class="key" id="mapkey"><b>丸の色</b>は、先に訪ねたい「最優先」の部屋の多さです。<br><span><span class="sw p2"></span>多い（部屋の半分以上）</span><span><span class="sw p1"></span>少しある</span><span><span class="sw p0"></span>ない</span><span><span class="sw" style="background:#c62017"></span>訪問禁止など</span><br>地図を大きくすると、最優先の部屋の数と棟の名前が出ます。丸を押すと棟をひらけます。</p></div><div class="list" id="blist"></div><div class="list" id="langlist"></div></section>
 <section id="building" hidden>
   <div class="bar"><button type="button" id="back">‹ 建物を選ぶ</button><h2 id="bname" style="margin:0"></h2></div>
   <div class="bar"><span id="lot"></span><a class="map" id="map" target="_blank" rel="noopener">地図で開く</a></div>
@@ -233,7 +233,7 @@ const open_=(j,at)=>[].concat(...j.buildings.map(b=>{const rule=(j.rules||{})[b.
 const $=i=>document.getElementById(i),el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
 const date=d=>d?`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`:'なし';
 const ALL='すべて';
-let lang='',langTop=0,view='list',field=null,fitted='',today,areas=[],rooms=[],area,sheet={},building=null,order='stair',only=false,room=null,writes=0,waiting=0,line=Promise.resolve();
+let lang='',langTop=0,view='list',field=null,fitted='',want='',today,areas=[],rooms=[],area,sheet={list:{},map:{}},building=null,order='stair',only=false,room=null,writes=0,waiting=0,line=Promise.resolve();
 const got=new Set(),reading=new Set(),failed=new Set();
 function take(j){
   const t=j.today?j.today.split('/').map(Number):null,n=new Date();
@@ -243,6 +243,7 @@ function take(j){
   areas=j.areas.filter(a=>isReal(a.k)===(!!CODE&&!!API));rooms=rooms.filter(r=>!ks.has(r.k)).concat(l);ks.forEach(k=>got.add(k));area??=areas[0].k;
 }
 // 入ってはいけない棟。注意書きに「訪問禁止」「入らない」とあるもの
+const inArea=r=>area===ALL||r.k===area;
 const ban=r=>r.memo.some(t=>/訪問禁止|入らない/.test(t))&&(r.memo.some(t=>/訪問禁止/.test(t))?'訪問禁止':'入らない棟');
 const seeing=r=>look(r.state,r.seen,r.note,today,r.mode,r.red);
 const count=l=>{const c={'■':0,'▲':0,'●':0};l.forEach(r=>{const m=!ban(r)&&seeing(r).mark;if(m)c[m]++});return c};
@@ -251,20 +252,23 @@ function draw(){
   $('today').textContent=today?date(today):'読んでいます…';
   // 区域の種類と「外国語をさがす」を、1つのメニューに並べる
   const menu=(text,on,onclick)=>{const b=el('button',{type:'button',textContent:text,onclick});b.setAttribute('aria-pressed',on);return b};
-  $('areas').replaceChildren(...areas.map(a=>menu(a.name.replace('実データ：',''),!lang&&a.k===area,()=>{area=a.k;building=null;lang='';shut();read(area);draw()})),menu('外国語をさがす',!!lang,()=>{lang=ALL;building=null;shut();areas.forEach(a=>read(a.k));draw()}));
+  // 「すべて」は、4つの種類をまとめて出す
+  $('areas').replaceChildren(menu(ALL,!lang&&area===ALL,()=>{area=ALL;building=null;lang='';shut();read(ALL);draw()}),...areas.map(a=>menu(a.name.replace('実データ：',''),!lang&&a.k===area,()=>{area=a.k;building=null;lang='';shut();read(area);draw()})),menu('外国語をさがす',!!lang,()=>{lang=ALL;building=null;shut();areas.forEach(a=>read(a.k));draw()}));
   $('mebar').hidden=!me||!!building;$('mename').textContent=me?me.name+'さん':'';$('toadmin').hidden=!me?.admin;
-  $('areas').hidden=$('daybar').hidden=$('title').hidden=!!building;$('buildings').hidden=!!(building||lang);$('lang').hidden=!lang||!!building;
-  const from=building?rooms.filter(r=>r.sheet+'|'+r.addr===building):lang?[]:rooms.filter(r=>r.k===area&&(!sheet[area]||sheet[area]===ALL||r.sheet===sheet[area]));$('camp').hidden=!from.some(r=>r.mode==='キャンペーン');
+  $('areas').hidden=$('daybar').hidden=$('title').hidden=!!building;$('buildings').hidden=!!(building||lang);$('pick').hidden=!!building;$('langlist').hidden=!lang||view==='map';$('langkey').hidden=!lang;$('mapkey').hidden=!!lang;$('lang').hidden=!lang||!!building;
+  $('view').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
+  const from=building?rooms.filter(r=>r.sheet+'|'+r.addr===building):lang?[]:rooms.filter(r=>inArea(r)&&(!sheet[view][area]||sheet[view][area]===ALL||r.sheet===sheet[view][area]));$('camp').hidden=!from.some(r=>r.mode==='キャンペーン');
   if(lang&&!building){drawLang();return}
  $('building').hidden=!building;
   if(!building){
-    const ok=got.has(area);$('aname').textContent=areas.find(a=>a.k===area).name.replace('実データ：','')+(ok?`　訪ねる部屋 ${sum(rooms.filter(r=>r.k===area))}`:'');$('sheets').hidden=$('view').hidden=!ok;
-    if(!ok){$('mapbox').hidden=true;$('blist').hidden=false;$('blist').replaceChildren(failed.has(area)?el('button',{type:'button',textContent:'読めませんでした。押すと、もう一度読みます',onclick(){read(area);draw()}}):el('p',{textContent:'部屋を読んでいます…'}));return}
-    const here=rooms.filter(r=>r.k===area),names=[...new Set(here.map(r=>r.sheet))],now=sheet[area]??=names[0];
-    $('sheets').replaceChildren(...(names.length>1?[...names,ALL]:names).map(n=>{const b=el('button',{type:'button',textContent:n.replace(/^.*｜/,''),onclick(){sheet[area]=n;draw()}});b.setAttribute('aria-pressed',n===now);return b}));
+    const need=area===ALL?areas.map(a=>a.k):[area],ok=need.every(k=>got.has(k)),bad=need.some(k=>failed.has(k));
+    $('aname').textContent=(area===ALL?'すべての種類':areas.find(a=>a.k===area).name.replace('実データ：',''))+(ok?`　訪ねる部屋 ${sum(rooms.filter(inArea))}`:'');$('sheets').hidden=$('view').hidden=!ok;
+    if(!ok){$('mapbox').hidden=true;$('blist').hidden=false;$('blist').replaceChildren(bad?el('button',{type:'button',textContent:'読めませんでした。押すと、もう一度読みます',onclick(){need.forEach(k=>got.has(k)||read(k));draw()}}):el('p',{textContent:'部屋を読んでいます…'}));return}
+    const here=rooms.filter(inArea),names=area===ALL?[]:[...new Set(here.map(r=>r.sheet))],now=sheet[view][area]??=view==='map'||area===ALL?ALL:names[0]; // 地図は、はじめに全部の棟を出す
+    $('sheets').replaceChildren(...(names.length>1?[...names,ALL]:names).map(n=>{const b=el('button',{type:'button',textContent:n.replace(/^.*｜/,''),onclick(){sheet[view][area]=n;draw()}});b.setAttribute('aria-pressed',n===now);return b}));
     const g=new Map();here.filter(r=>now===ALL||r.sheet===now).forEach(r=>{const k=r.sheet+'|'+r.addr;g.set(k,[...(g.get(k)||[]),r])});
-    $('view').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));$('blist').hidden=view==='map';$('mapbox').hidden=view!=='map';
-    if(view==='map'){drawMap(here,now);return}
+    $('blist').hidden=view==='map';$('mapbox').hidden=view!=='map';
+    if(view==='map'){drawMap(here.filter(r=>now===ALL||r.sheet===now),area+'|'+now);return}
     $('blist').replaceChildren(...[...g].map(([k,l])=>{const c=count(l),map=el('a',{className:'map',href:mapUrl(l[0].place,l[0].lot),target:'_blank',rel:'noopener',textContent:'地図'});map.setAttribute('aria-label',l[0].building+'を地図で開く');return el('div',{className:'line'},el('button',{type:'button',onclick(){building=k;draw();scrollTo(0,0)}},el('span',{},el('b',{textContent:l[0].building},...(ban(l[0])?[el('span',{className:'tag',textContent:ban(l[0])})]:[])),el('small',{textContent:`${l[0].lot}・${l.length}部屋`})),el('span',{className:'n'},...['■','▲','●'].map(m=>el('span',{},el('span',{className:'k-'+m,textContent:m}),c[m])))),map)}));
     return;
   }
@@ -302,6 +306,8 @@ function drawLang(){
   const g=new Map();all.filter(hit).forEach(r=>{const k=r.sheet+'|'+r.addr;g.has(k)?g.get(k).push(r):g.set(k,[r])});
   const wait=from.filter(a=>reading.has(a.k)&&!got.has(a.k)),bad=from.filter(a=>failed.has(a.k));
   $('langsay').replaceChildren(`${g.size}棟・${all.filter(hit).length}部屋`+(wait.length?`　（${wait.map(a=>a.name.replace('実データ：','')).join('、')}を読んでいます…）`:''),...bad.map(a=>el('button',{type:'button',textContent:`${a.name.replace('実データ：','')}を読めませんでした。もう一度読む`,onclick(){read(a.k);draw()}})));
+  $('view').hidden=false;$('blist').hidden=true;$('mapbox').hidden=view!=='map';
+  if(view==='map'){drawMap(all.filter(hit),`外国語|${lang}|${from.filter(a=>got.has(a.k)).length}`);return}
   $('langlist').replaceChildren(...[...g].map(([k,l])=>{
     const map=el('a',{className:'map',href:mapUrl(l[0].place,l[0].lot),target:'_blank',rel:'noopener',textContent:'地図'});map.setAttribute('aria-label',l[0].building+'を地図で開く');
     return el('div',{className:'line'},el('button',{type:'button',onclick(){langTop=scrollY;area=l[0].k;building=k;draw();scrollTo(0,0)}},el('span',{},el('b',{textContent:l[0].building},...(ban(l[0])?[el('span',{className:'tag',textContent:ban(l[0])})]:[])),el('small',{textContent:`${l[0].lot}・${areas.find(a=>a.k===l[0].k).name.replace('実データ：','')}`}),
@@ -344,25 +350,25 @@ async function gsiMap(){
     if(fit.length)map.fitBounds(fit,{padding:[24,24],maxZoom:18});
   }};
 }
-async function drawMap(here,now){
-  let m;
+// l は出す部屋、key は何を出しているか（地図を待つ間に選び直したら、古い方は出さない）
+async function drawMap(rooms_,key){
+  let m;want=key;
   try{
     if(!ready){$('field').textContent='地図を読んでいます…';ready=noGoogle?gsiMap():googleMap().catch(()=>{noGoogle=true;return gsiMap()})}
     m=await ready;
   }catch{ready=null;$('field').textContent='地図を読めませんでした。電波のよい所で、もう一度押してください。';return}
-  if(view!=='map'||building||lang||here[0]?.k!==area||now!==sheet[area])return;
+  if(view!=='map'||building||want!==key)return;
   field=m.map;
-  // 選んだ種類（シート）の棟だけを出す。「すべて」なら全部
-  const g=new Map();here.filter(r=>now===ALL||r.sheet===now).forEach(r=>{const k=r.sheet+'|'+r.addr;g.has(k)?g.get(k).push(r):g.set(k,[r])});
+  const g=new Map();rooms_.forEach(r=>{const k=r.sheet+'|'+r.addr;g.has(k)?g.get(k).push(r):g.set(k,[r])});
   const list=[];
   for(const[k,l]of g){
     const at=geo(l[0].place);if(!at)continue;
-    const c=count(l),big=c['■'],open=()=>{building=k;draw();scrollTo(0,0)};
-    const pop=el('div',{className:'pop'},el('b',{textContent:l[0].building}),el('div',{textContent:l[0].lot}),...(l[0].memo.length?[el('div',{style:ban(l[0])?'color:#c62017;font-weight:700':'',textContent:l[0].memo.join(' ')})]:[]),el('div',{textContent:`${l.length}部屋　■${c['■']} ▲${c['▲']} ●${c['●']}`}),el('button',{type:'button',textContent:'この棟をひらく',onclick:open}),el('a',{className:'map',href:mapUrl(l[0].place,l[0].lot),target:'_blank',rel:'noopener',textContent:'Googleマップで開く'}));
-    list.push({at,pop,size:big>99?34:28,name:l[0].building,short:l[0].building.replace(/^.*団地/,''),cls:'pin',html:ban(l[0])?'<i class="no">禁</i>':`<i class="p${big*2>=l.length?2:big?1:0}">${big}</i>`});
+    const c=count(l),big=c['■'],open=()=>{langTop=scrollY;if(lang)area=l[0].k;building=k;draw();scrollTo(0,0)};
+    const pop=el('div',{className:'pop'},el('b',{textContent:l[0].building}),el('div',{textContent:l[0].lot}),...(l[0].memo.length?[el('div',{style:ban(l[0])?'color:#c62017;font-weight:700':'',textContent:l[0].memo.join(' ')})]:[]),...(lang?[...l.slice(0,8).map(r=>el('div',{},el('b',{textContent:r.room}),` ${langs(r.note).join('・')}${/拒否/.test(r.note)?'（訪問拒否）':''}`)),...(l.length>8?[`ほか${l.length-8}部屋`]:[])]:[el('div',{textContent:`${l.length}部屋　■${c['■']} ▲${c['▲']} ●${c['●']}`})]),el('button',{type:'button',textContent:'この棟をひらく',onclick:open}),el('a',{className:'map',href:mapUrl(l[0].place,l[0].lot),target:'_blank',rel:'noopener',textContent:'Googleマップで開く'}));
+    list.push({at,pop,size:big>99?34:28,name:l[0].building,short:l[0].building.replace(/^.*団地/,''),cls:'pin',html:ban(l[0])?'<i class="no">禁</i>':lang?`<i class="pl">${l.length}</i>`:`<i class="p${big*2>=l.length?2:big?1:0}">${big}</i>`});
   }
   // 棟から戻ったときは、見ていた場所のままにする
-  const fit=fitted===area+now?[]:list.map(p=>p.at);fitted=area+now;
+  const fit=fitted===key?[]:list.map(p=>p.at);fitted=key;
   m.show(list,fit);
 }
 // 1棟が画面の幅に入らないときは、階段の切れ目で2段以上に分ける
@@ -426,14 +432,15 @@ $('view').onclick=e=>{if(e.target.dataset.v){view=e.target.dataset.v;draw();if(v
 $('only').onclick=()=>{only=!only;draw()};
 $('move').onclick=e=>{const d=+e.target.dataset.d;if(d){today=new Date(today.getFullYear(),today.getMonth(),today.getDate()+d);shut();draw()}};
 // 報告の画面から戻ったら、J列に入った内容を読み直す
-document.addEventListener('visibilitychange',()=>{if(API&&!document.hidden&&got.has(area))read(area,true)});
+document.addEventListener('visibilitychange',()=>{if(API&&!document.hidden&&token&&got.size)read(area,true)});
 // 1つの区域の表だけを読む。again は、読み直すとき
 async function read(k,again){
+  if(k===ALL){await Promise.all(areas.map(a=>read(a.k,again)));return}
   if(!API||!token||reading.has(k)||got.has(k)&&!again||again&&waiting)return;
   const n=writes;reading.add(k);failed.delete(k);
   try{const j=await send({do:'list',k,c:CODE});me=j.who||me;
     // 読んでいる間に記入したときは、古い内容で上書きしない
-    if(!got.has(k)||n===writes){take(j);if(k===area&&room)shut()}}
+    if(!got.has(k)||n===writes){take(j);if((k===area||area===ALL)&&room)shut()}}
   catch(e){if(!got.has(k))failed.add(k);if(!got.size)throw e}
   finally{reading.delete(k);if(got.size)draw()}
 }
@@ -493,11 +500,11 @@ async function showLog(){
 }
 const listLog=()=>$('log').replaceChildren(...logs.filter(x=>$('logwho').value==='全員'||x[1]===$('logwho').value).map(([t,n,w,at,a,b])=>el('div',{},el('small',{textContent:t+'　'}),el('b',{textContent:n}),`　${w}${a||b?`：${a} → ${b}`:''}`,...(at?[el('br'),el('small',{textContent:at})]:[]))));
 $('logwho').onchange=listLog;
-$('recopy').onclick=async e=>{if(!confirm('実データを本番から写し直しますか？\n実データで試した記入は消えます。本番は変わりません。'))return;const b=e.target;b.disabled=true;try{for(const a of REAL){b.textContent=`${a.name}を写しています…（全部で5分ほど。閉じないでください）`;await send({do:'copy',k:a.k.slice(5),c:CODE});got.delete(a.k);rooms=rooms.filter(r=>r.k!==a.k)}say('写し直しました');showLog();if(isReal(area))read(area)}catch(x){if(!x.login)say('写し直せませんでした。もう一度押してください',null,true)}b.disabled=false;b.textContent='実データを本番から写し直す'};
+$('recopy').onclick=async e=>{if(!confirm('実データを本番から写し直しますか？\n実データで試した記入は消えます。本番は変わりません。'))return;const b=e.target;b.disabled=true;try{for(const a of REAL){b.textContent=`${a.name}を写しています…（全部で5分ほど。閉じないでください）`;await send({do:'copy',k:a.k.slice(5),c:CODE});got.delete(a.k);rooms=rooms.filter(r=>r.k!==a.k)}say('写し直しました');showLog();if(area===ALL||isReal(area))read(area)}catch(x){if(!x.login)say('写し直せませんでした。もう一度押してください',null,true)}b.disabled=false;b.textContent='実データを本番から写し直す'};
 let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){wide=innerWidth;draw()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 // 新しい画面が公開されていたら、アドレスを変えずに読み直す。書いている途中や、部屋を開いているときは待つ
-const VERSION='caa6e40e';
+const VERSION='daa7d451';
 async function renew(){
   try{
     const r=await fetch(location.pathname+location.search,{cache:'reload'}),v=((r.ok?await r.text():'').match(/const VERSION='(\w+)'/)||[])[1];
