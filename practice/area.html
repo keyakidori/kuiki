@@ -49,7 +49,7 @@ h2{font-size:20px;margin:18px 0 6px}
 .m-■ b{color:#b800b8}.m-▲ b{color:#a85f00}
 .k-■,.m-■ i{color:#ff00ff}.k-▲,.m-▲ i{color:#ff9900}.k-●,.m-● i{color:#6fa8dc}
 .room em{display:block;font-style:normal;font-size:14px}.room em.long{font-weight:700}
-.whole.small .room em{font-size:11px;line-height:1.2;white-space:nowrap}.whole.many .room em{font-size:13px}
+.whole.small .room em{font-size:11px;line-height:1.2;white-space:nowrap}.whole.many .room em{font-size:13px}.room u{display:inline-block;text-decoration:none;font-weight:700}.whole.many .room i{font-size:12px;letter-spacing:-2px;right:5px;top:5px}.whole .room em.why{white-space:normal;overflow-wrap:anywhere;font-weight:700}
 .map{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:6px 16px;border:1px solid #1a5fd0;border-radius:10px;background:#fff;color:#1a5fd0;font-weight:700;text-decoration:none;white-space:nowrap}
 .line{display:flex;gap:6px}.line button{flex:1;min-width:0}
 #field{height:min(68vh,620px);border:1px solid #c5cad1;border-radius:12px;z-index:0}
@@ -116,6 +116,11 @@ const DEMO={"ok":true,"today":"","states":["会えた","手紙投函","不在"],
 /*RULES 計算式と条件付き書式と同じ決まり。simulate.js もここを読む*/
 const DAY=864e5;
 const plus=(d,n)=>{const e=new Date(d.getFullYear(),d.getMonth()+n+1,0).getDate();return new Date(d.getFullYear(),d.getMonth()+n,Math.min(d.getDate(),e))};
+// 訪問しない理由。J列の長い文は出さず、種類だけにする（全文は部屋を開くと出る）
+function why(J){
+  const l=[[/拒否/,'訪問拒否'],[/手話/,'手話'],[/英語/,'英語'],[/タガログ/,'タガログ語'],[/中国/,'中国語'],[/J/,'J']].filter(([p])=>p.test(J)).map(x=>x[1]);
+  return l.join('・')||'理由の記入なし';
+}
 function look(F,H,J,now,mode='Normal'){
   const red=/拒否|訪問しない|J|手話|英語|タガログ|中国/.test(J),h=H instanceof Date?H:null,m=n=>h?plus(h,n):new Date(0),normal=mode==='Normal';
   const N={不在:normal?m(3):h&&new Date(+h+21*DAY),会えた:m(6),手紙投函:m(6)}[F];
@@ -210,8 +215,8 @@ function draw(){
     g.style.gridTemplateColumns=w?Array.from({length:col(w.width)},(_,i)=>w.even&&i%3===2?'4px':'minmax(34px,1fr)').join(' '):`repeat(${s.cols},minmax(0,1fr))`;
     if(w&&w.even)for(let n=1;n<=w.width/2;n++){const h=el('h3',{textContent:'階段'+(w.from/2+n)});h.style.gridArea=`1/${n*3-2}/2/span 2`;if(w.from+n*2<=w.last)g.append(h)}
     g.append(...s.rooms.map((r,i)=>{
-      const k=seeing(r),state=k.color==='赤'?'訪問しない':r.state||'まだ',ago=since(r.met,today),b=el('button',{type:'button',className:`room c-${k.color}${k.mark&&' m-'+k.mark}${Number(r.room)>999?' four':''}${ban(r)||only&&!k.mark?' off':''}`,onclick:()=>openRoom(r)},el('b',{textContent:r.room}),el('i',{textContent:k.mark+(r.note?'＊':'')}),el('span',{textContent:state}),el('em',{className:ago[1].endsWith('年')?'long':'',textContent:w&&(px/w.width<72||w.width>8)?ago[1]:ago[0]}));
-      b.setAttribute('aria-label',`${r.room} ${state} ${k.mark}${r.note?' 情報あり':''} 最後に会えてから ${ago[0]}`);
+      const k=seeing(r),red=k.color==='赤',tight=w&&(px/w.width<72||w.width>8),state=red?'訪問しない':r.state||'まだ',ago=since(r.met,today),b=el('button',{type:'button',className:`room c-${k.color}${k.mark&&' m-'+k.mark}${Number(r.room)>999?' four':''}${ban(r)||only&&!k.mark?' off':''}`,onclick:()=>openRoom(r)},el('b',{textContent:r.room}),el('i',{textContent:k.mark+(r.note?'＊':'')}),el('span',{textContent:state},...(red&&!tight?[el('u',{textContent:`（${why(r.note)}）`})]:[])),el('em',{className:red&&tight?'why':ago[1].endsWith('年')?'long':'',textContent:tight?red?why(r.note).replace('の記入',''):ago[1]:ago[0]}));
+      b.setAttribute('aria-label',`${r.room} ${state}${red?`（${why(r.note)}）`:''} ${k.mark}${r.note?' 情報あり':''} 最後に会えてから ${ago[0]}`);
       if(w){b.style.gridColumn=col(w.at(r)-w.from);b.style.gridRow=top-fl(r)+2}else if(i&&fl(r)!==fl(s.rooms[i-1]))b.style.gridColumnStart=1;
       return b}));
     return el('div',{className:w?'stair all':'stair'},...(s.name?[el('h3',{textContent:s.name})]:[]),g)}));
@@ -282,7 +287,7 @@ function fold(s,px){
 function openRoom(r){
   room=r;const k=seeing(r);
   $('rname').textContent=`${r.building} ${r.room}号室`;
-  $('rinfo').textContent=[`前回：${r.state||'記入なし'}${r.seen?`（${date(r.seen)}）`:''}`,`最後に会えた日：${r.met?`${date(r.met)}（${since(r.met,today)[0]}${+r.met===+today?'':'前'}）`:'記録なし'}`,r.note&&`情報：${r.note}`,ban(r)?`※この棟は「${ban(r)}」です`:k.color==='赤'&&'※この部屋は訪問しません'].filter(Boolean).join('\n');
+  $('rinfo').textContent=[`前回：${r.state||'記入なし'}${r.seen?`（${date(r.seen)}）`:''}`,`最後に会えた日：${r.met?`${date(r.met)}（${since(r.met,today)[0]}${+r.met===+today?'':'前'}）`:'記録なし'}`,r.note&&`情報：${r.note}`,ban(r)?`※この棟は「${ban(r)}」です`:k.color==='赤'&&`※この部屋は訪問しません（${why(r.note).replace(/^(?!理由)/,'理由：')}）`].filter(Boolean).join('\n');
   $('states').replaceChildren(...['会えた','不在','手紙投函'].map(s=>el('button',{type:'button',textContent:s,onclick:()=>put(r,s)})));
   // 赤い部屋は、うっかり記入しないよう一度確かめる
   const buttons=[...$('states').children];if(k.color==='赤'||ban(r))$('states').replaceChildren(el('button',{type:'button',textContent:'それでも記入する',onclick:()=>$('states').replaceChildren(...buttons)}));
@@ -349,7 +354,7 @@ async function read(k,again){
 let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){wide=innerWidth;draw()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 // 新しい画面が公開されていたら、アドレスを変えずに読み直す。書いている途中や、部屋を開いているときは待つ
-const VERSION='6d5dc781';
+const VERSION='4f0d4eec';
 async function renew(){
   try{
     const r=await fetch(location.pathname+location.search,{cache:'reload'}),v=((r.ok?await r.text():'').match(/const VERSION='(\w+)'/)||[])[1];
