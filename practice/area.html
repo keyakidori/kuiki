@@ -71,6 +71,7 @@ h2{font-size:20px;margin:18px 0 6px}
 #sheet>div{max-width:680px;margin:0 auto}
 .states{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
 .states button{min-height:58px;font-weight:700}
+#undo{width:100%;margin-top:8px}
 #msg{position:fixed;left:16px;right:16px;bottom:16px;margin:auto;max-width:520px;background:#1b1f24;color:#fff;border-radius:10px;white-space:pre-line;padding:12px 16px}
 #msg button{margin-left:10px;color:#1b1f24}
 a.go{display:block;text-align:center;padding:12px;border:1px solid #1a5fd0;border-radius:10px;color:#1a5fd0;margin:8px 0}
@@ -100,6 +101,7 @@ a.go{display:block;text-align:center;padding:12px;border:1px solid #1a5fd0;borde
   <div class="bar" style="justify-content:space-between"><h2 id="rname" tabindex="-1" style="margin:0"></h2><button type="button" id="close">閉じる</button></div>
   <p id="rinfo" style="white-space:pre-line;margin:6px 0"></p>
   <div class="states" id="states"></div>
+  <button type="button" id="undo" hidden></button>
   <a class="go" id="report" target="_blank" rel="noopener">外国語・訪問拒否などを報告する</a>
 </div></div>
 <p id="msg" role="status" hidden></p>
@@ -157,7 +159,7 @@ const open_=(j,at)=>[].concat(...j.buildings.map(b=>b.rooms.map(([room,s,seen,me
 /*END*/
 const $=i=>document.getElementById(i),el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
 const date=d=>d?`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`:'なし';
-let view='list',field=null,fitted='',today,areas=[],rooms=[],area,sheet={},building=null,order='stair',only=false,room=null,undo=null,writes=0,waiting=0,line=Promise.resolve();
+let view='list',field=null,fitted='',today,areas=[],rooms=[],area,sheet={},building=null,order='stair',only=false,room=null,writes=0,waiting=0,line=Promise.resolve();
 const got=new Set(),reading=new Set(),failed=new Set();
 function take(j){
   const t=j.today?j.today.split('/').map(Number):null,n=new Date();
@@ -271,31 +273,44 @@ function openRoom(r){
   room=r;const k=seeing(r);
   $('rname').textContent=`${r.building} ${r.room}号室`;
   $('rinfo').textContent=[`前回：${r.state||'記入なし'}${r.seen?`（${date(r.seen)}）`:''}`,`最後に会えた日：${r.met?`${date(r.met)}（${since(r.met,today)[0]}${+r.met===+today?'':'前'}）`:'記録なし'}`,r.note&&`情報：${r.note}`,k.color==='赤'&&'※この部屋は訪問しません'].filter(Boolean).join('\n');
-  $('states').replaceChildren(...['会えた','不在','手紙投函'].map(s=>el('button',{type:'button',textContent:s,onclick:()=>put(r,s)})),...(r.state?[el('button',{type:'button',textContent:'状況を消す',onclick:()=>put(r,'')})]:[]));
+  $('states').replaceChildren(...['会えた','不在','手紙投函'].map(s=>el('button',{type:'button',textContent:s,onclick:()=>put(r,s)})));
   // 赤い部屋は、うっかり記入しないよう一度確かめる
   const buttons=[...$('states').children];if(k.color==='赤')$('states').replaceChildren(el('button',{type:'button',textContent:'それでも記入する',onclick:()=>$('states').replaceChildren(...buttons)}));
+  // この画面で記入した部屋は、後からでも、押す前に戻せる
+  const h=hist.findLast(h=>h.key===key(r));$('undo').hidden=!h;if(h){$('undo').textContent=`取り消す（「${h.state}」を押す前の「${h.old.state||'記入なし'}」に戻す）`;$('undo').onclick=()=>back(h)}
   $('report').hidden=!API||r.k==='real';$('report').href='./?addr='+encodeURIComponent(r.addr)+'&room='+encodeURIComponent(r.room);
   $('msg').hidden=true;$('sheet').hidden=false;$('rname').focus({preventScroll:true});
 }
 function shut(){$('sheet').hidden=true;room=null}
 function say(t,back){$('msg').replaceChildren(t,...(back?[el('button',{type:'button',textContent:'取り消す',onclick:back})]:[]));$('msg').hidden=false}
-const send=q=>fetch(API,{method:'POST',credentials:'omit',body:JSON.stringify(q)}).then(r=>r.json()).then(j=>{if(!j.ok)throw Error(j.error)});
-let lost=[];
+const send=q=>fetch(API,{method:'POST',credentials:'omit',body:JSON.stringify(q)}).then(r=>r.json()).then(j=>{if(!j.ok)throw Error(j.error);return j});
+let lost=[],last=null;
 // 書いている途中で閉じようとしたら、確かめる
 addEventListener('beforeunload',e=>{if(waiting)e.preventDefault()});
+// 記入の控え。取り消すと、状況だけでなく、訪問日と最後に会えた日も押す前に戻る
+let hist=[];
+const key=r=>[r.k,r.sheet,r.row,r.room].join('|'),copy=r=>({state:r.state,seen:r.seen,met:r.met,kept:r.kept}),find=h=>rooms.find(r=>key(r)===h.key);
 function put(r,state){
-  const old={state:r.state,seen:r.seen,met:r.met,kept:r.kept},done=`${r.room}号室：${state||'状況を消しました'}`;
-  visit(r,state,today);shut();draw();
-  // シートに書いた後の取り消しは、前の日付まで戻せないので、画面だけの練習のときに限る
-  if(!API)return say(done,()=>{Object.assign(r,old);$('msg').hidden=true;draw()});
-  // 書き終わるのを待たずに次の部屋を記入できるよう、順番に送る
-  writes++;waiting++;const left=()=>say(`シートに書いています…（残り${waiting}部屋）`);left();
+  const h={key:key(r),old:copy(r),state,q:{c:CODE,k:r.k,sheet:r.sheet,row:r.row,room:r.room,state}};
+  visit(r,state,today);hist.push(h);shut();draw();
+  queue(`${r.room}号室：${state}`,()=>back(h),async()=>{h.reply=await send({do:'visit',...h.q})},e=>{
+    hist=hist.filter(x=>x!==h);const r=find(h);if(r)Object.assign(r,h.old);return`${r?r.building:""} ${h.q.room}号室は書けませんでした。もう一度記入してください。`+e});
+}
+function back(h){
+  const r=find(h);if(!r||!hist.includes(h))return;
+  const now=copy(r);hist=hist.filter(x=>x!==h);Object.assign(r,h.old);shut();draw();
+  queue(`${r.room}号室：取り消して「${h.old.state||'記入なし'}」に戻しました`,null,async()=>{if(h.reply)await send({do:'undo',...h.q,was:h.reply.was,day:h.reply.day})},e=>{
+    const r=find(h);Object.assign(r,now);return`${r.building} ${r.room}号室は取り消せませんでした。`+e});
+}
+// 書き終わるのを待たずに次の部屋を記入できるよう、順番に送る
+function queue(done,undo,job,fail){
+  if(!API)return say(done,undo);
+  writes++;waiting++;last=[done,undo];
+  const left=()=>say(`${last[0]}\nシートに書いています…（残り${waiting}件）`,last[1]);left();
   line=line.then(async()=>{
-    let bad='';
-    try{await send({do:'visit',c:CODE,k:r.k,sheet:r.sheet,row:r.row,room:r.room,state})}catch(e){bad=`${r.building} ${r.room}号室は書けませんでした。もう一度記入してください。`+(e instanceof TypeError?'（電波が届きませんでした）':e.message||'')}
+    try{await job()}catch(e){lost.push(fail(e instanceof TypeError?'（電波が届きませんでした）':e.message||''));draw()}
     waiting--;
-    if(bad){lost.push(bad);r.state=old.state;r.seen=old.seen;r.met=old.met;r.kept=old.kept;draw()}
-    if(waiting)left();else if(lost.length){say(lost.join('\n'));lost=[];read(r.k,true)}else say(done);
+    if(waiting)left();else if(lost.length){say(lost.join('\n'));lost=[];read(area,true)}else say(...last);
   });
 }
 $('back').onclick=()=>{building=null;shut();draw()};$('close').onclick=shut;
@@ -318,7 +333,7 @@ async function read(k,again){
 let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){wide=innerWidth;draw()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 // ブラウザに残った古い画面を開いたときは、新しい画面に替える
-const VERSION='12eef1bc';
+const VERSION='cb9a88cf';
 fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=(t.match(/const VERSION='(\w+)'/)||[])[1];if(v&&v!==VERSION&&!location.search.includes(v))location.replace('?v='+v+location.hash)}).catch(()=>{});
 (async()=>{
   let ok=false;area=CODE?'real':'danchi';
