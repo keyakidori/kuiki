@@ -71,7 +71,7 @@ h2{font-size:20px;margin:18px 0 6px}
 #sheet>div{max-width:680px;margin:0 auto}
 .states{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
 .states button{min-height:58px;font-weight:700}
-#msg{position:fixed;left:16px;right:16px;bottom:16px;margin:auto;max-width:520px;background:#1b1f24;color:#fff;border-radius:10px;padding:12px 16px}
+#msg{position:fixed;left:16px;right:16px;bottom:16px;margin:auto;max-width:520px;background:#1b1f24;color:#fff;border-radius:10px;white-space:pre-line;padding:12px 16px}
 #msg button{margin-left:10px;color:#1b1f24}
 a.go{display:block;text-align:center;padding:12px;border:1px solid #1a5fd0;border-radius:10px;color:#1a5fd0;margin:8px 0}
 .key{font-size:15px;color:#3b424b}
@@ -155,22 +155,26 @@ const open_=(j,at)=>[].concat(...j.buildings.map(b=>b.rooms.map(([room,s,seen,me
 /*END*/
 const $=i=>document.getElementById(i),el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
 const date=d=>d?`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`:'なし';
-let view='list',field=null,fitted='',today,areas=[],rooms=[],area,sheet={},building=null,order='stair',only=false,room=null,undo=null,busy=false;
+let view='list',field=null,fitted='',today,areas=[],rooms=[],area,sheet={},building=null,order='stair',only=false,room=null,undo=null,writes=0,waiting=0,line=Promise.resolve();
+const got=new Set(),reading=new Set(),failed=new Set();
 function take(j){
   const t=j.today?j.today.split('/').map(Number):null,n=new Date();
   today=t?new Date(t[0],t[1]-1,t[2]):new Date(n.getFullYear(),n.getMonth(),n.getDate());
   const at=a=>a===null?null:new Date(today.getFullYear(),today.getMonth(),today.getDate()-a);
-  areas=j.areas;rooms=open_(j,at);area??=areas[0].k;
+  const l=open_(j,at),ks=new Set(l.map(r=>r.k));
+  areas=j.areas;rooms=rooms.filter(r=>!ks.has(r.k)).concat(l);ks.forEach(k=>got.add(k));area??=areas[0].k;
 }
 const seeing=r=>look(r.state,r.seen,r.note,today);
 const count=l=>{const c={'■':0,'▲':0,'●':0};l.forEach(r=>{const m=seeing(r).mark;if(m)c[m]++});return c};
 const sum=l=>Object.values(count(l)).reduce((a,b)=>a+b,0);
 function draw(){
-  $('today').textContent=date(today);
-  $('areas').replaceChildren(...areas.map(a=>{const b=el('button',{type:'button',onclick(){area=a.k;building=null;shut();draw()}},a.name,el('small',{},`訪ねる部屋 ${sum(rooms.filter(r=>r.k===a.k))}`));b.setAttribute('aria-pressed',a.k===area);return b}));
+  $('today').textContent=today?date(today):'読んでいます…';
+  $('areas').replaceChildren(...areas.map(a=>{const b=el('button',{type:'button',onclick(){area=a.k;building=null;shut();read(area);draw()}},a.name,el('small',{},got.has(a.k)?`訪ねる部屋 ${sum(rooms.filter(r=>r.k===a.k))}`:reading.has(a.k)?'読んでいます…':'押すと読みます'));b.setAttribute('aria-pressed',a.k===area);return b}));
   $('areas').hidden=$('daybar').hidden=$('title').hidden=!!building;$('buildings').hidden=!!building;$('building').hidden=!building;
   if(!building){
     $('aname').textContent=areas.find(a=>a.k===area).name;
+    const ok=got.has(area);$('sheets').hidden=$('view').hidden=!ok;
+    if(!ok){$('mapbox').hidden=true;$('blist').hidden=false;$('blist').replaceChildren(failed.has(area)?el('button',{type:'button',textContent:'読めませんでした。押すと、もう一度読みます',onclick(){read(area);draw()}}):el('p',{textContent:'部屋を読んでいます…'}));return}
     const here=rooms.filter(r=>r.k===area),names=[...new Set(here.map(r=>r.sheet))],now=sheet[area]??=names[0];
     $('sheets').replaceChildren(...names.map(n=>{const b=el('button',{type:'button',textContent:n,onclick(){sheet[area]=n;draw()}});b.setAttribute('aria-pressed',n===now);return b}));
     const g=new Map();here.filter(r=>r.sheet===now).forEach(r=>{const k=r.sheet+'|'+r.addr;g.set(k,[...(g.get(k)||[]),r])});
@@ -274,14 +278,23 @@ function openRoom(r){
 function shut(){$('sheet').hidden=true;room=null}
 function say(t,back){$('msg').replaceChildren(t,...(back?[el('button',{type:'button',textContent:'取り消す',onclick:back})]:[]));$('msg').hidden=false}
 const send=q=>fetch(API,{method:'POST',credentials:'omit',body:JSON.stringify(q)}).then(r=>r.json()).then(j=>{if(!j.ok)throw Error(j.error)});
-async function put(r,state){
-  if(busy)return;busy=true;const old={state:r.state,seen:r.seen,met:r.met,kept:r.kept};
+let lost=[];
+// 書いている途中で閉じようとしたら、確かめる
+addEventListener('beforeunload',e=>{if(waiting)e.preventDefault()});
+function put(r,state){
+  const old={state:r.state,seen:r.seen,met:r.met,kept:r.kept},done=`${r.room}号室：${state||'状況を消しました'}`;
   visit(r,state,today);shut();draw();
-  try{if(API){say(`${r.room}号室を書いています…`);await send({do:'visit',k:r.k,sheet:r.sheet,row:r.row,room:r.room,state})}
-    // シートに書いた後の取り消しは、前の日付まで戻せないので、画面だけの練習のときに限る
-    say(`${r.room}号室：${state||'状況を消しました'}`,API?null:()=>{Object.assign(r,old);$('msg').hidden=true;draw()})}
-  catch(e){Object.assign(r,old);draw();say('書けませんでした。'+(e.message||''))}
-  busy=false;
+  // シートに書いた後の取り消しは、前の日付まで戻せないので、画面だけの練習のときに限る
+  if(!API)return say(done,()=>{Object.assign(r,old);$('msg').hidden=true;draw()});
+  // 書き終わるのを待たずに次の部屋を記入できるよう、順番に送る
+  writes++;waiting++;const left=()=>say(`シートに書いています…（残り${waiting}部屋）`);left();
+  line=line.then(async()=>{
+    let bad='';
+    try{await send({do:'visit',k:r.k,sheet:r.sheet,row:r.row,room:r.room,state})}catch(e){bad=`${r.building} ${r.room}号室は書けませんでした。もう一度記入してください。`+(e instanceof TypeError?'（電波が届きませんでした）':e.message||'')}
+    waiting--;
+    if(bad){lost.push(bad);r.state=old.state;r.seen=old.seen;r.met=old.met;r.kept=old.kept;draw()}
+    if(waiting)left();else if(lost.length){say(lost.join('\n'));lost=[];read(r.k,true)}else say(done);
+  });
 }
 $('back').onclick=()=>{building=null;shut();draw()};$('close').onclick=shut;
 $('order').onclick=e=>{if(e.target.dataset.o){order=e.target.dataset.o;draw()}};
@@ -289,19 +302,29 @@ $('view').onclick=e=>{if(e.target.dataset.v){view=e.target.dataset.v;draw();if(v
 $('only').onclick=()=>{only=!only;draw()};
 $('move').onclick=e=>{const d=+e.target.dataset.d;if(d){today=new Date(today.getFullYear(),today.getMonth(),today.getDate()+d);shut();draw()}};
 // 報告の画面から戻ったら、J列に入った内容を読み直す
-document.addEventListener('visibilitychange',async()=>{if(!API||document.hidden||busy)return;try{const j=await(await fetch(API+'?do=list',{credentials:'omit'})).json();if(!busy&&j.ok){take(j);shut();draw()}}catch{}});
+document.addEventListener('visibilitychange',()=>{if(API&&!document.hidden&&got.has(area))read(area,true)});
+// 1つの区域の表だけを読む。again は、読み直すとき
+async function read(k,again){
+  if(!API||reading.has(k)||got.has(k)&&!again||again&&waiting)return;
+  const n=writes;reading.add(k);failed.delete(k);
+  try{const j=await(await fetch(API+'?do=list&k='+k,{credentials:'omit'})).json();if(!j.ok)throw 0;
+    // 読んでいる間に記入したときは、古い内容で上書きしない
+    if(!got.has(k)||n===writes){take(j);if(k===area&&room)shut()}}
+  catch(e){if(!got.has(k))failed.add(k);if(!got.size)throw e}
+  finally{reading.delete(k);if(got.size)draw()}
+}
 let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){wide=innerWidth;draw()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 // ブラウザに残った古い画面を開いたときは、新しい画面に替える
-const VERSION='42c519ab';
+const VERSION='aa7f2301';
 fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=(t.match(/const VERSION='(\w+)'/)||[])[1];if(v&&v!==VERSION&&!location.search.includes(v))location.replace('?v='+v)}).catch(()=>{});
 (async()=>{
-  let j=null;
+  let ok=false;area='danchi';
   // 練習用のシートがまだないとき、つながらないときは、画面の中の架空の部屋で動かす
-  if(API)try{$('today').textContent='読んでいます…';j=await(await fetch(API+'?do=list',{credentials:'omit'})).json();if(!j.ok)throw 0}catch{j=null;API=''}
+  if(API)try{areas=DEMO.areas;const first=read(area);draw();await first;ok=true}catch{API='';failed.clear()}
   $('move').hidden=!!API;
   $('demo').textContent='練習用の画面です。部屋はすべて架空です。地図の場所も架空で、代々木公園の中に並べています。'+(API?'練習用のシートにつながっています。':'シートにはつながっていません。書いた内容は、この画面を閉じると消えます。');
-  take(j||DEMO);draw();
+  if(!ok)take(DEMO);draw();
 })();
 </script>
 </body>
