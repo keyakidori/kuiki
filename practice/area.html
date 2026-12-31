@@ -244,15 +244,17 @@ function draw(){
 }
 // 外国語をさがす。4つの区域をまとめて、言語のある部屋だけを棟ごとに並べる
 const ALL='すべて',hit=r=>{const l=langs(r.note);return lang===ALL?l.length>0:l.includes(lang)};
-$('tolang').onclick=()=>{lang=ALL;shut();areas.forEach(a=>read(a.k));draw();scrollTo(0,0)};
+// 実データから開いたときは実データだけ、架空の区域から開いたときは架空の区域だけをさがす
+let langReal=false;const langAreas=()=>areas.filter(a=>(a.k==='real')===langReal);
+$('tolang').onclick=()=>{lang=ALL;langReal=area==='real';shut();langAreas().forEach(a=>read(a.k));draw();scrollTo(0,0)};
 $('fromlang').onclick=()=>{lang='';shut();draw();scrollTo(0,0)};
 function drawLang(){
-  const n=new Map(),all=rooms.filter(r=>langs(r.note).length);all.forEach(r=>langs(r.note).forEach(x=>n.set(x,(n.get(x)||0)+1)));
+  const n=new Map(),from=langAreas(),all=from.flatMap(a=>rooms.filter(r=>r.k===a.k&&langs(r.note).length));all.forEach(r=>langs(r.note).forEach(x=>n.set(x,(n.get(x)||0)+1)));
   if(lang!==ALL&&!n.has(lang))lang=ALL;
   const order=[...n].sort((a,b)=>(a[0]==='言語不明')-(b[0]==='言語不明')||b[1]-a[1]);
   $('tongues').replaceChildren(...[[ALL,all.length],...order].map(([x,c])=>{const b=el('button',{type:'button',textContent:`${x} ${c}`,onclick(){lang=x;draw()}});b.setAttribute('aria-pressed',x===lang);return b}));
   const g=new Map();all.filter(hit).forEach(r=>{const k=r.sheet+'|'+r.addr;g.has(k)?g.get(k).push(r):g.set(k,[r])});
-  const wait=areas.filter(a=>reading.has(a.k)&&!got.has(a.k)),bad=areas.filter(a=>failed.has(a.k));
+  const wait=from.filter(a=>reading.has(a.k)&&!got.has(a.k)),bad=from.filter(a=>failed.has(a.k));
   $('langsay').replaceChildren(`${g.size}棟・${all.filter(hit).length}部屋`+(wait.length?`　（${wait.map(a=>a.name).join('、')}を読んでいます…）`:''),...bad.map(a=>el('button',{type:'button',textContent:`${a.name}を読めませんでした。もう一度読む`,onclick(){read(a.k);draw()}})));
   $('langlist').replaceChildren(...[...g].map(([k,l])=>{
     const map=el('a',{className:'map',href:mapUrl(l[0].place,l[0].lot),target:'_blank',rel:'noopener',textContent:'地図'});map.setAttribute('aria-label',l[0].building+'を地図で開く');
@@ -392,7 +394,7 @@ async function read(k,again){
 let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){wide=innerWidth;draw()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 // 新しい画面が公開されていたら、アドレスを変えずに読み直す。書いている途中や、部屋を開いているときは待つ
-const VERSION='ca678fb8';
+const VERSION='6b406070';
 async function renew(){
   try{
     const r=await fetch(location.pathname+location.search,{cache:'reload'}),v=((r.ok?await r.text():'').match(/const VERSION='(\w+)'/)||[])[1];
@@ -406,7 +408,7 @@ renew();document.addEventListener('visibilitychange',()=>{if(!document.hidden)re
   // 練習用のシートがまだないとき、つながらないときは、画面の中の架空の部屋で動かす
   if(API)try{areas=(CODE?[{k:'real',name:'実データ（一部の棟）'}]:[]).concat(DEMO.areas);const first=read(area);draw();await first;ok=true}catch{API='';area='danchi';failed.clear()}
   $('move').hidden=!!API;
-  $('demo').textContent=ok&&CODE?'練習用の画面です。「実データ」の棟と日付は本物の写しです。「訪問しない」部屋の印がないので、実際の奉仕には使わないでください。この画面のリンクは、ほかの人に送らないでください。':'練習用の画面です。部屋はすべて架空です。地図の場所も架空で、代々木公園の中に並べています。'+(API?'練習用のシートにつながっています。':'シートにはつながっていません。書いた内容は、この画面を閉じると消えます。');
+  $('demo').textContent=ok&&CODE?'練習用の画面です。「実データ」の棟と日付は本物の写しです。写した後の変更は入らないので、実際の奉仕には使わないでください。この画面のリンクは、ほかの人に送らないでください。':'練習用の画面です。部屋はすべて架空です。地図の場所も架空で、代々木公園の中に並べています。'+(API?'練習用のシートにつながっています。':'シートにはつながっていません。書いた内容は、この画面を閉じると消えます。');
   if(!ok)take(DEMO);draw();
 })();
 </script>
