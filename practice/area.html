@@ -441,7 +441,7 @@ async function gate(text=''){
   $('doorform').hidden=$('doorretry').hidden=true;$('doorsay').textContent='確かめています…';
   try{const j=await send({do:'door',i:invite,c:CODE});how=j.how;
     const fresh=how==='new'||how==='first';
-    $('namebox').hidden=how!=='name'&&how!=='first';$('pin2box').hidden=!fresh;$('pinword').textContent=fresh?'暗証番号を決めてください（6桁以上の数字）':'暗証番号';$('pin').autocomplete=fresh?'new-password':'current-password';
+    $('namebox').hidden=how!=='name'&&how!=='first';$('pin2box').hidden=!fresh;$('pinword').textContent=fresh?'暗証番号を決めてください（4桁以上の数字）':'暗証番号';$('pin').autocomplete=fresh?'new-password':'current-password';
     $('doorsay').textContent=(text?text+'\n':'')+({new:`${j.name}さん、はじめまして。次から使う暗証番号を決めてください。`,pin:`${j.name}さん、暗証番号を入れてください。`,name:'お名前と暗証番号を入れてください。',first:'まだだれも登録されていません。\n最初に登録した人が、管理する人になります。お名前と暗証番号を決めてください。',none:'この画面は、登録した人だけが使えます。\n管理する人から届いた、あなた用の招待のリンクから開いてください。'}[how]);
     $('doorform').hidden=how==='none';$('pin').value=$('pin2').value='';
   }catch{$('doorsay').textContent='つながりませんでした。電波のよい所で、もう一度つないでください。';$('doorretry').hidden=false}
@@ -450,7 +450,7 @@ async function gate(text=''){
 $('doorretry').onclick=()=>gate();
 $('doorform').onsubmit=async e=>{
   e.preventDefault();const b=e.submitter||$('doorform').querySelector('button'),pin=$('pin').value.normalize('NFKC').trim(),name=$('myname').value;
-  if(!/^\d{6,12}$/.test(pin)){$('doorsay').textContent='暗証番号は、6桁以上の数字で入れてください。';return}
+  if(!/^\d{4,12}$/.test(pin)){$('doorsay').textContent='暗証番号は、4桁以上の数字で入れてください。';return}
   if(!$('pin2box').hidden&&pin!==$('pin2').value.normalize('NFKC').trim()){$('doorsay').textContent='2つの暗証番号が違います。もう一度入れてください。';return}
   if(!$('namebox').hidden&&!name.trim()){$('doorsay').textContent='お名前を入れてください。';return}
   b.disabled=true;$('doorsay').textContent='ログインしています…';
@@ -493,7 +493,7 @@ $('recopy').onclick=async e=>{if(!confirm('実データを本番から写し直�
 let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){wide=innerWidth;draw()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 // 新しい画面が公開されていたら、アドレスを変えずに読み直す。書いている途中や、部屋を開いているときは待つ
-const VERSION='fa53c693';
+const VERSION='97603e81';
 async function renew(){
   try{
     const r=await fetch(location.pathname+location.search,{cache:'reload'}),v=((r.ok?await r.text():'').match(/const VERSION='(\w+)'/)||[])[1];
