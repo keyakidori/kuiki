@@ -54,8 +54,9 @@ h2{font-size:20px;margin:18px 0 6px}
 .p2{background:#ff4dff}.p1{background:#ffd0ff}.p0{background:#e3e6ea}
 .pin{display:grid!important;place-items:center}.pin i{display:grid;place-items:center;width:100%;height:100%;border:2px solid #7a007a;border-radius:50%;font:700 13px/1 system-ui,sans-serif;color:#1b1f24;box-shadow:0 1px 3px #0005}
 .pin .pl{background:#1a5fd0;border-color:#0d3d8f;color:#fff}.pin .p0{border-color:#8a929c}.pin .no{background:#c62017;border-color:#7a0d07;color:#fff}
-#door,#admin{max-width:680px}#door form,#admin form{display:grid;gap:14px;margin:14px 0}#door form[hidden]{display:none}label{display:block}label input:not([type=checkbox]){display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:12px;font:inherit;border:1px solid #8a929c;border-radius:10px}label[hidden]{display:none}.check input{width:22px;height:22px;vertical-align:middle}button.main{background:#1a5fd0;color:#fff;border-color:#1a5fd0;font-weight:700}#door>p{white-space:pre-line}select{font:inherit;padding:8px;border-radius:10px}#mebar{font-size:15px}
+#door,#admin,#self{max-width:680px}#door form,#admin form,#self form{display:grid;gap:14px;margin:14px 0}#door form[hidden]{display:none}label{display:block}label input:not([type=checkbox]),textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:12px;font:inherit;border:1px solid #8a929c;border-radius:10px}label[hidden]{display:none}.check input{width:22px;height:22px;vertical-align:middle}button.main{background:#1a5fd0;color:#fff;border-color:#1a5fd0;font-weight:700}#door>p{white-space:pre-line}select{font:inherit;padding:8px;border-radius:10px}#mebar{font-size:15px}
 .person{border:1px solid #c5cad1;border-radius:10px;background:#fff;padding:10px 14px}.person .bar{margin:6px 0 0}#invited{margin:12px 0;padding:12px 14px;border-radius:10px;background:#e3f4e3;overflow-wrap:anywhere}
+.inv{padding:8px 0;border-top:1px solid #b9d9b9}.inv small{display:block}
 #log div{padding:8px 0;border-bottom:1px solid #dfe3e8}#log small{color:#4a525c}
 #camp{margin:8px 0;padding:8px 14px;border-radius:10px;background:#e3f4e3;font-weight:700}
 #memo{white-space:pre-line;margin:8px 0;color:#4a525c}#memo.care{padding:10px 14px;border-radius:10px;background:#fff2cc;color:#1b1f24}#memo.stop{padding:12px 14px;border-radius:10px;background:#c62017;color:#fff;font-weight:700}
@@ -88,19 +89,32 @@ a.go{display:block;text-align:center;padding:12px;border:1px solid #1a5fd0;borde
   <h1>ログイン</h1>
   <p id="doorsay" role="status">確かめています…</p>
   <form id="doorform" hidden>
-    <label id="namebox">お名前<input id="myname" name="username" autocomplete="username" maxlength="30"></label>
+    <label id="mailbox"><span id="mailword">メールアドレス</span><input id="mymail" name="username" type="text" inputmode="email" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="100"></label>
+    <label id="namebox">お名前<input id="myname" autocomplete="name" maxlength="30"></label>
     <label><span id="pinword">暗証番号</span><input id="pin" name="password" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12"></label>
     <label id="pin2box">確かめのため、もう一度<input id="pin2" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12"></label>
     <button type="submit" class="main">ログイン</button>
   </form>
   <button type="button" id="doorretry" hidden>もう一度つなぐ</button>
 </main>
+<main id="self" hidden>
+  <div class="bar"><button type="button" id="selfback">‹ 区域に戻る</button><h2 style="margin:0">自分の登録</h2></div>
+  <form id="selfform">
+    <label>メールアドレス（ログインに使います）<input id="s-mail" type="text" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="100"></label>
+    <label>お名前<input id="s-name" autocomplete="name" maxlength="30"></label>
+    <label>新しい暗証番号（変えるときだけ。4桁以上の数字）<input id="s-next" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12"></label>
+    <label>今の暗証番号<input id="s-pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12"></label>
+    <button type="submit" class="main">変更する</button>
+  </form>
+  <p id="selfsay" role="status"></p>
+</main>
 <main id="admin" hidden>
   <div class="bar"><button type="button" id="adminback">‹ 区域に戻る</button><h2 style="margin:0">使う人と記録</h2></div>
+  <h2>招待する</h2>
+  <div id="invited" hidden><p id="invitedsay"></p><div id="invitedlist"></div><button type="button" id="copylink">招待を全部コピー</button> <button type="button" id="invitedok">閉じる</button></div>
+  <form id="inviteform"><label>招待する人（1行に1人。何人でもまとめて入れられます）<textarea id="newpeople" rows="5" autocapitalize="none" spellcheck="false" placeholder="山田太郎 taro@example.com&#10;hanako@example.com"></textarea></label><p class="key" style="margin:0">名前とメールアドレスは、どちらかだけでもかまいません。足りない方は、本人が登録するときに入れます。</p><label class="check"><input type="checkbox" id="newadmin"> 管理する人にする（人の追加や、記録を見ることができます）</label><button type="submit" class="main" id="sendmail">招待メールを送る</button><button type="submit" id="makelink">リンクだけ作る（LINEなどで送る）</button><p class="key" id="nomail" hidden style="margin:0">メールを送る準備がまだ済んでいないので、リンクだけ作れます。</p></form>
   <h2>使う人</h2>
   <div class="list" id="people"></div>
-  <div id="invited" hidden><p id="invitedsay" style="white-space:pre-line"></p><button type="button" id="copylink">招待をコピー</button> <button type="button" id="invitedok">閉じる</button></div>
-  <form id="inviteform"><label>招待する人の名前<input id="newname" maxlength="30" autocomplete="off"></label><label class="check"><input type="checkbox" id="newadmin"> 管理する人にする（人の追加や、記録を見ることができます）</label><button type="submit" class="main">招待をつくる</button></form>
   <h2>使用の記録</h2>
   <p class="key">新しい順に200件までです。全部の記録は、操作盤の「使用の記録」シートにあります。</p>
   <div class="chips"><select id="logwho" aria-label="名前でしぼる"></select></div>
@@ -108,7 +122,7 @@ a.go{display:block;text-align:center;padding:12px;border:1px solid #1a5fd0;borde
   <p id="recopybox"><button type="button" id="recopy">実データを本番から写し直す</button></p>
 </main>
 <main id="app">
-<p class="bar" id="mebar" hidden><span id="mename"></span><button type="button" id="toadmin">使う人と記録</button><button type="button" id="logout">ログアウト</button></p>
+<p class="bar" id="mebar" hidden><span id="mename"></span><button type="button" id="toself">自分の登録</button><button type="button" id="toadmin">使う人と記録</button><button type="button" id="logout">ログアウト</button></p>
 <h1 id="title">区域をひらく</h1>
 <p class="bar" id="daybar"><span>今日：<b id="today"></b></span><span id="move"><button type="button" data-d="1">1日進める</button> <button type="button" data-d="30">30日進める</button></span></p>
 <div class="chips" id="areas" role="group" aria-label="区域の種類"></div>
@@ -254,7 +268,7 @@ function draw(){
   const menu=(text,on,onclick)=>{const b=el('button',{type:'button',textContent:text,onclick});b.setAttribute('aria-pressed',on);return b};
   // 「すべて」は、4つの種類をまとめて出す
   $('areas').replaceChildren(menu(ALL,!lang&&area===ALL,()=>{area=ALL;building=null;lang='';shut();read(ALL);draw()}),...areas.map(a=>menu(a.name.replace('実データ：',''),!lang&&a.k===area,()=>{area=a.k;building=null;lang='';shut();read(area);draw()})),menu('外国語をさがす',!!lang,()=>{lang=ALL;building=null;shut();areas.forEach(a=>read(a.k));draw()}));
-  $('mebar').hidden=!me||!!building;$('mename').textContent=me?me.name+'さん':'';$('toadmin').hidden=!me?.admin;
+  $('mebar').hidden=!me||!!building;$('mename').textContent=me?me.name+'さん':'';$('toself').textContent=me&&!me.mail?'メールアドレスを登録する':'自分の登録';$('toadmin').hidden=!me?.admin;
   $('areas').hidden=$('daybar').hidden=$('title').hidden=!!building;$('buildings').hidden=!!(building||lang);$('pick').hidden=!!building;$('langlist').hidden=!lang||view==='map';$('langkey').hidden=!lang;$('mapkey').hidden=!!lang;$('lang').hidden=!lang||!!building;
   $('view').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
   const from=building?rooms.filter(r=>r.sheet+'|'+r.addr===building):lang?[]:rooms.filter(r=>inArea(r)&&(!sheet[view][area]||sheet[view][area]===ALL||r.sheet===sheet[view][area]));$('camp').hidden=!from.some(r=>r.mode==='キャンペーン');
@@ -446,26 +460,27 @@ async function read(k,again){
 }
 /* ----- ログイン ----- */
 let how='',gating=false;
-const page=id=>{for(const x of['door','admin','app'])$(x).hidden=x!==id;if(id!=='app'){shut();$('msg').hidden=true}};
+const page=id=>{for(const x of['door','admin','self','app'])$(x).hidden=x!==id;if(id!=='app'){shut();$('msg').hidden=true}};
 async function gate(text=''){
   if(gating)return;gating=true;token='';store.set('t','');me=null;got.clear();rooms=[];hist=[];building=null;lang='';page('door');
   $('doorform').hidden=$('doorretry').hidden=true;$('doorsay').textContent='確かめています…';
   try{const j=await send({do:'door',i:invite,c:CODE});how=j.how;
-    const fresh=how==='new'||how==='first';
-    $('namebox').hidden=how!=='name'&&how!=='first';$('pin2box').hidden=!fresh;$('pinword').textContent=fresh?'暗証番号を決めてください（4桁以上の数字）':'暗証番号';$('pin').autocomplete=fresh?'new-password':'current-password';
-    $('doorsay').textContent=(text?text+'\n':'')+({new:`${j.name}さん、はじめまして。次から使う暗証番号を決めてください。`,pin:`${j.name}さん、暗証番号を入れてください。`,name:'お名前と暗証番号を入れてください。',first:'まだだれも登録されていません。\n最初に登録した人が、管理する人になります。お名前と暗証番号を決めてください。',none:'この画面は、登録した人だけが使えます。\n管理する人から届いた、あなた用の招待のリンクから開いてください。'}[how]);
+    const fresh=how==='new'||how==='first',asks={mail:how==='mail'||how==='first'||how==='new'&&!j.mail,name:how==='first'||how==='new'&&!j.name};$('mailbox').hidden=!asks.mail;$('mailword').textContent=how==='mail'&&CODE?'メールアドレス（前に名前だけで登録した人は、お名前）':'メールアドレス';if(!$('mymail').value)$('mymail').value=store.get('m');
+    $('namebox').hidden=!asks.name;$('pin2box').hidden=!fresh;$('pinword').textContent=fresh?'暗証番号を決めてください（4桁以上の数字）':'暗証番号';$('pin').autocomplete=fresh?'new-password':'current-password';
+    $('doorsay').textContent=(text?text+'\n':'')+({new:`${j.name?j.name+'さん、':''}はじめまして。登録すると使えるようになります。${j.mail?`\nメールアドレス：${j.mail}`:''}`,pin:`${j.name}さん、暗証番号を入れてください。`,mail:'メールアドレスと暗証番号を入れてください。\nはじめての人は、届いた招待のリンクから開いてください。',first:'まだだれも登録されていません。\n最初に登録した人が、管理する人になります。メールアドレスとお名前を入れ、暗証番号を決めてください。',none:'この画面は、登録した人だけが使えます。\n管理する人から届いた、あなた用の招待のリンクから開いてください。'}[how]);
     $('doorform').hidden=how==='none';$('pin').value=$('pin2').value='';
   }catch{$('doorsay').textContent='つながりませんでした。電波のよい所で、もう一度つないでください。';$('doorretry').hidden=false}
   gating=false;
 }
 $('doorretry').onclick=()=>gate();
 $('doorform').onsubmit=async e=>{
-  e.preventDefault();const b=e.submitter||$('doorform').querySelector('button'),pin=$('pin').value.normalize('NFKC').trim(),name=$('myname').value;
+  e.preventDefault();const b=e.submitter||$('doorform').querySelector('button'),pin=$('pin').value.normalize('NFKC').trim(),name=$('myname').value,mail=$('mymail').value;
   if(!/^\d{4,12}$/.test(pin)){$('doorsay').textContent='暗証番号は、4桁以上の数字で入れてください。';return}
   if(!$('pin2box').hidden&&pin!==$('pin2').value.normalize('NFKC').trim()){$('doorsay').textContent='2つの暗証番号が違います。もう一度入れてください。';return}
+  if(!$('mailbox').hidden&&!mail.trim()){$('doorsay').textContent='メールアドレスを入れてください。';return}
   if(!$('namebox').hidden&&!name.trim()){$('doorsay').textContent='お名前を入れてください。';return}
   b.disabled=true;$('doorsay').textContent='ログインしています…';
-  try{const j=await send({do:'login',i:how==='new'||how==='pin'?invite:'',c:CODE,name,pin});token=j.t;me=j.who;store.set('t',token);if(how==='new'||how==='pin')store.set('i',invite);$('pin').value=$('pin2').value='';await enter()}
+  try{const j=await send({do:'login',i:how==='new'||how==='pin'?invite:'',c:CODE,name,mail,pin});token=j.t;store.set('m',j.who.mail);me=j.who;store.set('t',token);if(how==='new'||how==='pin')store.set('i',invite);$('pin').value=$('pin2').value='';await enter()}
   catch(x){$('doorsay').textContent=x instanceof TypeError?'電波が届きませんでした。もう一度押してください。':x.message}
   b.disabled=false;
 };
@@ -477,22 +492,47 @@ $('adminback').onclick=()=>{page('app');draw()};
 async function people(){
   if(!$('people').children.length)$('people').textContent='読んでいます…';
   try{const j=await send({do:'people'});
-    $('people').replaceChildren(...j.people.map(p=>el('div',{className:'person'},el('b',{textContent:p.name}),` ${p.admin?'（管理する人）':''}${p.me?'（自分）':''}`,el('div',{},el('small',{textContent:!p.on?'使えなくしています':!p.ready?'招待中。まだ暗証番号を決めていません':p.last?`最後に使った日：${p.last}`:'登録済み'})),
-      ...(p.me?[]:[el('div',{className:'bar'},...(p.on?[['again','招待を出し直す',`${p.name}さんの招待を出し直しますか？\n今の暗証番号と、ログイン中の端末は使えなくなります。`],['stop','使えなくする',`${p.name}さんを使えなくしますか？\nすぐにログアウトされます。`]]:[['start','使えるように戻す','']]).map(([d,t,ask])=>el('button',{type:'button',textContent:t,onclick(e){if(!ask||confirm(ask))manage(e.target,{do:d,id:p.id})}})))]))));
+    canMail=j.canMail;$('sendmail').hidden=!canMail;$('nomail').hidden=canMail;$('makelink').className=canMail?'':'main';$('people').replaceChildren(...j.people.map(p=>el('div',{className:'person'},el('b',{textContent:p.name||p.mail}),` ${p.admin?'（管理する人）':''}${p.me?'（自分）':''}`,...(p.name&&p.mail?[el('div',{},el('small',{textContent:p.mail}))]:[]),el('div',{},el('small',{textContent:!p.on?'使えなくしています':!p.ready?'招待中。まだ暗証番号を決めていません':p.last?`最後に使った日：${p.last}`:'登録済み'})),
+      ...(p.me?[]:[el('div',{className:'bar'},...(p.on?[['again','招待を出し直す',`${p.name||p.mail}さんの招待を出し直しますか？${canMail&&p.mail?'\n新しい招待メールを送ります。':''}\n今の暗証番号と、ログイン中の端末は使えなくなります。`],['stop','使えなくする',`${p.name||p.mail}さんを使えなくしますか？\nすぐにログアウトされます。`]]:[['start','使えるように戻す','']]).map(([d,t,ask])=>el('button',{type:'button',textContent:t,onclick(e){if(!ask||confirm(ask))manage(e.target,{do:d,id:p.id,send:canMail})}})))]))));
   }catch(e){if(!e.login)$('people').textContent='読めませんでした。画面を開き直してください。'}
 }
+let canMail=false;
 async function manage(b,q){
   b.disabled=true;
   try{const j=await send(q);
-    if(j.code){const link=location.origin+location.pathname+'#i='+j.code;$('invited').hidden=false;$('invitedsay').textContent=`${j.name}さんへの招待です。本人だけに送ってください。閉じると、もう出せません。\n\n${link}`;$('copylink').textContent='招待をコピー';
-      $('copylink').onclick=()=>navigator.clipboard.writeText(`${j.name}さんの区域アプリの招待です。ほかの人には送らないでください。\n${link}`).then(()=>{$('copylink').textContent='コピーしました'},()=>say('コピーできませんでした。リンクを長押しして選んでください'));$('invited').scrollIntoView({block:'center'})}
-    if(q.do==='invite'){$('newname').value='';$('newadmin').checked=false}
+    if(j.list){
+      const link=x=>location.origin+location.pathname+'#i='+x.code,text=x=>`${x.name?x.name+'さんの':''}区域アプリ（練習用）の招待です。ほかの人には送らないでください。\n${link(x)}`,who=x=>[x.name,x.mail].filter(Boolean).join('　'),left=j.list.filter(x=>x.code),sent=j.list.filter(x=>x.sent),bad=j.list.filter(x=>x.error);
+      const copy=(b,t)=>navigator.clipboard.writeText(t).then(()=>{b.textContent='コピーしました'},()=>say('コピーできませんでした。リンクを長押しして選んでください'));
+      $('invitedsay').textContent=[sent.length&&`${sent.length}人に招待メールを送りました。`,left.length&&`${left.length}人分のリンクを作りました。それぞれ本人だけに送ってください。閉じると、もう出せません。`,bad.length&&`${bad.length}人は招待できませんでした。`].filter(Boolean).join('');
+      $('invitedlist').replaceChildren(...bad.map(x=>el('div',{className:'inv',style:'color:#c62017',textContent:`${who(x)}：${x.error}`})),...left.map(x=>el('div',{className:'inv'},el('b',{textContent:who(x)}),el('small',{textContent:link(x)}),el('button',{type:'button',textContent:'コピー',onclick(e){copy(e.target,text(x))}}))),...sent.map(x=>el('div',{className:'inv',textContent:`${who(x)}：送りました`})));
+      $('copylink').hidden=left.length<2;$('copylink').textContent='招待を全部コピー';$('copylink').onclick=e=>copy(e.target,left.map(x=>`【${who(x)}】\n${text(x)}`).join('\n\n'));
+      $('invited').hidden=false;$('invited').scrollIntoView({block:'start'});
+    }
+    // 招待できなかった人は、直して送り直せるように残す
+    if(q.do==='invite'){$('newpeople').value=j.list.filter(x=>x.error).map(x=>[x.name,x.mail].filter(Boolean).join(' ')).join('\n');$('newadmin').checked=false}
     people();showLog();
   }catch(e){if(!e.login)say(e instanceof TypeError?'電波が届きませんでした':e.message)}
   b.disabled=false;
 }
-$('inviteform').onsubmit=e=>{e.preventDefault();manage($('inviteform').querySelector('button'),{do:'invite',name:$('newname').value,admin:$('newadmin').checked})};
-$('invitedok').onclick=()=>{$('invited').hidden=true;$('invitedsay').textContent=''};
+$('inviteform').onsubmit=e=>{
+  e.preventDefault();const b=e.submitter||$('makelink'),mail=b.id==='sendmail';
+  // 1行ずつ、メールアドレスと、その残り（名前）に分ける。表から貼り付けた区切りも除く
+  const people=$('newpeople').value.normalize('NFKC').split('\n').map(t=>{const m=(t.match(/[^\s,;、。<>()"']+@[^\s,;、。<>()"']+/)||[''])[0];return{mail:m,name:t.replace(m,'').replace(/[,;、<>()"'\t]/g,' ').replace(/\s+/g,' ').trim()}}).filter(x=>x.mail||x.name);
+  if(!people.length){say('招待する人を入れてください');return}
+  if(mail&&!people.some(x=>x.mail)){say('メールアドレスが入っていません。リンクだけ作るか、アドレスを入れてください');return}
+  if(!confirm(`${people.length}人を招待しますか？${mail?`\n${people.filter(x=>x.mail).length}人に、すぐメールを送ります。`:''}${$('newadmin').checked?'\n全員が「管理する人」になります。':''}`))return;
+  manage(b,{do:'invite',people,admin:$('newadmin').checked,send:mail});
+};
+// 自分の登録
+$('toself').onclick=()=>{page('self');scrollTo(0,0);$('s-mail').value=me.mail||'';$('s-name').value=me.name;$('s-next').value=$('s-pin').value='';$('selfsay').textContent=me.mail?'':'メールアドレスを登録すると、次からメールアドレスでログインできます。'};
+$('selfback').onclick=()=>{page('app');draw()};
+$('selfform').onsubmit=async e=>{
+  e.preventDefault();const b=$('selfform').querySelector('button'),n=x=>$(x).value.normalize('NFKC').trim();b.disabled=true;$('selfsay').textContent='変えています…';
+  try{const j=await send({do:'self',mail:n('s-mail'),name:$('s-name').value,next:n('s-next'),pin:n('s-pin')});me=j.who;store.set('m',me.mail);$('s-next').value=$('s-pin').value='';$('selfsay').textContent='変更しました。'}
+  catch(x){if(!x.login)$('selfsay').textContent=x instanceof TypeError?'電波が届きませんでした。もう一度押してください。':x.message}
+  b.disabled=false;
+};
+$('invitedok').onclick=()=>{$('invited').hidden=true;$('invitedlist').replaceChildren()};
 async function showLog(){
   if(!logs.length)$('log').textContent='読んでいます…';
   try{logs=(await send({do:'log'})).log;const now=$('logwho').value;$('logwho').replaceChildren(...['全員',...new Set(logs.map(x=>x[1]))].map(x=>el('option',{textContent:x})));if(now)$('logwho').value=now;if(!$('logwho').value)$('logwho').value='全員';listLog()}
@@ -504,11 +544,11 @@ $('recopy').onclick=async e=>{if(!confirm('実データを本番から写し直�
 let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){wide=innerWidth;draw()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 // 新しい画面が公開されていたら、アドレスを変えずに読み直す。書いている途中や、部屋を開いているときは待つ
-const VERSION='daa7d451';
+const VERSION='41238f1f';
 async function renew(){
   try{
     const r=await fetch(location.pathname+location.search,{cache:'reload'}),v=((r.ok?await r.text():'').match(/const VERSION='(\w+)'/)||[])[1];
-    if(!v||v===VERSION||waiting||room||/INPUT|SELECT/.test(document.activeElement?.tagName)||!$('invited').hidden||sessionStorage.getItem('kuiki-practice-v')===v)return;
+    if(!v||v===VERSION||waiting||room||/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName)||!$('invited').hidden||sessionStorage.getItem('kuiki-practice-v')===v)return;
     sessionStorage.setItem('kuiki-practice-v',v);location.reload();
   }catch{}
 }
