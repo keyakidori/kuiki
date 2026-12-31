@@ -158,6 +158,9 @@ $('move').onclick=e=>{const d=+e.target.dataset.d;if(d){today=new Date(today.get
 // 報告の画面から戻ったら、J列に入った内容を読み直す
 document.addEventListener('visibilitychange',async()=>{if(!API||document.hidden||busy)return;try{const j=await(await fetch(API+'?do=list',{credentials:'omit'})).json();if(!busy&&j.ok){take(j);shut();draw()}}catch{}});
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
+// ブラウザに残った古い画面を開いたときは、新しい画面に替える
+const VERSION='ace50370';
+fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=(t.match(/const VERSION='(\w+)'/)||[])[1];if(v&&v!==VERSION&&!location.search.includes(v))location.replace('?v='+v)}).catch(()=>{});
 (async()=>{
   let j=null;
   // 練習用のシートがまだないとき、つながらないときは、画面の中の架空の部屋で動かす
