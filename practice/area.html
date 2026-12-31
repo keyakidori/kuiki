@@ -332,9 +332,16 @@ async function read(k,again){
 }
 let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){wide=innerWidth;draw()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
-// ブラウザに残った古い画面を開いたときは、新しい画面に替える
-const VERSION='cb9a88cf';
-fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=(t.match(/const VERSION='(\w+)'/)||[])[1];if(v&&v!==VERSION&&!location.search.includes(v))location.replace('?v='+v+location.hash)}).catch(()=>{});
+// 新しい画面が公開されていたら、アドレスを変えずに読み直す。書いている途中や、部屋を開いているときは待つ
+const VERSION='0262ce8f';
+async function renew(){
+  try{
+    const r=await fetch(location.pathname+location.search,{cache:'reload'}),v=((r.ok?await r.text():'').match(/const VERSION='(\w+)'/)||[])[1];
+    if(!v||v===VERSION||waiting||room||sessionStorage.getItem('kuiki-practice-v')===v)return;
+    sessionStorage.setItem('kuiki-practice-v',v);location.reload();
+  }catch{}
+}
+renew();document.addEventListener('visibilitychange',()=>{if(!document.hidden)renew()});
 (async()=>{
   let ok=false;area=CODE?'real':'danchi';
   // 練習用のシートがまだないとき、つながらないときは、画面の中の架空の部屋で動かす
