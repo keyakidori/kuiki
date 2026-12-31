@@ -80,14 +80,16 @@ function look(F,H,J,now,mode='Normal'){
   const mark=red?'':Q&&now>=Q?'■':P&&now>=P?'▲':O&&now>=O?'●':F===''?'■':'';
   return{mark,color:red?'赤':N&&N>now?{不在:'水色',会えた:'オレンジ',手紙投函:'青',空き家:'黄'}[F]:''};
 }
-// 部屋を縦階段ごとに分ける。1階あたりの部屋数が偶数の棟は2部屋ずつ、奇数の棟は分けずに階の順
+// 部屋を縦階段ごとに分ける。1階あたりの部屋数が偶数の棟は2部屋ずつ、奇数の棟は分けない。
+// 階段ごとの並びは、建物を外から見たのと同じに、1階をいちばん下、上の階ほど上に置く
 function stairs(rooms,by){
   const no=r=>Number(r.room),list=rooms.slice().sort((a,b)=>no(a)-no(b)),ok=list.every(r=>no(r)>100);
   const floors={};list.forEach(r=>(floors[Math.floor(no(r)/100)]??=[]).push(r));
   const width=Math.max(...Object.values(floors).map(f=>f.length)),even=ok&&Object.values(floors).every(f=>f.length%2===0);
-  if(by==='floor'||!even||width===2)return[{name:by==='floor'||width!==2?'':'階段1',cols:width>6?4:width,rooms:list}];
+  const up=l=>ok?l.slice().sort((a,b)=>Math.floor(no(b)/100)-Math.floor(no(a)/100)||no(a)-no(b)):l;
+  if(by==='floor'||!even||width===2)return[{name:by==='floor'||width!==2?'':'階段1',cols:width>6?4:width,rooms:by==='floor'?list:up(list)}];
   const out=[];list.forEach(r=>{const i=Math.floor((no(r)%100-1)/2);(out[i]??={name:'',cols:2,rooms:[]}).rooms.push(r)});
-  return out.filter(Boolean).map((s,i)=>({...s,name:'階段'+(i+1)}));
+  return out.filter(Boolean).map((s,i)=>({...s,rooms:up(s.rooms),name:'階段'+(i+1)}));
 }
 // 状況を選んだときの日付（シートの自動入力と同じ決まり）
 function visit(r,state,today){
@@ -124,7 +126,7 @@ function draw(){
   $('only').setAttribute('aria-pressed',only);$('only').style.fontWeight=only?700:400;
   $('rooms').replaceChildren(...stairs(l,order).map(s=>{
     const g=el('div',{className:'grid'});g.style.gridTemplateColumns=`repeat(${s.cols},1fr)`;
-    g.append(...s.rooms.map(r=>{const k=seeing(r);return el('button',{type:'button',className:`room c-${k.color}${only&&!k.mark?' off':''}`,onclick:()=>openRoom(r)},el('b',{textContent:r.room}),el('i',{textContent:k.mark+(r.note?'＊':'')}),el('span',{textContent:k.color==='赤'?'訪問しない':r.state||'まだ'}))}));
+    g.append(...s.rooms.map((r,i)=>{const k=seeing(r),fl=x=>Math.floor(Number(x.room)/100),b=el('button',{type:'button',className:`room c-${k.color}${only&&!k.mark?' off':''}`,onclick:()=>openRoom(r)},el('b',{textContent:r.room}),el('i',{textContent:k.mark+(r.note?'＊':'')}),el('span',{textContent:k.color==='赤'?'訪問しない':r.state||'まだ'}));if(i&&fl(r)!==fl(s.rooms[i-1]))b.style.gridColumnStart=1;return b}));
     return el('div',{className:'stair'},...(s.name?[el('h3',{textContent:s.name})]:[]),g)}));
 }
 function openRoom(r){
