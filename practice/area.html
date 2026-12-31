@@ -61,7 +61,6 @@ h2{font-size:20px;margin:18px 0 6px}
 .tag{display:inline-block;margin-left:8px;padding:0 8px;border-radius:6px;background:#c62017;color:#fff;font-size:14px;font-weight:700}
 /* 縮小したときは、重ならないように小さい丸だけにする。押せる広さは変えない */
 #field:not(.mid) .pin i{width:15px;height:15px;font-size:0;border-width:1.5px}
-.pin.other{opacity:.4}
 .leaflet-container{font:16px/1.5 system-ui,"Hiragino Sans","Noto Sans JP",sans-serif}
 .leaflet-tooltip.name{padding:0 4px;font-size:13px;font-weight:700;border:0;background:#fffd;box-shadow:none}.leaflet-tooltip.name:before{display:none}
 .gpin{position:absolute;padding:0;border:0;background:none;min-height:0;overflow:visible}
@@ -97,7 +96,7 @@ a.go{display:block;text-align:center;padding:12px;border:1px solid #1a5fd0;borde
 </section>
 <section id="buildings"><h2 id="aname"></h2><div class="chips" id="sheets" role="group" aria-label="シート"></div>
   <div class="seg" id="view" role="group" aria-label="建物の選び方" style="margin:10px 0"><button type="button" data-v="list">一覧で選ぶ</button><button type="button" data-v="map">地図で選ぶ</button></div>
-  <div id="mapbox" hidden><div id="field"></div><p class="key">濃い丸が、選んだシートの棟です。押すと棟をひらけます。大きくすると数字と名前が出ます。数字は、その棟の<span class="k-■">■</span>最優先の部屋数です。<span class="sw p2"></span>半分以上が■　<span class="sw p1"></span>■がある　<span class="sw p0"></span>■なし　<span class="sw" style="background:#c62017"></span>訪問禁止など</p></div><div class="list" id="blist"></div></section>
+  <div id="mapbox" hidden><div id="field"></div><p class="key">上で選んだ種類の棟だけが出ます。「すべて」を押すと、全部の棟が出ます。丸を押すと棟をひらけます。大きくすると数字と名前が出ます。数字は、その棟の<span class="k-■">■</span>最優先の部屋数です。<span class="sw p2"></span>半分以上が■　<span class="sw p1"></span>■がある　<span class="sw p0"></span>■なし　<span class="sw" style="background:#c62017"></span>訪問禁止など</p></div><div class="list" id="blist"></div></section>
 <section id="building" hidden>
   <div class="bar"><button type="button" id="back">‹ 建物を選ぶ</button><h2 id="bname" style="margin:0"></h2></div>
   <div class="bar"><span id="lot"></span><a class="map" id="map" target="_blank" rel="noopener">地図で開く</a></div>
@@ -188,6 +187,7 @@ const open_=(j,at)=>[].concat(...j.buildings.map(b=>b.rooms.map(([room,s,seen,me
 /*END*/
 const $=i=>document.getElementById(i),el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
 const date=d=>d?`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`:'なし';
+const ALL='すべて';
 let lang='',langTop=0,view='list',field=null,fitted='',today,areas=[],rooms=[],area,sheet={},building=null,order='stair',only=false,room=null,writes=0,waiting=0,line=Promise.resolve();
 const got=new Set(),reading=new Set(),failed=new Set();
 function take(j){
@@ -213,8 +213,8 @@ function draw(){
     const ok=got.has(area);$('sheets').hidden=$('view').hidden=!ok;
     if(!ok){$('mapbox').hidden=true;$('blist').hidden=false;$('blist').replaceChildren(failed.has(area)?el('button',{type:'button',textContent:'読めませんでした。押すと、もう一度読みます',onclick(){read(area);draw()}}):el('p',{textContent:'部屋を読んでいます…'}));return}
     const here=rooms.filter(r=>r.k===area),names=[...new Set(here.map(r=>r.sheet))],now=sheet[area]??=names[0];
-    $('sheets').replaceChildren(...names.map(n=>{const b=el('button',{type:'button',textContent:n,onclick(){sheet[area]=n;draw()}});b.setAttribute('aria-pressed',n===now);return b}));
-    const g=new Map();here.filter(r=>r.sheet===now).forEach(r=>{const k=r.sheet+'|'+r.addr;g.set(k,[...(g.get(k)||[]),r])});
+    $('sheets').replaceChildren(...(names.length>1?[...names,ALL]:names).map(n=>{const b=el('button',{type:'button',textContent:n,onclick(){sheet[area]=n;draw()}});b.setAttribute('aria-pressed',n===now);return b}));
+    const g=new Map();here.filter(r=>now===ALL||r.sheet===now).forEach(r=>{const k=r.sheet+'|'+r.addr;g.set(k,[...(g.get(k)||[]),r])});
     $('view').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));$('blist').hidden=view==='map';$('mapbox').hidden=view!=='map';
     if(view==='map'){drawMap(here,now);return}
     $('blist').replaceChildren(...[...g].map(([k,l])=>{const c=count(l),map=el('a',{className:'map',href:mapUrl(l[0].place,l[0].lot),target:'_blank',rel:'noopener',textContent:'地図'});map.setAttribute('aria-label',l[0].building+'を地図で開く');return el('div',{className:'line'},el('button',{type:'button',onclick(){building=k;draw();scrollTo(0,0)}},el('span',{},el('b',{textContent:l[0].building},...(ban(l[0])?[el('span',{className:'tag',textContent:ban(l[0])})]:[])),el('small',{textContent:`${l[0].lot}・${l.length}部屋`})),el('span',{className:'n'},...['■','▲','●'].map(m=>el('span',{},el('span',{className:'k-'+m,textContent:m}),c[m])))),map)}));
@@ -243,7 +243,7 @@ function draw(){
     return el('div',{className:w?'stair all':'stair'},...(s.name?[el('h3',{textContent:s.name})]:[]),g)}));
 }
 // 外国語をさがす。4つの区域をまとめて、言語のある部屋だけを棟ごとに並べる
-const ALL='すべて',hit=r=>{const l=langs(r.note);return lang===ALL?l.length>0:l.includes(lang)};
+const hit=r=>{const l=langs(r.note);return lang===ALL?l.length>0:l.includes(lang)};
 // 実データから開いたときは実データだけ、架空の区域から開いたときは架空の区域だけをさがす
 let langReal=false;const langAreas=()=>areas.filter(a=>(a.k==='real')===langReal);
 $('tolang').onclick=()=>{lang=ALL;langReal=area==='real';shut();langAreas().forEach(a=>read(a.k));draw();scrollTo(0,0)};
@@ -277,7 +277,7 @@ async function googleMap(){
   class Pin extends G.OverlayView{
     constructor(p){super();this.p=p;this.setMap(map)}
     onAdd(){const p=this.p,b=el('button',{type:'button',className:p.cls+' gpin',title:p.name,innerHTML:p.html,onclick(){info.setOptions({content:p.pop,position:ll(p.at),pixelOffset:new G.Size(0,-p.size/2)});info.open(map)}},el('span',{className:'name',textContent:p.short}));
-      b.style.cssText=`width:${p.size}px;height:${p.size}px;z-index:${p.on?2:1}`;b.setAttribute('aria-label',p.name);G.OverlayView.preventMapHitsFrom(b);this.b=b;this.getPanes().overlayMouseTarget.append(b)}
+      b.style.cssText=`width:${p.size}px;height:${p.size}px`;b.setAttribute('aria-label',p.name);G.OverlayView.preventMapHitsFrom(b);this.b=b;this.getPanes().overlayMouseTarget.append(b)}
     draw(){const q=this.getProjection().fromLatLngToDivPixel(ll(this.p.at));this.b.style.left=q.x-this.p.size/2+'px';this.b.style.top=q.y-this.p.size/2+'px'}
     onRemove(){this.b.remove()}
   }
@@ -294,7 +294,7 @@ async function gsiMap(){
   map.on('zoomend',()=>zoomed(map.getZoom()));
   return{map,show(list,fit){
     map.invalidateSize();pins.clearLayers();
-    list.forEach(p=>L.marker(p.at,{title:p.name,alt:p.name,icon:L.divIcon({className:p.cls,html:p.html,iconSize:[p.size,p.size]}),zIndexOffset:p.on?1000:0}).bindPopup(p.pop).bindTooltip(p.short,{permanent:true,direction:'bottom',offset:[0,p.size/2-2],className:'name'}).addTo(pins));
+    list.forEach(p=>L.marker(p.at,{title:p.name,alt:p.name,icon:L.divIcon({className:p.cls,html:p.html,iconSize:[p.size,p.size]})}).bindPopup(p.pop).bindTooltip(p.short,{permanent:true,direction:'bottom',offset:[0,p.size/2-2],className:'name'}).addTo(pins));
     if(fit.length)map.fitBounds(fit,{padding:[24,24],maxZoom:18});
   }};
 }
@@ -306,16 +306,17 @@ async function drawMap(here,now){
   }catch{ready=null;$('field').textContent='地図を読めませんでした。電波のよい所で、もう一度押してください。';return}
   if(view!=='map'||building||lang||here[0]?.k!==area||now!==sheet[area])return;
   field=m.map;
-  const g=new Map();here.forEach(r=>{const k=r.sheet+'|'+r.addr;g.has(k)?g.get(k).push(r):g.set(k,[r])});
+  // 選んだ種類（シート）の棟だけを出す。「すべて」なら全部
+  const g=new Map();here.filter(r=>now===ALL||r.sheet===now).forEach(r=>{const k=r.sheet+'|'+r.addr;g.has(k)?g.get(k).push(r):g.set(k,[r])});
   const list=[];
   for(const[k,l]of g){
     const at=geo(l[0].place);if(!at)continue;
-    const c=count(l),big=c['■'],on=l[0].sheet===now,open=()=>{building=k;draw();scrollTo(0,0)};
+    const c=count(l),big=c['■'],open=()=>{building=k;draw();scrollTo(0,0)};
     const pop=el('div',{className:'pop'},el('b',{textContent:l[0].building}),el('div',{textContent:l[0].lot}),...(l[0].memo.length?[el('div',{style:ban(l[0])?'color:#c62017;font-weight:700':'',textContent:l[0].memo.join(' ')})]:[]),el('div',{textContent:`${l.length}部屋　■${c['■']} ▲${c['▲']} ●${c['●']}`}),el('button',{type:'button',textContent:'この棟をひらく',onclick:open}),el('a',{className:'map',href:mapUrl(l[0].place,l[0].lot),target:'_blank',rel:'noopener',textContent:'Googleマップで開く'}));
-    list.push({at,on,pop,size:big>99?34:28,name:l[0].building,short:l[0].building.replace(/^.*団地/,''),cls:'pin'+(on?'':' other'),html:ban(l[0])?'<i class="no">禁</i>':`<i class="p${big*2>=l.length?2:big?1:0}">${big}</i>`});
+    list.push({at,pop,size:big>99?34:28,name:l[0].building,short:l[0].building.replace(/^.*団地/,''),cls:'pin',html:ban(l[0])?'<i class="no">禁</i>':`<i class="p${big*2>=l.length?2:big?1:0}">${big}</i>`});
   }
   // 棟から戻ったときは、見ていた場所のままにする
-  const fit=fitted===area+now?[]:list.filter(p=>p.on).map(p=>p.at);fitted=area+now;
+  const fit=fitted===area+now?[]:list.map(p=>p.at);fitted=area+now;
   m.show(list,fit);
 }
 // 1棟が画面の幅に入らないときは、階段の切れ目で2段以上に分ける
@@ -394,7 +395,7 @@ async function read(k,again){
 let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){wide=innerWidth;draw()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 // 新しい画面が公開されていたら、アドレスを変えずに読み直す。書いている途中や、部屋を開いているときは待つ
-const VERSION='6b406070';
+const VERSION='f9f6c41f';
 async function renew(){
   try{
     const r=await fetch(location.pathname+location.search,{cache:'reload'}),v=((r.ok?await r.text():'').match(/const VERSION='(\w+)'/)||[])[1];
