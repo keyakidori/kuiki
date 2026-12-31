@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<title>【練習用】区域情報報告フォーム</title>
+<meta name="apple-mobile-web-app-title" content="練習 区域の報告">
+<style>
+:root{color-scheme:only light;
+--bg:#fff;--ink:#292929;--sub:#5a5a5a;
+--main:#4a6da7;--deep:#275197;--on:#fff;--pale:#f1f1f1;
+--line:#8a8a8a;--err:#b3261e;--rule:#d0d0d0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif}
+header{background:#292929;color:#fff;padding:16px;border-bottom:4px solid var(--main)}
+header>div,main{max-width:680px;margin:auto}
+h1{font-size:24px;line-height:1.3;margin:0}header p{margin:4px 0 0;font-size:15px;color:#d6d6d6}
+main{padding:8px 16px 48px}
+fieldset{border:0;margin:0;padding:0}
+.q{margin:26px 0 0}
+.q>label,legend,.t{display:block;font-weight:700;font-size:18px;padding:0;margin:0 0 6px}
+.req{color:var(--err);font-size:14px;margin-left:8px}
+.h{color:var(--sub);font-size:15px;margin:0 0 8px}
+input[type=text],input[type=date],textarea,select{width:100%;min-height:50px;padding:10px 12px;font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--line);border-radius:8px}
+textarea{resize:vertical}
+:focus-visible{outline:3px solid var(--main);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.op{position:relative;display:flex}
+.op input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
+.op span{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;min-height:50px;padding:8px 14px;border:1.5px solid var(--line);border-radius:8px;line-height:1.35}
+.op small{display:block;color:inherit;font-size:14px}
+.op input:checked+span{background:var(--deep);border-color:var(--deep);color:var(--on);font-weight:700}
+.op input:focus-visible+span{outline:3px solid var(--main);outline-offset:2px}
+.wide{grid-column:1/-1}
+button{font:inherit;min-height:46px;padding:8px 16px;border-radius:8px;border:1.5px solid var(--main);background:var(--bg);color:var(--deep);cursor:pointer}
+button.p{width:100%;min-height:58px;background:var(--main);color:var(--on);font-weight:700;font-size:19px}
+button:disabled{opacity:.6}
+.chips{margin-top:8px}.chips button{min-height:44px;padding:4px 14px;background:var(--pale);border-color:transparent;color:var(--ink)}
+.e{color:var(--err);font-weight:700;font-size:15px;margin:6px 0 0}
+.bad input,.bad textarea,.bad .op span{border-color:var(--err)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) 8em;gap:8px}
+.split label{font-size:15px}
+.box{background:var(--pale);padding:12px 14px;border-radius:8px;margin:20px 0 0}
+dl{margin:16px 0}dl div{display:grid;grid-template-columns:8em minmax(0,1fr);gap:8px;padding:10px 0;border-bottom:1px solid var(--rule)}
+dt{color:var(--sub);font-size:15px}dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.stack{display:grid;gap:10px;margin-top:20px}
+h2{font-size:22px;margin:22px 0 4px}a{color:var(--deep)}
+#photos,#cphotos{display:flex;flex-wrap:wrap;gap:10px}#photos:not(:empty){margin:0 0 10px}
+.ph{width:140px}.ph img,#cphotos img{display:block;width:140px;height:140px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}.ph button{width:100%;margin-top:6px}
+.pick{display:inline-flex}.pick span{border-color:var(--main);color:var(--deep)}
+[hidden]{display:none!important}
+@media(max-width:420px){dl div{grid-template-columns:6.5em minmax(0,1fr)}}
+</style>
+</head>
+<body>
+<p style="margin:0;padding:12px 16px;background:#ffd400;color:#111;font-weight:bold;text-align:center">練習用の画面です。本番には届きません。本当の住所や氏名は入れないでください。</p>
+<header><div><h1>区域情報報告フォーム</h1><p>けやき通り会衆</p></div></header>
+<main>
+  <p class="h" id="gnote" style="margin:14px 0 0" hidden>上の青い帯はGoogleからのお知らせです。このまま記入して大丈夫です。</p>
+<form id="form" novalidate>
+  <p class="box" id="target" hidden></p>
+  <p class="h" style="margin:16px 0 0">奉仕中に、外国語を話す方や、拒否の方、注意者に会った場合、速やかにご記入・送信なさってください。</p>
+
+  <fieldset class="q" id="q-area"><legend>報告する家の区域<span class="req">必須</span></legend>
+    <div class="grid" id="o-area"></div></fieldset>
+
+  <fieldset class="q" id="q-kind"><legend>報告する内容<span class="req">必須</span></legend>
+    <div class="grid" id="o-kind"></div></fieldset>
+
+  <div id="detail" hidden>
+    <div class="q" id="q-lang"><label for="lang"></label>
+      <input type="text" id="lang" autocomplete="off"><div class="row chips" id="c-lang"></div></div>
+
+    <div class="q" id="q-addr"><div class="t">住所<span class="req">必須</span></div>
+      <p class="h">町名（常盤平、日暮、稔台等）からで結構です。アパート、マンションは部屋番号まで正確に。</p>
+      <div id="addrbox"><div class="split"><label>町名・番地・建物名<input type="text" id="addr" autocomplete="off"></label>
+      <label>部屋番号<input type="text" id="room" autocomplete="off"></label></div>
+      <div class="row chips" id="c-addr"></div></div>
+      <label class="op" id="noaddrbox" style="margin-top:10px"><input type="checkbox" name="noaddr" value="1"><span>住所がよくわからない</span></label>
+      <div id="terrbox" style="margin-top:12px" hidden><label for="terr" class="t">区域番号<span class="req">必須</span></label>
+        <input type="text" id="terr" autocomplete="off"><p class="h" style="margin:6px 0 0">下の「区域地図の写真」も付けてください。家の場所が分かるように撮ってください。</p></div></div>
+
+    <div class="q" id="q-status"><label for="status">訪問時の状況<span class="req">必須</span></label>
+      <p class="h">できるだけ詳しく具体的に記述してください。</p><textarea id="status" rows="5"></textarea></div>
+
+    <div class="q" id="q-name"><label for="name">住人の氏名</label>
+      <p class="h">お分かりになる場合のみで結構です。</p><input type="text" id="name" autocomplete="off"></div>
+
+    <fieldset class="q" id="q-sex"><legend>性別</legend><div class="row" id="o-sex"></div></fieldset>
+    <fieldset class="q" id="q-interest"><legend>関心の有無</legend><div class="row" id="o-interest"></div></fieldset>
+
+    <div class="q" id="q-age"><label for="age">だいたいの年齢</label>
+      <input type="text" id="age" autocomplete="off"><div class="row chips" id="c-age"></div></div>
+
+    <div class="q" id="q-loc"><label for="loc">位置情報</label>
+      <p class="h">一戸建ての場合（特に新築）、お分かりになれば記入してください。複数棟ある分譲地は一軒ずつ個別に。例：35.80606, 140.00189</p>
+      <input type="text" id="loc" autocomplete="off">
+      <div class="row chips"><button type="button" id="gps">現在地を入力</button></div>
+      <p class="h" id="gpsmsg" role="status" style="margin:6px 0 0"></p></div>
+
+    <div class="q" id="q-note"><label for="note">その他</label>
+      <p class="h">ほかにコメントしたいことがあれば自由に記述してください。</p><textarea id="note" rows="4"></textarea></div>
+
+    <div class="q" id="q-photo" hidden><div class="t">区域地図の写真<span class="req" id="photoreq" hidden>必須</span></div>
+      <p class="h">3枚まで。地図全体が入り、文字が読めるように撮ってください。</p>
+      <div id="photos"></div>
+      <label class="op pick" id="pick"><input type="file" id="file" accept="image/*" multiple><span>写真を撮る・選ぶ</span></label>
+      <p class="h" id="photomsg" role="status" style="margin:6px 0 0"></p></div>
+
+    <div class="q" id="q-date"><label for="date">訪問日付<span class="req">必須</span></label>
+      <input type="date" id="date"><div class="row chips"><button type="button" data-day="0">今日</button><button type="button" data-day="1">昨日</button></div></div>
+
+    <div class="q" id="q-who"><label for="who">報告者の氏名<span class="req">必須</span></label>
+      <p class="h">この端末に記憶し、次回から自動で入ります。</p><input type="text" id="who" autocomplete="name"></div>
+
+    <div class="stack"><button class="p">内容を確認する</button><button type="button" id="clear">入力を消す</button></div>
+  </div>
+</form>
+
+<section id="confirm" hidden>
+  <h2 tabindex="-1">この内容で送信しますか？</h2>
+  <dl id="list"></dl>
+  <div id="cphotos"></div>
+  <p class="e" id="senderr" role="alert"></p>
+  <div class="stack"><button type="button" class="p" id="send">送信する</button><button type="button" id="back">戻って直す</button></div>
+  <p hidden><a id="alt"></a><span id="altnote"></span></p>
+</section>
+
+<section id="done" hidden>
+  <h2 tabindex="-1">送信しました</h2>
+  <p>ご報告ありがとうございました。</p>
+  <div class="stack"><button type="button" class="p" id="same">同じ建物の別の部屋を報告する</button><button type="button" id="next">別の場所を報告する</button></div>
+</section>
+</main>
+<script>
+{
+/* ===== 設定：Googleフォーム側の選択肢や項目を変えたら、ここも合わせる ===== */
+const FORM='https://script.google.com/macros/s/AKfycbzMQwJltfTx9Xd2QsNiYetZS6nAxh1KhYyzWMVVZKgTUh2_5FwjPFjx5jn1DhHFnQIP/exec?';
+// 地図写真の受け取り先。スクリプトを新しく設置し直したときだけ、URL を貼り替える
+const UPLOAD_URL='https://script.google.com/macros/s/AKfycbzMQwJltfTx9Xd2QsNiYetZS6nAxh1KhYyzWMVVZKgTUh2_5FwjPFjx5jn1DhHFnQIP/exec';
+const MAX_PHOTOS=3;
+const E_AREA=1177169790,E_KIND=1335228403;
+const AREAS=[
+ ['スプレッドシート区域（ワンルーム、オートロック、UR住宅 一般マンション、常盤平団地）','スプレッドシート区域','ワンルーム、オートロック、UR住宅、一般マンション、常盤平団地'],
+ ['一般区域（区域カード）','一般区域','区域カード']];
+// [フォームの選択肢, 画面の表示, 種類, 「話す言語」に自動で入れる値]
+const KINDS=[['英語を話す方','英語','known'],['ベトナム語を話す方','ベトナム語','known'],['タガログ語を話す方','タガログ語','known'],
+ ['セブアノ語を話す方','セブアノ語','known'],['中国語を話す方','中国語','known'],['手話を使う方','手話','known'],
+ ['それ以外の他の言語を話す方','それ以外の言語','other'],['それ以外の他の言語を話す方','言語が分からない','other','不明'],['住人の方が別の言語を話す人に変わっていた場合','住人が別の言語を話す人に変わっていた','changed'],
+ ['外国の方が住んでいると思われる家（表札などからの推測）','外国の方が住んでいると思われる家（表札などから）','guess'],
+ ['訪問拒否','訪問拒否','refuse'],['注意者','注意者','refuse']];
+// 種類ごとの、フォームのセクション番号と entry ID
+const S1={lang:85628836,addr:1904613598,loc:1702184114,date:2115732279,who:333731382};
+const S2={name:567368765,addr:1015753824,sex:501936081,interest:508623187,loc:1438416494,note:1067779641,date:960257841,who:1352052767};
+const S3={name:1232759675,addr:1026674177,lang:474455961,sex:913487864,interest:1776797788,loc:598902942,note:1549690661,date:1881770933,who:707399624};
+const S4={name:1142414304,addr:106575593,sex:1873739543,age:253894145,loc:470704375,status:632821391,date:2068177002,who:1012341659};
+const S5={name:99570768,addr:1844811290,who:1767933322};
+// 訪問拒否・注意者は、いまのフォームの設定ではセクション6（S5）も続けて通る。フォーム側を「送信」に直したら refuse から [5,S5] を外す
+const PLAN={known:[[2,S2]],other:[[3,S3]],changed:[[1,S1],[2,S2]],refuse:[[4,S4],[5,S5]],guess:[[5,S5]]};
+const LANGS=['ネパール語','インドネシア語','フランス語','シンハラ語','ミャンマー語','韓国語','スペイン語','ポルトガル語'];
+const LABEL={lang:'話す言語',addr:'住所',status:'訪問時の状況',name:'住人の氏名',sex:'性別',interest:'関心の有無',age:'だいたいの年齢',loc:'位置情報',note:'その他',date:'訪問日付',who:'報告者の氏名'};
+/* ===== 設定ここまで ===== */
+
+// リンク（…/exec?addr=団地名&room=部屋番号）で開いたときの値。template.gs の doGet が入れる
+const PREFILL=/*__PREFILL__*/{};
+const q=new URLSearchParams(location.search),pre={addr:PREFILL.addr||q.get('addr')||'',room:PREFILL.room||q.get('room')||''};
+const $=i=>document.getElementById(i);
+const TEXT=['lang','addr','room','terr','status','name','age','loc','note','date','who'],RADIO=['area','kind','sex','interest','noaddr'];
+const store=(s,k,v)=>{try{const o=window[s];return v===undefined?o.getItem(k):v===null?o.removeItem(k):o.setItem(k,v)}catch{return null}};
+const day=n=>{const d=new Date();d.setDate(d.getDate()-n);return[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')};
+const radio=n=>document.querySelector(`input[name=${n}]:checked`)?.value||'';
+const setRadio=(n,v)=>document.querySelectorAll(`input[name=${n}]`).forEach(e=>e.checked=e.value===v);
+const kind=()=>KINDS.find(k=>(k[3]||k[0])===radio('kind'));
+const fields=()=>new Set(kind()?PLAN[kind()[2]].flatMap(p=>Object.keys(p[1])):[]);
+
+function options(n,list){list.forEach(([v,t,sub,wide])=>{const l=document.createElement('label'),i=document.createElement('input'),s=document.createElement('span'),b=document.createElement('b');
+  l.className='op'+(wide?' wide':'');i.type='radio';i.name=n;i.value=v;b.style.fontWeight='inherit';b.textContent=t;
+  if(sub){const m=document.createElement('small');m.textContent=sub;b.append(m)}
+  s.append(b);l.append(i,s);$('o-'+n).append(l)})}
+options('area',AREAS);
+options('kind',KINDS.map(k=>[k[3]||k[0],k[1],'',k[2]==='changed'||k[2]==='guess']));
+options('sex',[['男性','男性'],['女性','女性']]);
+options('interest',[['有','有'],['無','無'],['不明','不明']]);
+// 任意の選択は、もう一度押すと取り消せる
+for(const n of['sex','interest'])document.querySelectorAll(`input[name=${n}]`).forEach(e=>{
+  let was=false;const mark=()=>was=e.checked;
+  e.parentElement.addEventListener('pointerdown',mark);e.addEventListener('keydown',ev=>{if(ev.key===' ')mark()});
+  e.addEventListener('click',()=>{if(was){e.checked=false;save()}was=false})});
+const chips=(id,list,fn)=>list.forEach(t=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.onclick=()=>{fn(t);save()};$(id).append(b)});
+chips('c-lang',[...LANGS,'分からない'],t=>$('lang').value=t==='分からない'?'不明':t);
+chips('c-addr',['常盤平団地','常盤平','日暮','稔台'],t=>{$('addr').value=t;$('addr').focus()});
+chips('c-age',['20代','30代','40代','50代','60代','70代','80代以上'],t=>$('age').value=t);
+document.querySelectorAll('[data-day]').forEach(b=>b.onclick=()=>{$('date').value=day(+b.dataset.day);save()});
+
+// 常盤平団地と、シートのリンクから開いた建物は、住所だけで部屋が分かるので、「住所がよくわからない」・位置情報・地図の写真は出さず、送信もしない
+const known=()=>!radio('noaddr')&&($('addr').value.includes('常盤平団地')||!!pre.addr&&$('addr').value===pre.addr);
+const shots=()=>known()?[]:photos;
+function scope(){const on=known();$('noaddrbox').hidden=on;$('q-loc').hidden=on||!fields().has('loc');$('q-photo').hidden=on||!UPLOAD_URL}
+function draw(){const k=kind(),f=fields(),na=!!radio('noaddr');$('addrbox').hidden=na;$('terrbox').hidden=$('photoreq').hidden=!na;$('detail').hidden=!k;if(!k)return;
+  for(const n of Object.keys(LABEL))$('q-'+n).hidden=!f.has(n)||(n==='lang'&&!!k[3]);
+  const l=$('q-lang').querySelector('label');l.textContent=k[2]==='changed'?'どの言語を話す人に変わりましたか？':'話す言語';
+  if(k[2]==='other'){const r=document.createElement('span');r.className='req';r.textContent='必須';l.append(r)}
+  $('c-lang').querySelectorAll('.x').forEach(e=>e.remove());
+  if(k[2]==='changed')KINDS.filter(x=>x[2]==='known').reverse().forEach(x=>{const b=document.createElement('button');b.type='button';b.className='x';b.textContent=x[1];b.onclick=()=>{$('lang').value=x[1];save()};$('c-lang').prepend(b)});
+  scope();
+}
+// 書きかけは、このタブを閉じるまでだけ保持（住人の情報を端末に残さない）
+const state=()=>Object.fromEntries([...TEXT.map(n=>[n,$(n).value]),...RADIO.map(n=>[n,radio(n)])]);
+function save(){scope();store('sessionStorage','kuiki-practice-draft',JSON.stringify(state()))}
+function load(s){$('target').hidden=true;TEXT.forEach(n=>$(n).value=s[n]||'');RADIO.forEach(n=>setRadio(n,s[n]||''));
+  $('date').value||=day(0);$('who').value||=store('localStorage','kuiki-practice-who')||'';$('gpsmsg').textContent=$('photomsg').textContent='';photos=[];drawPhotos();errors({});draw()}
+
+function values(){const f=fields(),v={};for(const n of f)v[n]=n==='sex'||n==='interest'?radio(n):$(n).value.trim();
+  if(kind()?.[3])v.lang=kind()[3];if(known())delete v.loc;
+  if(radio('noaddr'))v.addr=`住所不明（区域番号：${$('terr').value.trim()}）`;
+  else if($('room').value.trim())v.addr=(v.addr+' '+$('room').value.trim()).trim();return v}
+// 写真：縮小して JPEG に変換する（撮影場所などの付帯情報はここで消える）。端末には保存しない
+store('localStorage','kuiki-practice-key',null);
+let photos=[];
+async function shrink(file){const u=URL.createObjectURL(file);try{const i=new Image();i.src=u;await i.decode();
+  const k=Math.min(1,2000/Math.max(i.naturalWidth,i.naturalHeight)),c=document.createElement('canvas');
+  c.width=Math.round(i.naturalWidth*k);c.height=Math.round(i.naturalHeight*k);
+  const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.85)}finally{URL.revokeObjectURL(u)}}
+const thumb=(p,i)=>{const m=new Image();m.src=p.src;m.alt=`地図の写真 ${i+1}枚目`;return m};
+function drawPhotos(){$('photos').replaceChildren(...photos.map((p,i)=>{const d=document.createElement('div'),b=document.createElement('button');d.className='ph';b.type='button';b.textContent='取り消す';b.setAttribute('aria-label',`${i+1}枚目の写真を取り消す`);
+    b.onclick=()=>{photos=photos.filter(x=>x!==p);$('photomsg').textContent='';drawPhotos()};d.append(thumb(p,i),b);return d}));
+  $('pick').hidden=photos.length>=MAX_PHOTOS}
+$('gnote').hidden=!window.google?.script||!!PREFILL.embed; // 青い帯は、Apps Script のURLを直接開いたときだけ出る
+$('file').onchange=async()=>{const fs=[...$('file').files],m=$('photomsg');$('file').value='';let bad=0,over=0;m.textContent='写真を準備しています…';
+  for(const f of fs){if(photos.length>=MAX_PHOTOS){over++;continue}try{photos.push({src:await shrink(f)})}catch{bad++}}
+  m.textContent=[bad&&'読み込めない写真がありました。別の写真を選んでください。',over&&`写真は${MAX_PHOTOS}枚までです。`].filter(Boolean).join('');drawPhotos()};
+async function upload(p){if(p.url)return;
+  // 入口ページ（GitHub Pages）では URL へ送る。credentials:'omit' は、複数の Google アカウントでログインしている端末でも送れるようにするため
+  const data=p.src.split(',')[1],run=window.google?.script?.run;
+  const j=run?await new Promise((ok,ng)=>run.withSuccessHandler(ok).withFailureHandler(ng).savePhoto(data)):await(await fetch(UPLOAD_URL,{method:'POST',credentials:'omit',body:JSON.stringify({data}),signal:AbortSignal.timeout?.(60000)})).json();
+  if(!j.ok)throw Error(j.error);p.url=j.url}
+
+function check(){const e={},k=kind();if(!radio('area'))e.area='区域を選んでください';if(!k){e.kind='報告する内容を選んでください';return e}
+  const v=values();
+  if(radio('noaddr')){if(!$('terr').value.trim())e.addr='区域番号を入力してください';if(UPLOAD_URL&&!photos.length)e.photo='住所がわからない場合は、区域地図の写真を付けてください'}
+  else if(!$('addr').value.trim())e.addr='町名からの住所を入力してください。わからない場合は「住所がよくわからない」を押してください';
+  if(k[2]==='other'&&!v.lang)e.lang='話す言語を入力してください。分からない場合は「不明」と入力してください';
+  if(k[2]==='refuse'&&!v.status)e.status='訪問時の状況を入力してください';
+  if(!fields().has('date'));else if(!v.date)e.date='訪問日付を入力してください';else if(v.date>day(0))e.date='未来の日付になっています';else if(v.date<day(730))e.date='日付が2年以上前になっています。年を確かめてください';
+  if(!v.who)e.who='報告者の氏名を入力してください';
+  return e}
+function errors(e){document.querySelectorAll('.q').forEach(q=>{q.querySelector('.e')?.remove();const m=e[q.id.slice(2)];q.classList.toggle('bad',!!m);
+  if(m){const p=document.createElement('p');p.className='e';p.setAttribute('role','alert');p.textContent=m;q.append(p)}})}
+
+function params(prefill){const k=kind(),v=values(),p=new URLSearchParams(),urls=shots().filter(x=>x.url).map(x=>x.url);
+  // 写真のリンクは「その他」（訪問拒否・注意者は「訪問時の状況」、その他の欄がない報告は「住所」）の末尾に付ける
+  if(urls.length){const n=['note','status','addr'].find(x=>x in v);v[n]=[v[n],'【地図写真】',...urls].filter(Boolean).join('\n')}
+  const add=(id,x)=>{if(x)p.append('entry.'+id,x)};
+  if(prefill)p.append('usp','pp_url');
+  add(E_AREA,radio('area'));add(E_KIND,k[0]);
+  for(const[,ids]of PLAN[k[2]])for(const[n,id]of Object.entries(ids)){
+    if(n==='date'&&!prefill){const[y,m,d]=v.date.split('-').map(Number);add(id+'_year',y);add(id+'_month',m);add(id+'_day',d)}else add(id,v[n])}
+  if(!prefill){p.append('fvv','1');p.append('pageHistory',[0,...PLAN[k[2]].map(x=>x[0])].join(','))}
+  return p}
+
+function show(id){for(const s of['form','confirm','done'])$(s).hidden=s!==id;scrollTo(0,0);$(id).querySelector('h2')?.focus({preventScroll:true})}
+$('form').addEventListener('input',save);
+$('form').addEventListener('change',e=>{if(['kind','noaddr'].includes(e.target.name))draw();save()});
+$('form').addEventListener('submit',ev=>{ev.preventDefault();const e=check();errors(e);
+  if(Object.keys(e).length){const b=document.querySelector('.bad');b.scrollIntoView({block:'center'});b.querySelector('input,textarea').focus({preventScroll:true});return}
+  store('localStorage','kuiki-practice-who',$('who').value.trim());
+  const v=values(),rows=[['区域',AREAS.find(a=>a[0]===radio('area'))[1]],['報告する内容',kind()[0]],...Object.keys(LABEL).filter(n=>v[n]).map(n=>[LABEL[n],v[n]])];
+  $('list').replaceChildren(...rows.map(([a,b])=>{const d=document.createElement('div'),t=document.createElement('dt'),x=document.createElement('dd');t.textContent=a;x.textContent=b;d.append(t,x);return d}));
+  $('cphotos').replaceChildren(...shots().map(thumb));$('altnote').hidden=!shots().length;
+  $('senderr').textContent='';$('alt').href=FORM+'viewform?'+params(true);show('confirm')});
+$('back').onclick=()=>show('form');
+$('clear').onclick=()=>{store('sessionStorage','kuiki-practice-draft',null);load({});scrollTo(0,0)};
+
+let last={};
+$('send').onclick=async()=>{const b=$('send');b.disabled=$('back').disabled=true;$('senderr').textContent='';
+  try{for(const[i,p]of shots().entries()){b.textContent=`写真を送信中… ${i+1}/${shots().length}`;await upload(p)}}
+  catch(e){$('senderr').textContent=e.message==='key'?'写真の受け取り側（Code.gs）が古い版のため、報告はまだ送っていません。区域担当の方が Code.gs を新しい版に更新する必要があります。':e.message==='limit'?'今日受け取れる写真の枚数を超えたため、報告はまだ送っていません。戻って写真を取り消すか、明日送信してください。':'写真を送信できず、報告はまだ送っていません。もう一度押すか、戻って写真を取り消してから送信してください。';b.disabled=$('back').disabled=false;b.textContent='送信する';return}
+  b.textContent='送信中…';
+  try{await fetch(FORM+'formResponse',{method:'POST',mode:'no-cors',credentials:'omit',body:params(false),signal:AbortSignal.timeout?.(20000)});
+    last={area:radio('area'),kind:radio('kind'),addr:$('addr').value,noaddr:radio('noaddr'),terr:$('terr').value,date:$('date').value};
+    store('sessionStorage','kuiki-practice-draft',null);load({});show('done')}
+  catch(e){$('senderr').textContent=e.name==='TimeoutError'?'応答がありませんでした。届いている可能性もあるため、再送する前に回答の一覧をご確認ください。':'送信できませんでした。電波の状態を確かめて、もう一度押してください。入力内容は残っています。'}
+  finally{b.disabled=$('back').disabled=false;b.textContent='送信する'}};
+$('same').onclick=()=>{load(last);save();show('form')};
+$('next').onclick=()=>{load({area:last.area});save();show('form')};
+
+$('gps').onclick=()=>{const m=$('gpsmsg');if(!navigator.geolocation){m.textContent='この端末では現在地を取得できません。';return}
+  m.textContent='現在地を取得しています…';
+  navigator.geolocation.getCurrentPosition(p=>{$('loc').value=p.coords.latitude.toFixed(6)+', '+p.coords.longitude.toFixed(6);m.textContent=`入力しました（誤差 約${Math.round(p.coords.accuracy)}m）。その家の前で押すと正確です。`;save()},
+  e=>m.textContent=e.code===1?'位置情報の使用が許可されていません。ブラウザの設定で許可するか、直接入力してください。':'現在地を取得できませんでした。直接入力してください。',{enableHighAccuracy:true,timeout:15000,maximumAge:0})};
+
+let d={};try{d=JSON.parse(store('sessionStorage','kuiki-practice-draft'))||{}}catch{}
+if(pre.addr){
+  // 同じ部屋の書きかけなら残し、別の部屋なら新しく始める（住所はスプレッドシート区域の部屋）
+  load(d.addr===pre.addr&&d.room===pre.room&&!d.noaddr?d:{area:AREAS[0][0],...pre});save();
+  $('target').textContent=pre.addr+(pre.room?' '+pre.room+'号室':'')+' を報告します';$('target').hidden=false;
+}else load(d);
+}
+</script>
+</body>
+</html>
