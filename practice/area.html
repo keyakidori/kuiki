@@ -34,7 +34,7 @@ h2{font-size:20px;margin:18px 0 6px}
 .room{min-height:66px;padding:6px 8px;text-align:left;line-height:1.35;position:relative}
 .room b{font-size:20px;padding-right:16px}.room span{display:block;font-size:15px}
 .room i{position:absolute;right:8px;top:6px;font-style:normal;font-weight:700}
-.c-赤{background:#d3261a;border-color:#d3261a;color:#fff}.c-オレンジ{background:#ff9900}.c-青{background:#a4c2f4}.c-水色{background:#00ffff}
+.c-赤{background:#d3261a;border-color:#d3261a;color:#fff}.c-緑{background:#8fd38f}.c-青{background:#a4c2f4}.c-水色{background:#00ffff}
 .whole{display:grid;gap:6px 3px;overflow-x:auto}.whole h3{margin:0;text-align:center;font-size:15px}
 .whole .room{min-width:0;padding:6px}
 .stair.all{grid-column:1/-1;max-width:none}
@@ -72,7 +72,7 @@ a.go{display:block;text-align:center;padding:12px;border:1px solid #1a5fd0;borde
   <div class="bar"><div class="seg" id="order" role="group" aria-label="部屋の並び"><button type="button" data-o="stair">階段ごと</button><button type="button" data-o="floor">1棟まとめて</button></div>
   <button type="button" id="only" aria-pressed="false">訪ねる部屋だけ目立たせる</button></div>
   <div class="stairs" id="rooms"></div>
-  <p class="key"><span class="k-■">■</span>最優先　<span class="k-▲">▲</span>優先　<span class="k-●">●</span>早期　＊情報あり。<br><span><span class="sw c-オレンジ"></span>会えた</span><span><span class="sw c-水色"></span>不在</span><span><span class="sw c-青"></span>手紙投函</span><span><span class="sw c-赤"></span>訪問しない</span></p>
+  <p class="key"><span class="k-■">■</span>最優先　<span class="k-▲">▲</span>優先　<span class="k-●">●</span>早期　＊情報あり。<br><span><span class="sw c-緑"></span>会えた</span><span><span class="sw c-水色"></span>不在</span><span><span class="sw c-青"></span>手紙投函</span><span><span class="sw c-赤"></span>訪問しない</span></p>
 </section>
 </main>
 <div id="sheet" role="dialog" aria-modal="false" aria-labelledby="rname" hidden><div>
@@ -93,7 +93,7 @@ function look(F,H,J,now,mode='Normal'){
   const N={不在:normal?m(3):h&&new Date(+h+21*DAY),会えた:m(6),手紙投函:m(6)}[F];
   const O={不在:m(4)}[F],P=['不在','会えた','手紙投函'].includes(F)?m(6):null,Q=P&&m(8);
   const mark=red?'':Q&&now>=Q?'■':P&&now>=P?'▲':O&&now>=O?'●':F===''?'■':'';
-  return{mark,color:red?'赤':N&&N>now?{不在:'水色',会えた:'オレンジ',手紙投函:'青'}[F]:''};
+  return{mark,color:red?'赤':N&&N>now?{不在:'水色',会えた:'緑',手紙投函:'青'}[F]:''};
 }
 // 部屋を縦階段ごとに分ける。1階あたりの部屋数が偶数の棟は2部屋ずつ、奇数の棟は分けない。
 // どちらの並びも、建物を外から見たのと同じに、1階をいちばん下、上の階ほど上に置く
@@ -190,7 +190,7 @@ document.addEventListener('visibilitychange',async()=>{if(!API||document.hidden|
 let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){wide=innerWidth;draw()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 // ブラウザに残った古い画面を開いたときは、新しい画面に替える
-const VERSION='3590e90b';
+const VERSION='bbb9c5db';
 fetch(location.pathname,{cache:'no-store'}).then(r=>r.ok?r.text():'').then(t=>{const v=(t.match(/const VERSION='(\w+)'/)||[])[1];if(v&&v!==VERSION&&!location.search.includes(v))location.replace('?v='+v)}).catch(()=>{});
 (async()=>{
   let j=null;
