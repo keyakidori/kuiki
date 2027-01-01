@@ -166,8 +166,8 @@ body{overflow-x:clip}
 :root[data-look] .c-緑{background:#bfe3bd}:root[data-look] .c-水色{background:#b4e2e9}:root[data-look] .c-青{background:#ccd3f4}:root[data-look] .c-赤{background:#c9302c;border-color:#c9302c}
 /* 訪問しない部屋は、えんじやオレンジの画面でも紛れないように、外に枠を付ける */
 :root[data-look] .room.c-赤{box-shadow:0 0 0 2px #fff,0 0 0 4px #c9302c}
-:root[data-look] .room.m-■{border-color:#d5699d;background:#fdebf3}:root[data-look] .m-■ b{color:#96306a}:root[data-look] .k-■,:root[data-look] .m-■ i{color:#cf5a93}
-:root[data-look] .room.m-▲{border-color:#dd9f48;background:#fdf3df}:root[data-look] .k-▲,:root[data-look] .m-▲ i{color:#d18a24}
+:root[data-look] .room.m-■{border-color:#dd00c8;background:#ffd9fa}:root[data-look] .m-■ b{color:#8a007d}:root[data-look] .k-■,:root[data-look] .m-■ i{color:#dd00c8}
+:root[data-look] .room.m-▲{border-color:#f08000;background:#fff0b8}:root[data-look] .k-▲,:root[data-look] .m-▲ i{color:#ee7a00}
 :root[data-look] .p2{background:#dd7fac}:root[data-look] .p1{background:#f8dbe8}:root[data-look] .pin i{border-color:#9a4572}
 /* 選んでいない区域のボタンは薄い地。角は丸くする */
 :root[data-look] :is(#areas,.chips) button[aria-pressed=false]{background:var(--usu)}
@@ -757,7 +757,7 @@ $('recopy').onclick=async e=>{if(!confirm('実データを本番から写し直�
 let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){wide=innerWidth;draw()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 // 新しい画面が公開されていたら、アドレスを変えずに読み直す。書いている途中や、部屋を開いているときは待つ
-const VERSION='034d765c';
+const VERSION='9cfdb262';
 // 画面に出す番号。テストの間は 0.9、本番で使い始めるときに 1.0 にし、その後は機能を変えるたびに上げる。日付は、公開したときに build.py が入れる
 const NUMBER='0.9',BUILT='2027/1/1';
 async function renew(){
