@@ -515,12 +515,12 @@ async function drawMap(rooms_,key){
     list.push({at,pop,size:big>99?34:28,name:l[0].building,short:l[0].building.replace(/^.*団地/,''),cls:'pin',html:ban(l[0])?`<i class="no ${t}">禁</i>`:lang?`<i class="pl ${t}">${l.length}</i>`:`<i class="p${big*2>=l.length?2:big?1:0} ${t}">${big}</i>`});
   }
   // 棟から戻ったときは、見ていた場所のままにする
-  const fit=fitted===key||close?[]:list.map(p=>p.at),go=aim&&!fresh||!!close&&fitted!==key;fitted=key;
-  m.show(list,fit);m.near(close);if(spot){m.me(spot.at,spot.m,go,close?16:17);aim&&=fresh}
+  const fit=fitted===key||close?[]:list.map(p=>p.at),go=aim||!!close&&fitted!==key;fitted=key;
+  m.show(list,fit);m.near(close);if(spot){m.me(spot.at,spot.m,go,close?16:17);aim=false}
 }
-// 現在地。押した人のスマホの中だけで使い、受け取り口には送らない。場所が分かったら、調べるのをやめる（電池を使うため）。最初はずれが大きいことがあるので、ずれが50m以下になるか、10秒たつまでは調べる
-let spot=null,aim=false,finding=false,watch=null,fresh=false,stop=0;
-// 近くだけ。mid は300mを測った中心。調べている間に50m以上ずれたら直す（吹き出しを見ている間は、閉じてしまうので待つ）
+// 現在地。押した人のスマホの中だけで使い、受け取り口には送らない。地図を見ている間と、一覧を近くだけにしている間だけ調べる（電池を使うため）
+let spot=null,aim=false,finding=false,watch=null;
+// 近くだけ。mid は300mを測った中心。歩いて50m以上動いたら測り直す（吹き出しを見ている間は、閉じてしまうので待つ）
 const NEAR=300;let near=false,mid=null,zoned=false;
 const metres=(a,b)=>{const k=Math.PI/180*6371000;return Math.hypot((a[0]-b[0])*k,(a[1]-b[1])*k*Math.cos(a[0]*Math.PI/180))};
 const nearOn=()=>near&&!!spot&&spot.m<=NEAR&&!!mid;
@@ -534,28 +534,26 @@ function around(g){
   return hit;
 }
 const heresay=t=>{$('heresay').textContent=t};
-const found=()=>{clearTimeout(stop);stop=0;finding=false;follow()};
 function follow(){
-  const on=finding&&!building&&!document.hidden;
+  const on=finding&&(view==='map'||near)&&!building&&!document.hidden;
   if(!on&&watch!==null){navigator.geolocation.clearWatch(watch);watch=null}
   if(on&&watch===null)watch=navigator.geolocation.watchPosition(async({coords:c})=>{
-    spot={at:[c.latitude,c.longitude],m:c.accuracy};heresay(`現在地が分かりました（ずれ 約${Math.max(1,Math.round(c.accuracy))}m）。動いたら、もう一度押してください。`);
-    if(c.accuracy<=50)found();else stop||=setTimeout(found,10000);
-    const moved=fresh||!mid||metres(mid,spot.at)>50&&!(view==='map'&&$('field').querySelector('.pop'))||near&&(spot.m<=NEAR)!==zoned;
-    fresh=false;
+    spot={at:[c.latitude,c.longitude],m:c.accuracy};heresay(`現在地が分かりました（ずれ 約${Math.max(1,Math.round(c.accuracy))}m）`);
+    const moved=!mid||metres(mid,spot.at)>50&&!(view==='map'&&$('field').querySelector('.pop'))||near&&(spot.m<=NEAR)!==zoned;
     if(view!=='map'){if(moved&&!building&&near){mid=spot.at;draw()}return}
     const m=await ready?.catch?.(()=>null);if(!spot||!m||field!==m.map||view!=='map'||building)return;
     if(aim||moved){mid=spot.at;draw()}else m.me(spot.at,spot.m,false);
   },e=>{
     if(e.code===1){finding=aim=near=false;spot=mid=null;draw();heresay('現在地を使う許可がありません。スマホの設定で、このブラウザーの「位置情報」を許可してから、もう一度押してください。')}
     else if(!spot)heresay('現在地が分かりませんでした。空の見える所で、少し待ってください。');
-  },{enableHighAccuracy:true,maximumAge:0,timeout:20000});
+  },{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
 }
-$('here').onclick=()=>{
+$('here').onclick=async()=>{
   if(!navigator.geolocation){heresay('このブラウザーでは、現在地を使えません。');return}
-  clearTimeout(stop);stop=0;finding=aim=near=fresh=true;heresay('現在地を調べています…');draw();
+  finding=aim=near=true;
+  if(spot){mid=spot.at;draw()}else{heresay('現在地を調べています…');follow()}
 };
-$('nearby').onclick=()=>{if(near){near=false;draw()}else $('here').onclick()};
+$('nearby').onclick=()=>{near=!near;if(near){mid=spot.at;aim=true}draw()};
 document.addEventListener('visibilitychange',()=>follow());
 // 1棟が画面の幅に入らないときは、階段の切れ目で2段以上に分ける
 function fold(s,px){
@@ -732,7 +730,7 @@ $('recopy').onclick=async e=>{if(!confirm('実データを本番から写し直�
 let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){wide=innerWidth;draw()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 // 新しい画面が公開されていたら、アドレスを変えずに読み直す。書いている途中や、部屋を開いているときは待つ
-const VERSION='7b68c26e';
+const VERSION='52c0c28a';
 // 画面に出す番号。テストの間は 0.9、本番で使い始めるときに 1.0 にし、その後は機能を変えるたびに上げる。日付は、公開したときに build.py が入れる
 const NUMBER='0.9',BUILT='2027/1/1';
 async function renew(){
