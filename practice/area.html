@@ -235,7 +235,7 @@ function since(met,now){
 // 状況を選んだときの日付（シートの自動入力と同じ決まり）
 function visit(r,state,today){
   const same=r.met&&+r.met===+today;
-  if(state==='会えた'){if(!same){r.kept=r.met;r.met=today}}else if(same){r.met=r.kept;r.kept=null}
+  if(state==='会えた'){if(!same){r.kept=r.met;r.met=today}}else if(same)r.met=r.kept
   r.state=state;r.seen=state?today:null;
 }
 // 地図のURL。区域表の「位置情報」（緯度・経度）を使い、なければ住所で探す
@@ -568,7 +568,7 @@ $('recopy').onclick=async e=>{if(!confirm('実データを本番から写し直�
 let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){wide=innerWidth;draw()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 // 新しい画面が公開されていたら、アドレスを変えずに読み直す。書いている途中や、部屋を開いているときは待つ
-const VERSION='922b2c28';
+const VERSION='b0ac33f5';
 async function renew(){
   try{
     const r=await fetch(location.pathname+location.search,{cache:'reload'}),v=((r.ok?await r.text():'').match(/const VERSION='(\w+)'/)||[])[1];
