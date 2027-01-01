@@ -248,7 +248,7 @@ function mapUrl(place,lot){
   return'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(g?g.join(','):String(place||'').trim()||'千葉県 '+lot);
 }
 // 棟ごとの一覧を、部屋の一覧に開く
-const open_=(j,at)=>[].concat(...j.buildings.map(b=>{const rule=(j.rules||{})[b.k+'|'+b.sheet]||['Normal'];return b.rooms.map(([room,s,seen,met,kept,note],i)=>({k:b.k,type:b.type,memo:b.memo||[],sheet:b.sheet,building:b.building,lot:b.lot,place:b.place,addr:b.addr,row:b.row+i,room,state:j.states[s]||'',seen:at(seen),met:at(met),kept:at(kept),note,mode:rule[0],red:redOf(rule[1])}))}));
+const open_=(j,at)=>[].concat(...j.buildings.map(b=>{const rule=(j.rules||{})[b.k+'|'+b.sheet]||['Normal'];return b.rooms.map(([room,s,seen,met,kept,note],i)=>({k:b.k,type:b.type,memo:b.memo||[],sheet:b.sheet,building:b.building,lot:b.lot,place:b.place,addr:b.addr,report:b.report,row:b.row+i,room,state:j.states[s]||'',seen:at(seen),met:at(met),kept:at(kept),note,mode:rule[0],red:redOf(rule[1])}))}));
 /*END*/
 const $=i=>document.getElementById(i),el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
 const date=d=>d?`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`:'なし';
@@ -408,7 +408,9 @@ function openRoom(r){
   const buttons=[...$('states').children];if(k.color==='赤'||ban(r))$('states').replaceChildren(el('button',{type:'button',textContent:'それでも記入する',onclick:()=>$('states').replaceChildren(...buttons)}));
   // この画面で記入した部屋は、後からでも、押す前に戻せる
   const h=hist.findLast(h=>h.key===key(r));$('undo').hidden=!h;if(h){$('undo').textContent=`取り消す（「${h.state}」を押す前の「${h.old.state||'記入なし'}」に戻す）`;$('undo').onclick=()=>back(h)}
-  $('report').hidden=!API||isReal(r.k);$('report').href='./?addr='+encodeURIComponent(r.addr)+'&room='+encodeURIComponent(r.room);
+  // 実データの部屋は、本番の報告画面を開く。住所は、本番の区域表の部屋リンクと同じ形
+  const live=isReal(r.k);$('report').hidden=!API||live&&!r.report;$('report').onclick=e=>{if(live&&!confirm('本番の報告画面を開きます。\n送った報告は、本番の区域表に入ります。試しの報告は送らないでください。'))e.preventDefault()};
+  $('report').href=(live?'../':'./')+'?addr='+encodeURIComponent(live?r.report:r.addr)+'&room='+encodeURIComponent(r.room);
   $('msg').hidden=true;$('sheet').hidden=false;$('rname').focus({preventScroll:true});
 }
 function shut(){$('sheet').hidden=true;room=null}
@@ -566,7 +568,7 @@ $('recopy').onclick=async e=>{if(!confirm('実データを本番から写し直�
 let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){wide=innerWidth;draw()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 // 新しい画面が公開されていたら、アドレスを変えずに読み直す。書いている途中や、部屋を開いているときは待つ
-const VERSION='936e4412';
+const VERSION='922b2c28';
 async function renew(){
   try{
     const r=await fetch(location.pathname+location.search,{cache:'reload'}),v=((r.ok?await r.text():'').match(/const VERSION='(\w+)'/)||[])[1];
@@ -583,7 +585,7 @@ async function enter(){
   const first=read(area);draw();try{await first}catch{}
 }
 function banner(){
-  $('demo').textContent=real?'テスト用の画面です。棟と日付は、本番の区域表の写しです。写した後の本番の変更は入りません。ここに書いた内容も本番には入らないので、実際の奉仕は、今までの区域表に記入してください。':'練習用の画面です。部屋はすべて架空です。地図の場所も架空で、代々木公園の中に並べています。'+(API?'練習用のシートにつながっています。':'シートにはつながっていません。書いた内容は、この画面を閉じると消えます。');
+  $('demo').textContent=real?'テスト用の画面です。棟と日付は、本番の区域表の写しです。写した後の本番の変更は入りません。ここに書いた訪問の記録も本番には入らないので、実際の奉仕は、今までの区域表に記入してください。「外国語・訪問拒否などを報告する」だけは、本番に届きます。':'練習用の画面です。部屋はすべて架空です。地図の場所も架空で、代々木公園の中に並べています。'+(API?'練習用のシートにつながっています。':'シートにはつながっていません。書いた内容は、この画面を閉じると消えます。');
 }
 (()=>{
   $('move').hidden=!!API;banner();
