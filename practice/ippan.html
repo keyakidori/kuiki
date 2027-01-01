@@ -57,7 +57,7 @@ h2{font-size:22px;margin:22px 0 4px}a{color:var(--deep)}
 </style>
 </head>
 <body>
-<header><div><h1>一般区域の報告</h1><p>けやき通り会衆</p></div></header>
+<header><div><button type="button" class="home" style="margin-bottom:12px">‹ 区域に戻る</button><h1>一般区域の報告</h1><p>けやき通り会衆</p></div></header>
 <main>
   <p class="h" id="gnote" style="margin:14px 0 0" hidden>上の青い帯はGoogleからのお知らせです。このまま記入して大丈夫です。</p>
 <form id="form" novalidate>
@@ -133,7 +133,7 @@ h2{font-size:22px;margin:22px 0 4px}a{color:var(--deep)}
 <section id="done" hidden>
   <h2 tabindex="-1">送信しました</h2>
   <p>ご報告ありがとうございました。</p>
-  <div class="stack"><button type="button" class="p" id="same">同じ住所でもう1件報告する</button><button type="button" id="next">別の場所を報告する</button></div>
+  <div class="stack"><button type="button" class="p" id="same">同じ住所でもう1件報告する</button><button type="button" id="next">別の場所を報告する</button><button type="button" class="home">‹ 区域に戻る</button></div>
 </section>
 </main>
 <script>
@@ -274,6 +274,8 @@ $('form').addEventListener('submit',ev=>{ev.preventDefault();const e=check();err
 $('back').onclick=()=>show('form');
 $('clear').onclick=()=>{store('sessionStorage','kuiki-general-draft',null);load({});scrollTo(0,0)};
 
+document.querySelectorAll('.home').forEach(b=>b.onclick=()=>{if($('send').disabled||photos.length&&!confirm('付けた写真は消えます。戻りますか？\n（書いた文字は残ります）'))return;
+  /\/area\.html$/.test(document.referrer)&&history.length>1?history.back():location.href='area.html'});
 let last={};
 $('send').onclick=async()=>{const b=$('send');b.disabled=$('back').disabled=true;$('senderr').textContent='';
   try{for(const[i,p]of shots().entries()){b.textContent=`写真を送信中… ${i+1}/${shots().length}`;await upload(p)}}
