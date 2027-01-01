@@ -766,7 +766,20 @@ async function showLog(){
 }
 const listLog=()=>$('log').replaceChildren(...logs.filter(x=>$('logwho').value==='全員'||x[1]===$('logwho').value).map(([t,n,w,at,a,b])=>el('div',{},el('small',{textContent:t+'　'}),el('b',{textContent:n}),`　${w}${a||b?`：${a} → ${b}`:''}`,...(at?[el('br'),el('small',{textContent:at})]:[]))));
 $('logwho').onchange=listLog;
-$('recopy').onclick=async e=>{if(!confirm('実データを本番から写し直しますか？\n実データで試した記入は消えます。本番は変わりません。'))return;const b=e.target;b.disabled=true;try{for(const a of REAL){b.textContent=`${a.name}を写しています…（全部で5分ほど。閉じないでください）`;await send({do:'copy',k:a.k.slice(5),c:CODE});got.delete(a.k);rooms=rooms.filter(r=>r.k!==a.k)}say('写し直しました');showLog();if(area===ALL||isReal(area))read(area)}catch(x){if(!x.login)say('写し直せませんでした。もう一度押してください',null,true)}b.disabled=false;b.textContent='実データを本番から写し直す'};
+// 写し直し。1枚ずつ短い通信に分け、途切れたらやり直す。止まったときは、もう一度押すと続きから
+let copied=new Set();
+$('recopy').onclick=async e=>{
+  if(!confirm(copied.size?'写し直しの続きをしますか？':'実データを本番から写し直しますか？\n実データで試した記入は消えます。本番は変わりません。'))return;
+  const b=e.target;let at='';b.disabled=$('renote').disabled=true;const awake=await navigator.wakeLock?.request('screen').catch(()=>null);
+  const go=async q=>{for(let n=1;;n++)try{return await send({do:'copy',...q})}catch(x){if(x.login||n>3)throw x;await new Promise(k=>setTimeout(k,2000*n))}};
+  try{
+    for(const a of REAL){const k=a.k.slice(5);if(copied.has(k))continue;at=a.name;b.textContent=`${at}を写しています…（閉じないでください）`;
+      const{names}=await go({k,step:'names'});
+      for(const[i,name]of names.entries()){if(copied.has(k+'|'+name))continue;at=`${a.name}の「${name}」`;b.textContent=`${a.name} ${i+1}/${names.length}枚目を写しています…（閉じないでください）`;await go({k,step:'sheet',name});copied.add(k+'|'+name)}
+      await go({k,step:'end'});copied.add(k);got.delete(a.k);rooms=rooms.filter(r=>r.k!==a.k)}
+    copied=new Set();say('写し直しました');showLog();if(area===ALL||isReal(area))read(area)
+  }catch(x){if(!x.login)say(`${at}で止まりました。もう一度押すと、続きから写します。\n理由：${x instanceof TypeError?'通信が切れました':x.message}`,null,true)}
+  awake?.release?.().catch(()=>{});b.disabled=$('renote').disabled=false;b.textContent=copied.size?'写し直しの続きをする':'実データを本番から写し直す'};
 // 本番への切り替え。点検が通り、コピーを取った印を付けたときだけ押せる。1回使うと、二度と出ない
 let checked=false;
 function gone(ok,text=''){checked=ok;$('gosay').textContent=text;$('gostep').hidden=!me?.ready;$('gonote').textContent=me?.ready?'点検をして、問題がなければ、本番の区域表につなげます。つなぐと、このボタンは消えます。':'切り替えのボタンは、準備が終わると、ここに出ます。点検は、今でもできます。';$('golive').disabled=!(ok&&$('gocopied').checked)}
@@ -777,7 +790,7 @@ $('renote').onclick=async e=>{const b=e.target,t=b.textContent;let n=0,skip=[];b
 let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){wide=innerWidth;draw()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 // 新しい画面が公開されていたら、アドレスを変えずに読み直す。書いている途中や、部屋を開いているときは待つ
-const VERSION='fb8bc5c3';
+const VERSION='6eefd447';
 // 画面に出す番号。テストの間は 0.9、本番で使い始めるときに 1.0 にし、その後は機能を変えるたびに上げる。日付は、公開したときに build.py が入れる
 const NUMBER='0.9',BUILT='2027/1/1';
 async function renew(){
