@@ -58,7 +58,7 @@ h2{font-size:20px;margin:18px 0 6px}
 .t-auto{border-radius:4px!important}.t-oneroom{border-radius:50% 50% 50% 0!important}.t-ur{border-radius:50% 50% 0 0!important}.sh{display:inline-block;width:18px;height:18px;border:2px solid #4a525c;border-radius:50%;background:#fff;vertical-align:-3px;margin:0 4px 0 10px}#also{align-items:center;margin:0 0 8px}
 .pin .pl{background:#1a5fd0;border-color:#0d3d8f;color:#fff}.pin .p0{border-color:#8a929c}.pin .no{background:#c62017;border-color:#7a0d07;color:#fff}
 #oldsay{margin:10px 0;padding:8px 12px;border-radius:8px;background:#fff3cd}
-#door,#admin,#self{max-width:680px}#door form,#admin form,#self form{display:grid;gap:14px;margin:14px 0}#door form[hidden]{display:none}label{display:block}label input:not([type=checkbox]),textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:12px;font:inherit;border:1px solid #8a929c;border-radius:10px}label[hidden]{display:none}.check input{width:22px;height:22px;vertical-align:middle}button.main{background:#1a5fd0;color:#fff;border-color:#1a5fd0;font-weight:700}#door>p{white-space:pre-line}select{font:inherit;padding:8px;border-radius:10px}#mebar{font-size:15px}
+#door,#admin,#self,#cal{max-width:680px}#door form,#admin form,#self form{display:grid;gap:14px;margin:14px 0}#door form[hidden]{display:none}label{display:block}label input:not([type=checkbox]),textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:12px;font:inherit;border:1px solid #8a929c;border-radius:10px}label[hidden]{display:none}.check input{width:22px;height:22px;vertical-align:middle}button.main{background:#1a5fd0;color:#fff;border-color:#1a5fd0;font-weight:700}#door>p{white-space:pre-line}select{font:inherit;padding:8px;border-radius:10px}#mebar{font-size:15px}
 .person{border:1px solid #c5cad1;border-radius:10px;background:#fff;padding:10px 14px}.person .bar{margin:6px 0 0}#invited{margin:12px 0;padding:12px 14px;border-radius:10px;background:#e3f4e3;overflow-wrap:anywhere}
 .inv{padding:8px 0;border-top:1px solid #b9d9b9}.inv small{display:block}
 #log div{padding:8px 0;border-bottom:1px solid #dfe3e8}#log small{color:#4a525c}
@@ -86,6 +86,11 @@ h2{font-size:20px;margin:18px 0 6px}
 #msg:not([hidden]){display:flex;align-items:center;gap:10px}#msg span{flex:1}#msg button{color:#1b1f24;flex:none}
 a.go{display:block;text-align:center;padding:12px;border:1px solid #1a5fd0;border-radius:10px;color:#1a5fd0;margin:8px 0}
 .key{font-size:15px;color:#3b424b}
+/* カレンダー。日曜と祝日は赤、土曜は青、今日は枠で囲む */
+.calhead{display:flex;align-items:center;justify-content:space-between;margin:14px 0 8px}.calhead b{font-size:24px}.calhead button{min-width:64px;font-size:24px;line-height:1}
+#caldays{width:100%;table-layout:fixed;border-collapse:collapse;margin-bottom:16px}#caldays th{padding:8px 0;font-size:16px}#caldays td{height:56px;padding:0;text-align:center;font-size:21px;border-top:1px solid #d9dde2}
+#caldays td span{display:inline-grid;place-items:center;width:44px;height:44px;max-width:100%}#caldays .now span{border:2.5px solid currentColor;border-radius:50%;font-weight:700}
+#caldays .red,#caldays th:first-child{color:#c62017}#caldays .blue,#caldays th:last-child{color:#1a4fb0}#calnow{display:block;margin:0 auto}
 /* 見た目。使う人が選んだものを html の data-look に入れる。now（標準。今までの見た目）、nami（淡い青海波）、ichi（淡い市松）、wakaba（そよぐ若葉） */
 body{overflow-x:clip}
 #top svg{display:block}
@@ -192,6 +197,12 @@ body{overflow-x:clip}
   </form>
   <p id="selfsay" role="status"></p>
 </main>
+<main id="cal" hidden>
+  <div class="bar"><button type="button" id="calback">‹ 区域に戻る</button><h2 style="margin:0">カレンダー</h2></div>
+  <div class="calhead"><button type="button" id="calprev" aria-label="前の月">‹</button><b id="calname" role="status"></b><button type="button" id="calnext" aria-label="次の月">›</button></div>
+  <table id="caldays"><thead><tr><th>日</th><th>月</th><th>火</th><th>水</th><th>木</th><th>金</th><th>土</th></tr></thead><tbody></tbody></table>
+  <button type="button" id="calnow">今月に戻る</button>
+</main>
 <main id="admin" hidden>
   <div class="bar"><button type="button" id="adminback">‹ 区域に戻る</button><h2 style="margin:0">使う人と記録</h2></div>
   <h2>招待する</h2>
@@ -208,7 +219,7 @@ body{overflow-x:clip}
 <main id="app">
 <header id="top"><h1 id="title" aria-label="区域帖"><svg viewBox="0 0 120 40" aria-hidden="true"><path transform="translate(0 33.44) scale(0.038 -0.038)" fill="currentColor" d="M671 704C646 624 613 547 574 475C502 514 412 552 300 588L293 577C385 521 464 458 529 396C448 265 351 154 255 76L264 65C392 128 504 211 600 323C658 257 700 196 722 148C822 73 926 236 671 416C713 477 751 545 785 621C809 617 823 626 829 637ZM101 757V-92H123C184 -92 221 -63 221 -54V-13H945C960 -13 970 -8 973 3C926 44 847 103 847 103L778 16H221V728H903C917 728 928 733 931 744C886 784 811 841 811 841L745 757H234L101 812Z"/><path transform="translate(40 33.44) scale(0.038 -0.038)" fill="currentColor" d="M273 125 334 11C344 14 353 23 357 36C502 107 604 164 673 204L670 217C505 176 341 137 273 125ZM637 835C637 776 638 716 640 658H336L344 630H641C649 473 666 324 707 198C631 81 531 1 402 -65L408 -81C546 -35 654 25 739 115C763 63 793 16 829 -24C868 -71 929 -108 971 -74C989 -59 982 -15 958 29L980 213L970 214C957 173 934 117 920 91C910 74 902 76 891 88C859 119 833 160 813 208C864 285 905 378 939 493C967 492 976 498 981 511L845 554C826 469 803 394 776 329C756 421 747 525 744 630H948C962 630 972 635 975 646L910 704C938 737 922 804 787 811L778 805C804 781 827 738 829 700C836 695 844 691 851 689L828 658H743C743 703 743 747 744 791C768 796 777 807 778 820ZM448 492H531V330H448ZM16 143 85 13C96 17 105 29 108 42C226 127 307 195 361 243V218H376C421 218 448 238 448 244V302H531V250H546C575 250 620 268 621 275V486C634 489 643 495 647 499L564 562L524 521H452L384 548C353 584 298 637 298 637L249 558V786C276 790 283 801 286 815L135 828V558H29L37 530H135V180C84 163 42 150 16 143ZM361 521V256L249 217V530H359H361Z"/><path transform="translate(80 33.44) scale(0.038 -0.038)" fill="currentColor" d="M292 237V609H342V250C342 240 339 235 329 235ZM150 146V609H199V-87H215C254 -87 291 -65 292 -58V222C311 216 320 206 326 192C332 177 334 151 334 121C426 129 437 168 437 239V593C457 597 471 605 478 613L376 689L332 637H298V805C324 808 332 817 333 832L194 845V637H155L58 679V115H72C113 115 150 137 150 146ZM776 834 627 847V372H601L478 419V-87H498C555 -87 590 -67 590 -59V-4H780V-77H800C859 -77 896 -56 896 -50V335C920 339 930 346 937 354L831 436L776 372H740V572H944C958 572 969 577 972 588C932 625 867 679 867 679L808 600H740V806C766 810 774 819 776 834ZM590 25V344H780V25Z"/></svg></h1>
 <p class="bar" id="daybar"><span>今日：<b id="today"></b></span><span id="move"><button type="button" data-d="1">1日進める</button> <button type="button" data-d="30">30日進める</button></span></p><button type="button" id="tomenu" aria-controls="mebar" aria-expanded="false" hidden>メニュー</button></header>
-<div id="mebar" hidden><p id="mename"></p><button type="button" id="tolook">見た目を変える</button><button type="button" id="toself">自分の登録</button><button type="button" id="toadmin">使う人と記録</button><button type="button" id="logout">ログアウト</button></div>
+<div id="mebar" hidden><p id="mename"></p><button type="button" id="tocal">カレンダー</button><button type="button" id="tolook">見た目を変える</button><button type="button" id="toself">自分の登録</button><button type="button" id="toadmin">使う人と記録</button><button type="button" id="logout">ログアウト</button></div>
 <div class="chips" id="areas" role="group" aria-label="区域の種類"></div>
 <p id="camp" hidden>キャンペーン中です。不在の部屋の水色は、3か月ではなく21日で消えます。</p>
 <section id="lang" hidden>
@@ -611,7 +622,7 @@ async function read(k,again){
 }
 /* ----- ログイン ----- */
 let how='',gating=false;
-const page=id=>{for(const x of['door','admin','self','app'])$(x).hidden=x!==id;if(id!=='app'){shut();$('msg').hidden=true}};
+const page=id=>{for(const x of['door','admin','self','cal','app'])$(x).hidden=x!==id;if(id!=='app'){shut();$('msg').hidden=true}};
 async function gate(text=''){
   if(gating)return;gating=true;token='';store.set('t','');me=null;got.clear();stale.clear();rooms=[];hist=[];building=null;lang='';page('door');
   $('doorform').hidden=$('doorretry').hidden=true;$('doorsay').textContent='確かめています…';
@@ -695,7 +706,7 @@ $('recopy').onclick=async e=>{if(!confirm('実データを本番から写し直�
 let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){wide=innerWidth;draw()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 // 新しい画面が公開されていたら、アドレスを変えずに読み直す。書いている途中や、部屋を開いているときは待つ
-const VERSION='0118612f';
+const VERSION='53194f4e';
 async function renew(){
   try{
     const r=await fetch(location.pathname+location.search,{cache:'reload'}),v=((r.ok?await r.text():'').match(/const VERSION='(\w+)'/)||[])[1];
@@ -714,6 +725,30 @@ async function enter(){
 function banner(){
   $('demo').textContent=real&&me?.live?'本番の区域表につながっています。ここに書いた訪問の記録は、そのまま区域表に入ります。':real?'テスト用の画面です。棟と日付は、本番の区域表の写しです。写した後の本番の変更は入りません。ここに書いた訪問の記録も本番には入らないので、実際の奉仕は、今までの区域表に記入してください。「外国語・訪問拒否などを報告する」だけは、本番に届きます。':'練習用の画面です。部屋はすべて架空です。地図の場所も架空で、代々木公園の中に並べています。'+(API?'練習用のシートにつながっています。':'シートにはつながっていません。書いた内容は、この画面を閉じると消えます。');
 }
+// カレンダー。見るだけで、何も記録しない。祝日は法律の決まりから計算する（2022〜2099年。祝日の法律が変わったら、ここを直す）
+function holidays(y){
+  const s=new Set(),add=(m,d)=>s.add(m*100+d),monday=(m,n)=>add(m,1+(8-new Date(y,m-1,1).getDay())%7+(n-1)*7),sun=x=>Math.floor(x+.242194*(y-1980)-Math.floor((y-1980)/4));
+  [[1,1],[2,11],[2,23],[4,29],[5,3],[5,4],[5,5],[8,11],[11,3],[11,23],[3,sun(20.8431)],[9,sun(23.2488)]].forEach(x=>add(...x));monday(1,2);monday(7,3);monday(9,3);monday(10,2);
+  const key=(m,d)=>{const t=new Date(y,m-1,d);return(t.getMonth()+1)*100+t.getDate()},law=[...s];
+  for(const k of law){const m=Math.floor(k/100),d=k%100;
+    if(law.includes(key(m,d+2))&&!s.has(key(m,d+1)))s.add(key(m,d+1)); // 祝日にはさまれた日
+    if(new Date(y,m-1,d).getDay()===0){let n=1;while(law.includes(key(m,d+n)))n++;s.add(key(m,d+n))} // 日曜に重なったときの振替休日
+  }
+  return s;
+}
+let month=null;
+function calendar(){
+  const y=month.getFullYear(),m=month.getMonth(),off=holidays(y),n=new Date(),first=month.getDay(),last=new Date(y,m+1,0).getDate(),rows=[];
+  $('calname').textContent=`${y}年${m+1}月`;
+  for(let w=0;w<6;w++)rows.push(el('tr',{},...Array.from({length:7},(_,i)=>{
+    const d=w*7+i-first+1;if(d<1||d>last)return el('td',{});
+    const red=off.has((m+1)*100+d),now=y===n.getFullYear()&&m===n.getMonth()&&d===n.getDate(),c=el('td',{className:(red||!i?'red':i===6?'blue':'')+(now?' now':'')},el('span',{textContent:d}));
+    if(red||now)c.setAttribute('aria-label',`${d}日${red?'、祝日':''}${now?'、今日':''}`);return c})));
+  $('caldays').tBodies[0].replaceChildren(...rows);
+  $('calprev').disabled=y===2022&&!m;$('calnext').disabled=y===2099&&m===11;$('calnow').style.visibility=y===n.getFullYear()&&m===n.getMonth()?'hidden':'';
+}
+const turn=n=>{const t=new Date();month=n?new Date(month.getFullYear(),month.getMonth()+n,1):new Date(t.getFullYear(),t.getMonth(),1);calendar()};
+$('tocal').onclick=()=>{page('cal');scrollTo(0,0);turn(0)};$('calprev').onclick=()=>turn(-1);$('calnext').onclick=()=>turn(1);$('calnow').onclick=()=>turn(0);$('calback').onclick=()=>{page('app');draw()};
 // 見た目は、このスマホに控える。初めは標準（now）。表紙は、ログインしている人に1日1回だけ出す。見た目は「メニュー」から選ぶ（表紙を見本にして、その場で変わる）
 // 自分の登録や見た目などは、右上の「メニュー」を押したときだけ出す
 $('tomenu').onclick=()=>{menuing=!menuing;draw()};
