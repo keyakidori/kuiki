@@ -790,20 +790,25 @@ $('golive').onclick=async()=>{if(!confirm('本番の区域表につなぎます�
 $('renote').onclick=async e=>{const b=e.target,t=b.textContent;let n=0,skip=[];b.disabled=true;try{for(const a of REAL){b.textContent=`${a.name}を調べています…（閉じないでください）`;const r=await send({do:'notes',k:a.k.slice(5)});n+=r.changed;skip.push(...r.skip);if(r.changed){got.delete(a.k);rooms=rooms.filter(x=>x.k!==a.k)}}say((n?`${n}棟の注意書きを直しました`:'注意書きは、もう最新です')+(skip.length?`\n部屋の数が変わったため、直せなかったシート：${skip.join('、')}`:''),null,!!skip.length);showLog();read(area)}catch(x){if(!x.login)say('取り直せませんでした。もう一度押してください',null,true)}b.disabled=false;b.textContent=t};
 let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){wide=innerWidth;draw()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
-// 新しい画面が公開されていたら、アドレスを変えずに読み直す。勝手に読み直すのは、表紙かログインの画面が出ている間だけ。
-// 使い始めた後は、上のボタンで知らせる（2027年1月2日に、「ひらく」を押した直後の読み直しと重なり、iPhoneで真っ白のまま止まったと見られるため）
-const VERSION='aa5d39ae';
+// 新しい画面が公開されていたら、アドレスを変えずに、自動で読み直す。「ひらく」などを押した直後の読み直しは、iPhoneで真っ白のまま止まったと見られるので（2027年1月2日）、
+// 表紙かログインの画面が出ている間か、一覧や地図で8秒触っていないときに行う。書いている途中、棟や部屋、管理などの画面を開いている間は待つ。読み直しても変わらなかったときだけ、ボタンを出す
+const VERSION='43e1059e';
 // 画面に出す番号。テストの間は 0.9、本番で使い始めるときに 1.0 にし、その後は機能を変えるたびに上げる。日付は、公開したときに build.py が入れる
 const NUMBER='0.9',BUILT='2027/1/2';
+let next='',touched=Date.now();
+for(const t of['pointerdown','touchmove','scroll','keydown'])addEventListener(t,()=>{touched=Date.now()},{passive:true,capture:true});
+function swap(){
+  if(!next||document.hidden||waiting||/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName))return;
+  if(sessionStorage.getItem('kuiki-practice-v')===next){$('newer').hidden=false;return}
+  const idle=Date.now()-touched>8000;
+  if($('cover').hidden?$('door').hidden?$('app').hidden||building||room||menuing||!idle:$('pin').value:!$('looks').hidden)return;
+  sessionStorage.setItem('kuiki-practice-v',next);$('enter').disabled=true;location.reload();
+}
 async function renew(){
-  try{
-    const r=await fetch(location.pathname+location.search,{cache:'reload'}),v=((r.ok?await r.text():'').match(/const VERSION='(\w+)'/)||[])[1];
-    if(!v||v===VERSION)return;
-    if($('cover').hidden&&$('door').hidden||waiting||/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName)||sessionStorage.getItem('kuiki-practice-v')===v){$('newer').hidden=false;return}
-    sessionStorage.setItem('kuiki-practice-v',v);$('enter').disabled=true;location.reload();
-  }catch{}
+  try{const r=await fetch(location.pathname+location.search,{cache:'reload'}),v=((r.ok?await r.text():'').match(/const VERSION='(\w+)'/)||[])[1];if(v&&v!==VERSION){next=v;swap()}}catch{}
 }
 $('newer').onclick=()=>{if(waiting)say('書き終わるまで、少し待ってください');else location.reload()};
+setInterval(()=>{try{swap()}catch{}},2000);
 renew();document.addEventListener('visibilitychange',()=>{if(!document.hidden)renew()});
 // ログインしてから、最初の区域を読む
 const REAL=[['danchi','団地'],['auto','オートロック'],['oneroom','ワンルーム'],['ur','UR・一般マンション']].map(([k,n])=>({k:'real_'+k,name:'実データ：'+n}));
