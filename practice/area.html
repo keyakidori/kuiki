@@ -179,6 +179,8 @@ body{overflow-x:clip}#cover{touch-action:none}#newer{display:block;width:calc(10
 :root[data-big] #title{font-size:min(30px,8.2vw)}:root[data-big] #tomenu{padding:8px 10px}
 :root[data-big] :is(button,a.go){text-wrap:balance}:root[data-big] #sheet .bar:first-child{flex-wrap:nowrap}:root[data-big] #close{flex:none}:root[data-big] :is(select,input){max-width:100%}
 :root[data-big] .person{overflow-wrap:anywhere}
+/* 使用の記録：ふだんは畳む。開いても、下のボタンが遠くならないように、中だけを動かす */
+#logbox{margin:24px 0;border:1px solid #9aa3ad;border-radius:8px}#logbox summary{padding:14px 16px;font-size:calc(18px*var(--mid,1));font-weight:700;cursor:pointer}#logbox[open]{padding:0 14px 14px}#logbox[open] summary{padding:14px 2px}#log{max-height:50vh;overflow-y:auto}
 
 :root[data-big]{--mid:1.25;--top:1.12}:root[data-big] body{font-weight:700}
 </style>
@@ -223,10 +225,11 @@ body{overflow-x:clip}#cover{touch-action:none}#newer{display:block;width:calc(10
   <form id="inviteform"><label>招待する人（1行に1人。何人でもまとめて入れられます）<textarea id="newpeople" rows="5" autocapitalize="none" spellcheck="false" placeholder="山田太郎 taro@example.com&#10;hanako@example.com"></textarea></label><p class="key" style="margin:0">名前とメールアドレスは、どちらかだけでもかまいません。足りない方は、本人が登録するときに入れます。</p><label class="check"><input type="checkbox" id="newadmin"> 管理する人にする（人の追加や、記録を見ることができます）</label><button type="submit" class="main" id="sendmail">招待メールを送る</button><button type="submit" id="makelink">リンクだけ作る（LINEなどで送る）</button><p class="key" id="nomail" hidden style="margin:0">メールを送る準備がまだ済んでいないので、リンクだけ作れます。</p></form>
   <h2>使う人</h2>
   <div class="list" id="people"></div>
-  <h2>使用の記録</h2>
+  <details id="logbox"><summary>使用の記録</summary>
   <p class="key">新しい順に200件までです。全部の記録は、操作盤の「使用の記録」シートにあります。</p>
   <div class="chips"><select id="logwho" aria-label="名前でしぼる"></select></div>
   <div id="log" role="status"></div>
+  </details>
   <section id="matchbox" hidden><h2>アプリの記入の突き合わせ</h2>
     <p class="key">アプリで書いた部屋を区域表から集めて、アプリの記録と合っているかを比べます。読むだけで、何も変えません。</p>
     <p><button type="button" id="match">突き合わせる</button></p>
@@ -718,7 +721,7 @@ $('doorform').onsubmit=async e=>{
 $('logout').onclick=async()=>{if(waiting){say('書き終わってから、もう一度押してください');return}const t=token;$('logout').disabled=true;await send({do:'logout'}).catch(()=>{});$('logout').disabled=false;if(t===token||!token){got.clear();stale.clear();rooms=[];gate('ログアウトしました')}};
 // 使う人と記録。管理する人だけ
 let logs=[];
-$('toadmin').onclick=()=>{page('admin');scrollTo(0,0);$('invited').hidden=true;$('recopybox').hidden=$('gobox').hidden=!real||me.live;$('matchbox').hidden=!real;$('matchsay').textContent='';gone(false);people();showLog()};
+$('toadmin').onclick=()=>{page('admin');scrollTo(0,0);$('invited').hidden=true;$('recopybox').hidden=$('gobox').hidden=!real||me.live;$('matchbox').hidden=!real;$('matchsay').textContent='';gone(false);people();$('logbox').open=false};
 $('adminback').onclick=()=>{page('app');draw()};
 async function people(){
   if(!$('people').children.length)$('people').textContent='読んでいます…';
@@ -764,7 +767,10 @@ $('selfform').onsubmit=async e=>{
   b.disabled=false;
 };
 $('invitedok').onclick=()=>{$('invited').hidden=true;$('invitedlist').replaceChildren()};
+// 使用の記録は長いので、ふだんは畳んでおく。開いたときだけ読む
+$('logbox').ontoggle=()=>showLog();
 async function showLog(){
+  if(!$('logbox').open)return;
   if(!logs.length)$('log').textContent='読んでいます…';
   try{logs=(await send({do:'log'})).log;const now=$('logwho').value;$('logwho').replaceChildren(...['全員',...new Set(logs.map(x=>x[1]))].map(x=>el('option',{textContent:x})));if(now)$('logwho').value=now;if(!$('logwho').value)$('logwho').value='全員';listLog()}
   catch(e){if(!e.login)$('log').textContent='読めませんでした。画面を開き直してください。'}
@@ -803,7 +809,7 @@ let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 // 新しい画面が公開されていたら、アドレスを変えずに、自動で読み直す。「ひらく」などを押した直後の読み直しは、iPhoneで真っ白のまま止まったと見られるので（2027年1月2日）、
 // 表紙かログインの画面が出ている間か、一覧や地図で8秒触っていないときに行う。書いている途中、棟や部屋、管理などの画面を開いている間は待つ。読み直しても変わらなかったときだけ、ボタンを出す
-const VERSION='5b8bafb5';
+const VERSION='8cb9a9ed';
 // 画面に出す番号。テストの間は 0.9、本番で使い始めるときに 1.0 にし、その後は機能を変えるたびに上げる。日付は、公開したときに build.py が入れる
 const NUMBER='0.9',BUILT='2027/1/2';
 let next='',touched=Date.now();
