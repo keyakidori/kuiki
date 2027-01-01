@@ -90,6 +90,7 @@ h2{font-size:20px;margin:18px 0 6px}
 #msg:not([hidden]){display:flex;align-items:center;gap:10px}#msg span{flex:1}#msg button{color:#1b1f24;flex:none}
 a.go{display:block;text-align:center;padding:12px;border:1px solid #1a5fd0;border-radius:10px;color:#1a5fd0;margin:8px 0}
 .key{font-size:15px;color:#3b424b}
+#nearby[aria-pressed=true]{background:#1a5fd0;border-color:#1a5fd0;color:#fff;font-weight:700}#nearsay{flex-basis:100%}#mapbox .bar{flex-wrap:wrap}
 /* カレンダー。日曜と祝日は赤、土曜は青、今日は枠で囲む */
 .calhead{display:flex;align-items:center;justify-content:space-between;margin:14px 0 8px}.calhead b{font-size:24px}.calhead button{min-width:64px;font-size:24px;line-height:1}
 #caldays{width:100%;table-layout:fixed;border-collapse:collapse;margin-bottom:16px}#caldays th{padding:8px 0;font-size:16px}#caldays td{height:56px;padding:0;text-align:center;font-size:21px;border-top:1px solid #d9dde2}
@@ -236,7 +237,7 @@ body{overflow-x:clip}
 <section id="buildings"><h2 id="aname"></h2><div class="chips" id="sheets" role="group" aria-label="シート"></div></section>
 <section id="pick">
   <div class="seg" id="view" role="group" aria-label="建物の選び方" style="margin:10px 0"><button type="button" data-v="list">一覧で選ぶ</button><button type="button" data-v="map">地図で選ぶ</button></div>
-  <div id="mapbox" hidden><div class="chips" id="also" role="group" aria-label="いっしょに出す区域"></div><p class="bar" style="margin:8px 0"><button type="button" id="here">現在地を出す</button><span id="heresay" role="status"></span></p><div id="field"></div><p class="key" id="shapekey" hidden></p><p class="key" id="langkey" hidden>青い丸の数字は、選んだ言語の部屋の数です。<span><span class="sw" style="background:#c62017"></span>訪問禁止など</span><br>地図を大きくすると、数と棟の名前が出ます。丸を押すと、部屋番号が見え、棟をひらけます。</p><p class="key" id="mapkey"><b>印の色</b>は、先に訪ねたい「最優先」の部屋の多さです。<br><span><span class="sw p2"></span>多い（部屋の半分以上）</span><span><span class="sw p1"></span>少しある</span><span><span class="sw p0"></span>ない</span><span><span class="sw" style="background:#c62017"></span>訪問禁止など</span><br>地図を大きくすると、最優先の部屋の数と棟の名前が出ます。丸を押すと棟をひらけます。</p></div><div class="list" id="blist"></div><div class="list" id="langlist"></div></section>
+  <div id="mapbox" hidden><div class="chips" id="also" role="group" aria-label="いっしょに出す区域"></div><p class="bar" style="margin:8px 0"><button type="button" id="here">現在地を出す</button><button type="button" id="nearby" aria-pressed="false" hidden>近く300mだけ</button><span id="heresay" role="status"></span><span id="nearsay" role="status"></span></p><div id="field"></div><p class="key" id="shapekey" hidden></p><p class="key" id="langkey" hidden>青い丸の数字は、選んだ言語の部屋の数です。<span><span class="sw" style="background:#c62017"></span>訪問禁止など</span><br>地図を大きくすると、数と棟の名前が出ます。丸を押すと、部屋番号が見え、棟をひらけます。</p><p class="key" id="mapkey"><b>印の色</b>は、先に訪ねたい「最優先」の部屋の多さです。<br><span><span class="sw p2"></span>多い（部屋の半分以上）</span><span><span class="sw p1"></span>少しある</span><span><span class="sw p0"></span>ない</span><span><span class="sw" style="background:#c62017"></span>訪問禁止など</span><br>地図を大きくすると、最優先の部屋の数と棟の名前が出ます。丸を押すと棟をひらけます。</p></div><div class="list" id="blist"></div><div class="list" id="langlist"></div></section>
 <section id="building" hidden>
   <div class="bar"><button type="button" id="back">‹ 建物を選ぶ</button><h2 id="bname" style="margin:0"></h2></div>
   <div class="bar"><span id="lot"></span><a class="map" id="map" target="_blank" rel="noopener">地図で開く</a></div>
@@ -467,11 +468,11 @@ async function googleMap(){
     draw(){const q=this.getProjection().fromLatLngToDivPixel(ll(this.at));this.b.style.left=q.x-10+'px';this.b.style.top=q.y-10+'px'}
     onRemove(){this.b.remove()}
   }
-  let dot=null,ring=null;
-  return{map,me(at,m,go){
+  let dot=null,ring=null,zone=null;
+  return{map,near(at){if(at)(zone??=new G.Circle({clickable:false,strokeColor:'#1a73e8',strokeWeight:2,strokeOpacity:.7,fillOpacity:0,radius:NEAR})).setOptions({center:ll(at),map});else zone?.setMap(null)},me(at,m,go,z=17){
     if(!dot){dot=new Me();dot.at=at;dot.setMap(map);ring=new G.Circle({map,clickable:false,strokeColor:'#1a73e8',strokeWeight:1,fillColor:'#1a73e8',fillOpacity:.12})}
     dot.at=at;if(dot.b)dot.draw();ring.setOptions({center:ll(at),radius:m});
-    if(go){map.setOptions({maxZoom:20});map.setCenter(ll(at));if(map.getZoom()<17)map.setZoom(17)}
+    if(go){map.setOptions({maxZoom:20});map.setCenter(ll(at));if(map.getZoom()<z)map.setZoom(z)}
   },show(list,fit){
     info.close();shown.forEach(x=>x.setMap(null));shown=list.map(p=>new Pin(p));
     if(fit.length){const b=new G.LatLngBounds();fit.forEach(a=>b.extend(ll(a)));map.setOptions({maxZoom:18});map.fitBounds(b,24);G.event.addListenerOnce(map,'idle',()=>map.setOptions({maxZoom:20}))}
@@ -482,11 +483,11 @@ async function gsiMap(){
   $('field').textContent='';const map=L.map('field',{maxZoom:20}),pins=L.layerGroup().addTo(map);
   L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',{maxNativeZoom:18,maxZoom:20,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>'}).addTo(map);
   map.on('zoomend',()=>zoomed(map.getZoom()));
-  let dot=null,ring=null;
-  return{map,me(at,m,go){
+  let dot=null,ring=null,zone=null;
+  return{map,near(at){zone?.remove();zone=at?L.circle(at,{radius:NEAR,interactive:false,className:'zone',color:'#1a73e8',weight:2,opacity:.7,fill:false}).addTo(map):null},me(at,m,go,z=17){
     if(!dot){ring=L.circle(at,{radius:m,interactive:false,color:'#1a73e8',weight:1,fillOpacity:.12}).addTo(map);dot=L.marker(at,{interactive:false,keyboard:false,zIndexOffset:1e4,icon:L.divIcon({className:'me',html:'<i></i>',iconSize:[20,20]})}).addTo(map)}
     dot.setLatLng(at);ring.setLatLng(at).setRadius(m);
-    if(go)map.setView(at,Math.max(map.getZoom(),17),{animate:false});
+    if(go)map.setView(at,Math.max(map.getZoom(),z),{animate:false});
   },show(list,fit){
     map.invalidateSize();pins.clearLayers();
     list.forEach(p=>L.marker(p.at,{title:p.name,alt:p.name,icon:L.divIcon({className:p.cls,html:p.html,iconSize:[p.size,p.size]})}).bindPopup(p.pop).bindTooltip(p.short,{permanent:true,direction:'bottom',offset:[0,p.size/2-2],className:'name'}).addTo(pins));
@@ -503,38 +504,45 @@ async function drawMap(rooms_,key){
   if(view!=='map'||building||want!==key)return;
   field=m.map;
   const g=new Map();rooms_.forEach(r=>{const k=r.sheet+'|'+r.addr;g.has(k)?g.get(k).push(r):g.set(k,[r])});
-  const list=[],types=areas.filter(a=>rooms_.some(r=>r.k===a.k));
+  const close=nearOn()?mid:null;zoned=!!close;let far=null;const list=[],types=areas.filter(a=>rooms_.some(r=>r.k===a.k));
   $('shapekey').hidden=types.length<2;$('shapekey').replaceChildren(el('b',{textContent:'印の形'}),'は、区域の種類です。',...types.map(a=>el('span',{},el('i',{className:'sh t-'+a.k.replace('real_','')}),short_(a.k))));
   for(const[k,l]of g){
-    const at=geo(l[0].place);if(!at)continue;
+    const at=geo(l[0].place);if(!at)continue;if(close){const d=metres(close,at);if(d>NEAR){if(!far||d<far.d)far={d,name:l[0].building};continue}}
     const t='t-'+l[0].k.replace('real_',''),c=count(l),big=c['■'],open=()=>{langTop=scrollY;if(lang)area=l[0].k;building=k;draw();scrollTo(0,0)};
     const pop=el('div',{className:'pop'},el('b',{textContent:l[0].building}),el('div',{textContent:`${l[0].lot}・${short_(l[0].k)}`}),...(l[0].memo.length?[el('div',{style:ban(l[0])?'color:#c62017;font-weight:700':'',textContent:l[0].memo.join(' ')})]:[]),...(lang?[...l.slice(0,8).map(r=>el('div',{},el('b',{textContent:r.room}),` ${langs(r.note).join('・')}${/拒否/.test(r.note)?'（訪問拒否）':''}`)),...(l.length>8?[`ほか${l.length-8}部屋`]:[])]:[el('div',{textContent:`${l.length}部屋　■${c['■']} ▲${c['▲']} ●${c['●']}`})]),el('button',{type:'button',textContent:'この棟をひらく',onclick:open}),el('a',{className:'map',href:mapUrl(l[0].place,l[0].lot),target:'_blank',rel:'noopener',textContent:'Googleマップで開く'}));
     list.push({at,pop,size:big>99?34:28,name:l[0].building,short:l[0].building.replace(/^.*団地/,''),cls:'pin',html:ban(l[0])?`<i class="no ${t}">禁</i>`:lang?`<i class="pl ${t}">${l.length}</i>`:`<i class="p${big*2>=l.length?2:big?1:0} ${t}">${big}</i>`});
   }
   // 棟から戻ったときは、見ていた場所のままにする
-  const fit=fitted===key?[]:list.map(p=>p.at);fitted=key;
-  m.show(list,fit);if(spot)m.me(spot.at,spot.m,aim);if(spot)aim=false;
+  const fit=fitted===key||close?[]:list.map(p=>p.at),go=aim||!!close&&fitted!==key;fitted=key;
+  m.show(list,fit);m.near(close);if(spot){m.me(spot.at,spot.m,go,close?16:17);aim=false}
+  $('nearby').hidden=!spot;$('nearby').setAttribute('aria-pressed',near);
+  $('nearsay').textContent=!spot||!near?'':!close?'位置のずれが大きいので、近くにしぼらず全部出しています。スマホの設定で、このブラウザーの「正確な位置情報」をオンにしてください。':list.length?`青い輪の中（300m以内）の${list.length}棟だけを出しています。`:`300m以内に、選んでいる種類の区域はありません。${far?`いちばん近いのは、約${far.d<1000?Math.round(far.d/10)*10+'m':(far.d/1000).toFixed(1)+'km'}先の「${far.name}」です。`:''}`;
 }
 // 現在地。押した人のスマホの中だけで使い、受け取り口には送らない。地図を見ている間だけ調べる（電池を使うため）
 let spot=null,aim=false,finding=false,watch=null;
+// 近くだけ。mid は300mを測った中心。歩いて50m以上動いたら測り直す（吹き出しを見ている間は、閉じてしまうので待つ）
+const NEAR=300;let near=false,mid=null,zoned=false;
+const metres=(a,b)=>{const k=Math.PI/180*6371000;return Math.hypot((a[0]-b[0])*k,(a[1]-b[1])*k*Math.cos(a[0]*Math.PI/180))};
+const nearOn=()=>near&&!!spot&&spot.m<=NEAR&&!!mid;
 const heresay=t=>{$('heresay').textContent=t};
 function follow(){
   const on=finding&&view==='map'&&!building&&!document.hidden;
   if(!on&&watch!==null){navigator.geolocation.clearWatch(watch);watch=null}
   if(on&&watch===null)watch=navigator.geolocation.watchPosition(async({coords:c})=>{
     spot={at:[c.latitude,c.longitude],m:c.accuracy};heresay(`青い丸が現在地です（ずれ 約${Math.max(1,Math.round(c.accuracy))}m）`);
-    const m=await ready?.catch?.(()=>null);if(m&&field===m.map&&view==='map'&&!building){m.me(spot.at,spot.m,aim);aim=false}
+    const m=await ready?.catch?.(()=>null);if(!spot||!m||field!==m.map||view!=='map'||building)return;
+    if(aim||!mid||metres(mid,spot.at)>50&&!$('field').querySelector('.pop')||near&&(spot.m<=NEAR)!==zoned){mid=spot.at;draw()}else m.me(spot.at,spot.m,false);
   },e=>{
-    if(e.code===1){finding=aim=false;spot=null;follow();heresay('現在地を使う許可がありません。スマホの設定で、このブラウザーの「位置情報」を許可してから、もう一度押してください。')}
+    if(e.code===1){finding=aim=near=false;spot=mid=null;draw();heresay('現在地を使う許可がありません。スマホの設定で、このブラウザーの「位置情報」を許可してから、もう一度押してください。')}
     else if(!spot)heresay('現在地が分かりませんでした。空の見える所で、少し待ってください。');
   },{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
 }
 $('here').onclick=async()=>{
   if(!navigator.geolocation){heresay('このブラウザーでは、現在地を使えません。');return}
-  finding=aim=true;const m=spot&&await ready?.catch?.(()=>null);
-  if(m&&field===m.map){m.me(spot.at,spot.m,true);aim=false}else heresay('現在地を調べています…');
-  follow();
+  finding=aim=near=true;
+  if(spot){mid=spot.at;draw()}else{heresay('現在地を調べています…');follow()}
 };
+$('nearby').onclick=()=>{near=!near;if(near){mid=spot.at;aim=true}draw()};
 document.addEventListener('visibilitychange',()=>follow());
 // 1棟が画面の幅に入らないときは、階段の切れ目で2段以上に分ける
 function fold(s,px){
@@ -711,7 +719,7 @@ $('recopy').onclick=async e=>{if(!confirm('実データを本番から写し直�
 let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){wide=innerWidth;draw()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 // 新しい画面が公開されていたら、アドレスを変えずに読み直す。書いている途中や、部屋を開いているときは待つ
-const VERSION='24f5411c';
+const VERSION='ec322fcd';
 // 画面に出す番号。テストの間は 0.9、本番で使い始めるときに 1.0 にし、その後は機能を変えるたびに上げる。日付は、公開したときに build.py が入れる
 const NUMBER='0.9',BUILT='2027/1/1';
 async function renew(){
