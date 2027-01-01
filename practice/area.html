@@ -634,7 +634,7 @@ async function gate(text=''){
   try{const j=await send({do:'door',i:invite,c:CODE});how=j.how;
     const fresh=how==='new'||how==='first',asks={mail:how==='mail'||how==='first'||how==='new'&&!j.mail,name:how==='first'||how==='new'&&!j.name};$('mailbox').hidden=!asks.mail;$('mailword').textContent=how==='mail'&&CODE?'メールアドレス（前に名前だけで登録した人は、お名前）':'メールアドレス';if(!$('mymail').value)$('mymail').value=store.get('m');
     $('namebox').hidden=!asks.name;$('pin2box').hidden=!fresh;$('pinword').textContent=fresh?'暗証番号を決めてください（4桁以上の数字）':'暗証番号';$('pin').autocomplete=fresh?'new-password':'current-password';
-    $('doorsay').textContent=(text?text+'\n':'')+({new:`${j.name?j.name+'さん、':''}はじめまして。登録すると使えるようになります。${j.mail?`\nメールアドレス：${j.mail}`:''}`,pin:`${j.name}さん、暗証番号を入れてください。`,mail:'メールアドレスと暗証番号を入れてください。\nはじめての人は、届いた招待のリンクから開いてください。',first:'まだだれも登録されていません。\n最初に登録した人が、管理する人になります。メールアドレスとお名前を入れ、暗証番号を決めてください。',none:'この画面は、登録した人だけが使えます。\n管理する人から届いた、あなた用の招待のリンクから開いてください。'}[how]);
+    $('doorsay').textContent=(text?text+'\n':'')+({new:`${j.name?j.name+'さん、':''}はじめまして。登録すると使えるようになります。${j.mail?`\nメールアドレス：${j.mail}`:''}`,pin:`${j.name}さん、暗証番号を入れてください。`,mail:'メールアドレスと暗証番号を入れてください。\nはじめての人は、届いた招待のリンクから開いてください。'+(CODE?'':'\nメールアドレスを登録していない人は、ここからは入れません。前に使っていたリンクから開き、「メニュー」でメールアドレスを登録してください。'),first:'まだだれも登録されていません。\n最初に登録した人が、管理する人になります。メールアドレスとお名前を入れ、暗証番号を決めてください。',none:'この画面は、登録した人だけが使えます。\n管理する人から届いた、あなた用の招待のリンクから開いてください。'}[how]);
     $('doorform').hidden=how==='none';$('pin').value=$('pin2').value='';
   }catch{$('doorsay').textContent='つながりませんでした。電波のよい所で、もう一度つないでください。';$('doorretry').hidden=false}
   gating=false;
@@ -711,7 +711,7 @@ $('recopy').onclick=async e=>{if(!confirm('実データを本番から写し直�
 let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){wide=innerWidth;draw()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 // 新しい画面が公開されていたら、アドレスを変えずに読み直す。書いている途中や、部屋を開いているときは待つ
-const VERSION='f349ceff';
+const VERSION='24f5411c';
 // 画面に出す番号。テストの間は 0.9、本番で使い始めるときに 1.0 にし、その後は機能を変えるたびに上げる。日付は、公開したときに build.py が入れる
 const NUMBER='0.9',BUILT='2027/1/1';
 async function renew(){
