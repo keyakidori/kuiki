@@ -249,7 +249,7 @@ const open_=(j,at)=>[].concat(...j.buildings.map(b=>{const rule=(j.rules||{})[b.
 const $=i=>document.getElementById(i),el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
 const date=d=>d?`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`:'なし';
 const ALL='すべて';
-let lang='',langTop=0,view='list',field=null,fitted='',want='',today,areas=[],rooms=[],area,sheet={list:{},map:{}},building=null,order='stair',only=false,room=null,writes=0,waiting=0,line=Promise.resolve();
+let lang='',langTop=0,view='list',field=null,fitted='',want='',today,areas=[],rooms=[],area,sheet={},building=null,order='stair',only=false,room=null,writes=0,waiting=0,line=Promise.resolve();
 const got=new Set(),reading=new Set(),failed=new Set(),stale=new Set(); // stale：前回の一覧を出していて、まだ最新を確かめていない区域
 function take(j){
   const t=j.today?j.today.split('/').map(Number):null,n=new Date();
@@ -275,15 +275,15 @@ function draw(){
     $('oldsay').replaceChildren(...(bad.length?['前回の内容です。最新を確かめられませんでした。 ',el('button',{type:'button',textContent:'もう一度確かめる',onclick(){bad.forEach(k=>read(k,true));draw()}})]:['前回の内容です。最新に直しています…（このまま使えます）']))}
   $('pick').hidden=!!building;$('langlist').hidden=!lang||view==='map';$('langkey').hidden=!lang;$('mapkey').hidden=!!lang;$('lang').hidden=!lang||!!building;
   $('view').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
-  const from=building?rooms.filter(r=>r.sheet+'|'+r.addr===building):lang?[]:rooms.filter(r=>inArea(r)&&(!sheet[view][area]||sheet[view][area]===ALL||r.sheet===sheet[view][area]));$('camp').hidden=!from.some(r=>r.mode==='キャンペーン');
+  const from=building?rooms.filter(r=>r.sheet+'|'+r.addr===building):lang?[]:rooms.filter(r=>inArea(r)&&(!sheet[area]||sheet[area]===ALL||r.sheet===sheet[area]));$('camp').hidden=!from.some(r=>r.mode==='キャンペーン');
   if(lang&&!building){drawLang();return}
  $('building').hidden=!building;
   if(!building){
     const need=area===ALL?areas.map(a=>a.k):[area],ok=need.every(k=>got.has(k)),bad=need.some(k=>failed.has(k));
     $('aname').textContent=(area===ALL?'すべての種類':areas.find(a=>a.k===area).name.replace('実データ：',''))+(ok?`　訪ねる部屋 ${sum(rooms.filter(inArea))}`:'');$('sheets').hidden=$('view').hidden=!ok;
     if(!ok){$('mapbox').hidden=true;$('blist').hidden=false;$('blist').replaceChildren(bad?el('button',{type:'button',textContent:'読めませんでした。押すと、もう一度読みます',onclick(){need.forEach(k=>got.has(k)||read(k));draw()}}):el('p',{textContent:'部屋を読んでいます…'}));return}
-    const here=rooms.filter(inArea),names=area===ALL?[]:[...new Set(here.map(r=>r.sheet))],now=sheet[view][area]??=view==='map'||area===ALL?ALL:names[0]; // 地図は、はじめに全部の棟を出す
-    $('sheets').replaceChildren(...(names.length>1?[...names,ALL]:names).map(n=>{const b=el('button',{type:'button',textContent:n.replace(/^.*｜/,''),onclick(){sheet[view][area]=n;draw()}});b.setAttribute('aria-pressed',n===now);return b}));
+    const here=rooms.filter(inArea),names=area===ALL?[]:[...new Set(here.map(r=>r.sheet))],now=sheet[area]??=ALL; // はじめは全部の棟を出す
+    $('sheets').replaceChildren(...(names.length>1?[ALL,...names]:names).map(n=>{const b=el('button',{type:'button',textContent:n.replace(/^.*｜/,''),onclick(){sheet[area]=n;draw()}});b.setAttribute('aria-pressed',n===now||names.length===1);return b}));
     const g=new Map();here.filter(r=>now===ALL||r.sheet===now).forEach(r=>{const k=r.sheet+'|'+r.addr;g.set(k,[...(g.get(k)||[]),r])});
     $('blist').hidden=view==='map';$('mapbox').hidden=view!=='map';
     if(view==='map'){drawMap(here.filter(r=>now===ALL||r.sheet===now),area+'|'+now);return}
@@ -562,7 +562,7 @@ $('recopy').onclick=async e=>{if(!confirm('実データを本番から写し直�
 let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){wide=innerWidth;draw()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 // 新しい画面が公開されていたら、アドレスを変えずに読み直す。書いている途中や、部屋を開いているときは待つ
-const VERSION='09af0e9a';
+const VERSION='346cb814';
 async function renew(){
   try{
     const r=await fetch(location.pathname+location.search,{cache:'reload'}),v=((r.ok?await r.text():'').match(/const VERSION='(\w+)'/)||[])[1];
