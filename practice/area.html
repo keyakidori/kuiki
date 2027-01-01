@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <title>【練習用】区域帖</title>
+<link rel="manifest" href="area-manifest.json">
+<link rel="icon" href="area-192.png">
+<link rel="apple-touch-icon" href="area-180.png">
+<meta name="apple-mobile-web-app-title" content="区域帖">
 <style>
 *{box-sizing:border-box}
 body{margin:0;font:18px/1.6 system-ui,"Hiragino Sans","Noto Sans JP",sans-serif;color:#1b1f24;background:#f5f6f8}
@@ -707,7 +711,7 @@ $('recopy').onclick=async e=>{if(!confirm('実データを本番から写し直�
 let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){wide=innerWidth;draw()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 // 新しい画面が公開されていたら、アドレスを変えずに読み直す。書いている途中や、部屋を開いているときは待つ
-const VERSION='645f826f';
+const VERSION='f349ceff';
 // 画面に出す番号。テストの間は 0.9、本番で使い始めるときに 1.0 にし、その後は機能を変えるたびに上げる。日付は、公開したときに build.py が入れる
 const NUMBER='0.9',BUILT='2027/1/1';
 async function renew(){

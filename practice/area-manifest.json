@@ -1,0 +1,16 @@
+{
+ "id": "./area.html",
+ "name": "区域帖",
+ "short_name": "区域帖",
+ "lang": "ja",
+ "start_url": "./area.html",
+ "scope": "./",
+ "display": "browser",
+ "background_color": "#cfe8cb",
+ "theme_color": "#cfe8cb",
+ "icons": [
+  {"src": "area-192.png", "sizes": "192x192", "type": "image/png"},
+  {"src": "area-512.png", "sizes": "512x512", "type": "image/png"},
+  {"src": "area-mask-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+ ]
+}
