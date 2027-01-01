@@ -105,7 +105,7 @@ a.go{display:block;text-align:center;padding:12px;border:1px solid #1a5fd0;borde
 [data-look=enji]{--ai:#6e2f35;--usu:#f0e0de;--waku:#dcb3b3;--ura:#e9edf3}.g-enji{background:#6e2f35}
 /* 見た目。形は1つだけで、選べるのは色だけ。色は parts.py の COLORS にあり、選んだものを html の data-look に入れる
    --ai 濃い色（字と選んだボタン）、--usu 薄い地、--waku 枠の線、--ura 表紙の地 */
-body{overflow-x:clip}
+body{overflow-x:clip}#cover{touch-action:none}#newer{display:block;width:calc(100% - 32px);max-width:680px;margin:12px auto 0}
 :root[data-look]{--sumi:#2b2f36}
 :root[data-look] body{background:#fff;color:var(--sumi)}
 /* 地図の中のボタン（印、拡大など）には、ふつうのボタンの地や枠を付けない */
@@ -185,6 +185,7 @@ body{overflow-x:clip}
 </head>
 <body>
 <p class="demo" id="demo">練習用の画面です。部屋はすべて架空です。</p>
+<button type="button" class="main" id="newer" hidden>新しい版があります。ここを押すと、読み直します</button>
 <div id="cover" role="dialog" aria-modal="true" aria-label="集合住宅区域の表紙" hidden><div class="art"><div class="nm"><i>APARTMENT</i><b>集合住宅区域</b><span>けやき通り</span></div></div><div class="foot"><div class="looks" id="looks" role="group" aria-label="色を選ぶ"><button type="button" data-l="kon"><i class="g-kon"></i>紺</button><button type="button" data-l="mura"><i class="g-mura"></i>紫</button><button type="button" data-l="ai"><i class="g-ai"></i>藍色</button><button type="button" data-l="daidai"><i class="g-daidai"></i>オレンジ</button><button type="button" data-l="enji"><i class="g-enji"></i>えんじ</button></div><button type="button" id="enter">ひらく</button></div></div>
 <main id="door" hidden>
   <h1>ログイン</h1>
@@ -789,17 +790,20 @@ $('golive').onclick=async()=>{if(!confirm('本番の区域表につなぎます�
 $('renote').onclick=async e=>{const b=e.target,t=b.textContent;let n=0,skip=[];b.disabled=true;try{for(const a of REAL){b.textContent=`${a.name}を調べています…（閉じないでください）`;const r=await send({do:'notes',k:a.k.slice(5)});n+=r.changed;skip.push(...r.skip);if(r.changed){got.delete(a.k);rooms=rooms.filter(x=>x.k!==a.k)}}say((n?`${n}棟の注意書きを直しました`:'注意書きは、もう最新です')+(skip.length?`\n部屋の数が変わったため、直せなかったシート：${skip.join('、')}`:''),null,!!skip.length);showLog();read(area)}catch(x){if(!x.login)say('取り直せませんでした。もう一度押してください',null,true)}b.disabled=false;b.textContent=t};
 let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){wide=innerWidth;draw()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
-// 新しい画面が公開されていたら、アドレスを変えずに読み直す。書いている途中や、部屋を開いているときは待つ
-const VERSION='6eefd447';
+// 新しい画面が公開されていたら、アドレスを変えずに読み直す。勝手に読み直すのは、表紙かログインの画面が出ている間だけ。
+// 使い始めた後は、上のボタンで知らせる（2027年1月2日に、「ひらく」を押した直後の読み直しと重なり、iPhoneで真っ白のまま止まったと見られるため）
+const VERSION='aa5d39ae';
 // 画面に出す番号。テストの間は 0.9、本番で使い始めるときに 1.0 にし、その後は機能を変えるたびに上げる。日付は、公開したときに build.py が入れる
-const NUMBER='0.9',BUILT='2027/1/1';
+const NUMBER='0.9',BUILT='2027/1/2';
 async function renew(){
   try{
     const r=await fetch(location.pathname+location.search,{cache:'reload'}),v=((r.ok?await r.text():'').match(/const VERSION='(\w+)'/)||[])[1];
-    if(!v||v===VERSION||waiting||room||/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName)||!$('invited').hidden||sessionStorage.getItem('kuiki-practice-v')===v)return;
-    sessionStorage.setItem('kuiki-practice-v',v);location.reload();
+    if(!v||v===VERSION)return;
+    if($('cover').hidden&&$('door').hidden||waiting||/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName)||sessionStorage.getItem('kuiki-practice-v')===v){$('newer').hidden=false;return}
+    sessionStorage.setItem('kuiki-practice-v',v);$('enter').disabled=true;location.reload();
   }catch{}
 }
+$('newer').onclick=()=>{if(waiting)say('書き終わるまで、少し待ってください');else location.reload()};
 renew();document.addEventListener('visibilitychange',()=>{if(!document.hidden)renew()});
 // ログインしてから、最初の区域を読む
 const REAL=[['danchi','団地'],['auto','オートロック'],['oneroom','ワンルーム'],['ur','UR・一般マンション']].map(([k,n])=>({k:'real_'+k,name:'実データ：'+n}));
@@ -847,7 +851,7 @@ function dress(k){
   /* 前の見た目（市松、青海波、若葉）を選んでいた人には、替わりの色を出す。前の標準は紺になる */k={ichi:'ai',nami:'mura',wakaba:'daidai'}[k]||k;if(!LOOKS.includes(k))k='kon';document.documentElement.dataset.look=k;store.set('look',k);
   $('cover').querySelectorAll('[data-l]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===k));
 }
-function cover(on,pick=false){$('cover').hidden=!on;$('looks').hidden=!pick;$('enter').textContent=pick?'これにする':'ひらく';$('cover').setAttribute('aria-label',pick?'色を選ぶ':'集合住宅区域の表紙');document.body.style.overflow=on?'hidden':'';if(on)$('enter').focus({preventScroll:true})}
+function cover(on,pick=false){$('cover').hidden=!on;$('looks').hidden=!pick;$('enter').textContent=pick?'これにする':'ひらく';$('cover').setAttribute('aria-label',pick?'色を選ぶ':'集合住宅区域の表紙');if(on)$('enter').focus({preventScroll:true})}
 $('cover').onclick=e=>{const k=e.target.closest('[data-l]')?.dataset.l;if(k)dress(k)};
 $('enter').onclick=()=>{store.set('cover',new Date().toDateString());cover(false)};
 $('tolook').onclick=()=>cover(true,true);
