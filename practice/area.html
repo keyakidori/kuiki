@@ -179,8 +179,14 @@ body{overflow-x:clip}#cover{touch-action:none}#newer{display:block;width:calc(10
 :root[data-big] #title{font-size:min(30px,8.2vw)}:root[data-big] #tomenu{padding:8px 10px}
 :root[data-big] :is(button,a.go){text-wrap:balance}:root[data-big] #sheet .bar:first-child{flex-wrap:nowrap}:root[data-big] #close{flex:none}:root[data-big] :is(select,input){max-width:100%}
 :root[data-big] .person{overflow-wrap:anywhere}
-/* 使用の記録：ふだんは畳む。開いても、下のボタンが遠くならないように、中だけを動かす */
-#logbox{margin:24px 0;border:1px solid #9aa3ad;border-radius:8px}#logbox summary{padding:14px 16px;font-size:calc(18px*var(--mid,1));font-weight:700;cursor:pointer}#logbox[open]{padding:0 14px 14px}#logbox[open] summary{padding:14px 2px}#log{max-height:50vh;overflow-y:auto}
+/* 畳んでおくもの：メニューの「設定」「管理」、使う人、招待 */
+summary{cursor:pointer}#mebar details{border-top:1px solid var(--waku)}#mebar summary{display:flex;flex-wrap:wrap;align-items:center;gap:0 10px;min-height:52px;padding:8px 0;font-size:calc(17px*var(--mid,1));list-style:none}#mebar summary::-webkit-details-marker{display:none}#mebar summary:after{content:"＋";margin-left:auto}#mebar details[open] summary:after{content:"－"}#mebar summary small{order:1;width:100%;font-size:calc(13px*var(--mid,1));color:#444c56}#mebar details button{padding-left:18px!important}
+.fold{margin:14px 0;border:1.5px solid var(--waku,#9aa3ad);border-radius:8px;padding:0 14px}.fold>summary{padding:14px 0;font-size:calc(18px*var(--mid,1));font-weight:700}.person summary small{display:block;padding-left:1.1em}#find{margin-bottom:12px}
+/* 管理する人だけに出る所は、どの色を選んでいても、緑の地と札で分かるようにする。札のない所は、だれにでも出る */
+.only{display:inline-block;padding:1px 10px;border-radius:99px;background:#1d6b45;color:#fff;font-size:calc(13px*var(--mid,1));font-weight:700;white-space:nowrap}
+:root[data-look] #manbox{margin:0 -14px;padding:0 14px;background:#e6f3ea}:root[data-look] #manbox button,:root[data-look] #tofix{background:#e6f3ea}:root[data-look] #tofix{border-color:#1d6b45}
+#admin>.bar{margin:0 0 14px;padding:10px 12px;border-left:6px solid #1d6b45;border-radius:6px;background:#e6f3ea}
+:root[data-look] .person b{display:inline}.person>div:first-child small{display:block}
 
 :root[data-big]{--mid:1.25;--top:1.12}:root[data-big] body{font-weight:700}
 </style>
@@ -219,17 +225,21 @@ body{overflow-x:clip}#cover{touch-action:none}#newer{display:block;width:calc(10
   <button type="button" id="calnow">今月に戻る</button>
 </main>
 <main id="admin" hidden>
-  <div class="bar"><button type="button" id="adminback">‹ 区域に戻る</button><h2 style="margin:0">使う人と記録</h2></div>
-  <h2>招待する</h2>
+  <div class="bar"><button type="button" id="adminback">‹ 区域に戻る</button><h2 style="margin:0" id="adminname"></h2><b class="only">管理する人だけ</b></div>
+  <section id="a-people">
   <div id="invited" hidden><p id="invitedsay"></p><div id="invitedlist"></div><button type="button" id="copylink">招待を全部コピー</button> <button type="button" id="invitedok">閉じる</button></div>
-  <form id="inviteform"><label>招待する人（1行に1人。何人でもまとめて入れられます）<textarea id="newpeople" rows="5" autocapitalize="none" spellcheck="false" placeholder="山田太郎 taro@example.com&#10;hanako@example.com"></textarea></label><p class="key" style="margin:0">名前とメールアドレスは、どちらかだけでもかまいません。足りない方は、本人が登録するときに入れます。</p><label class="check"><input type="checkbox" id="newadmin"> 管理する人にする（人の追加や、記録を見ることができます）</label><button type="submit" class="main" id="sendmail">招待メールを送る</button><button type="submit" id="makelink">リンクだけ作る（LINEなどで送る）</button><p class="key" id="nomail" hidden style="margin:0">メールを送る準備がまだ済んでいないので、リンクだけ作れます。</p></form>
-  <h2>使う人</h2>
+  <details class="fold" id="invitebox"><summary>招待する</summary><form id="inviteform"><label>招待する人（1行に1人。何人でもまとめて入れられます）<textarea id="newpeople" rows="5" autocapitalize="none" spellcheck="false" placeholder="山田太郎 taro@example.com&#10;hanako@example.com"></textarea></label><p class="key" style="margin:0">名前とメールアドレスは、どちらかだけでもかまいません。足りない方は、本人が登録するときに入れます。</p><label class="check"><input type="checkbox" id="newadmin"> 管理する人にする（人の追加や、記録を見ることができます）</label><button type="submit" class="main" id="sendmail">招待メールを送る</button><button type="submit" id="makelink">リンクだけ作る（LINEなどで送る）</button><p class="key" id="nomail" hidden style="margin:0">メールを送る準備がまだ済んでいないので、リンクだけ作れます。</p></form></details>
+  <h2>使う人<span id="peoplen"></span></h2>
+  <p class="key" style="margin:0 0 8px">名前を押すと、招待の出し直しや、使えなくする操作が出ます。</p>
+  <label id="findbox" hidden>名前でさがす<input id="find" type="search" autocomplete="off"></label>
   <div class="list" id="people"></div>
-  <details id="logbox"><summary>使用の記録</summary>
+  </section>
+  <section id="a-log">
   <p class="key">新しい順に200件までです。全部の記録は、操作盤の「使用の記録」シートにあります。</p>
   <div class="chips"><select id="logwho" aria-label="名前でしぼる"></select></div>
   <div id="log" role="status"></div>
-  </details>
+  </section>
+  <section id="a-data">
   <section id="matchbox" hidden><h2>アプリの記入の突き合わせ</h2>
     <p class="key">アプリで書いた部屋を区域表から集めて、アプリの記録と合っているかを比べます。読むだけで、何も変えません。</p>
     <p><button type="button" id="match">突き合わせる</button></p>
@@ -241,11 +251,16 @@ body{overflow-x:clip}#cover{touch-action:none}#newer{display:block;width:calc(10
     <div id="gostep" hidden><p class="check"><label><input type="checkbox" id="gocopied"> 4つの区域表のコピーを取りました</label></p>
     <p><button type="button" class="main" id="golive" disabled>本番につなぐ（1回だけ）</button></p></div></section>
   <p id="recopybox"><button type="button" id="renote">「訪問禁止」などの注意書きだけを、本番から取り直す</button><br><span class="key">試した記入は残ります。</span><br><br><button type="button" id="recopy">実データを本番から写し直す</button></p>
+  <p id="nodata">実データがないときは、ここですることはありません。</p></section>
 </main>
 <main id="app">
 <header id="top"><h1 id="title">集合住宅区域</h1>
 <p class="bar" id="daybar"><span>今日：<b id="today"></b></span><span id="move"><button type="button" data-d="1">1日進める</button> <button type="button" data-d="30">30日進める</button></span></p><button type="button" id="tomenu" aria-controls="mebar" aria-expanded="false" hidden>メニュー</button></header>
-<div id="mebar" hidden><p id="mename"></p><button type="button" id="toippan">一般区域の報告</button><button type="button" id="tocal">カレンダー</button><button type="button" id="tolook">色を変える</button><button type="button" id="tobig"></button><button type="button" id="tomanual">使い方（マニュアル）</button><button type="button" id="toself">自分の登録</button><button type="button" id="toadmin">使う人と記録</button><button type="button" id="logout">ログアウト</button><p id="version"></p></div>
+<div id="mebar" hidden><p id="mename"></p>
+  <button type="button" id="toippan">一般区域の報告</button><button type="button" id="tocal">カレンダー</button><button type="button" id="tomanual">使い方（マニュアル）</button>
+  <details id="setbox"><summary>設定<small>色、文字の大きさ、自分の登録、ログアウト</small></summary><button type="button" id="tolook">色を変える</button><button type="button" id="tobig"></button><button type="button" id="toself">自分の登録</button><button type="button" id="logout">ログアウト</button></details>
+  <details id="manbox" hidden><summary>管理<b class="only">管理する人だけ</b></summary><button type="button" id="toadmin">使う人・招待</button><button type="button" id="tolog">使用の記録</button><button type="button" id="todata">区域表のデータ</button></details>
+  <p id="version"></p></div>
 <div class="chips" id="areas" role="group" aria-label="区域の種類"></div>
 <p id="camp" hidden>キャンペーン中です。不在の部屋の水色は、3か月ではなく21日で消えます。</p>
 <section id="lang" hidden>
@@ -275,7 +290,7 @@ body{overflow-x:clip}#cover{touch-action:none}#newer{display:block;width:calc(10
   <p id="rinfo" style="white-space:pre-line;margin:6px 0"></p>
   <div class="states" id="states"></div>
   <button type="button" id="undo" hidden></button>
-  <button type="button" id="tofix" hidden>記録を直す（管理する人だけ）</button>
+  <button type="button" id="tofix" hidden>記録を直す <b class="only">管理する人だけ</b></button>
   <form id="fixbox" hidden>
     <label>状況<select id="fixstate"><option>会えた</option><option>不在</option><option>手紙投函</option><option value="">記入なし</option></select></label>
     <label id="fixseenbox">訪ねた日<input type="date" id="fixseen"></label>
@@ -406,7 +421,7 @@ function draw(){
   const menu=(text,on,onclick)=>{const b=el('button',{type:'button',textContent:text.replace('・','・\u200b'),onclick});b.setAttribute('aria-pressed',on);return b};
   // 「すべて」は、4つの種類をまとめて出す
   $('areas').replaceChildren(menu(ALL,!lang&&area===ALL,()=>{area=ALL;also.clear();building=null;lang='';shut();read(ALL);draw()}),...areas.map(a=>menu(a.name.replace('実データ：',''),!lang&&a.k===area,()=>{area=a.k;also.clear();building=null;lang='';shut();read(area);draw()})),menu('外国語をさがす',!!lang,()=>{lang=ALL;building=null;shut();areas.forEach(a=>read(a.k));draw()}));
-  if(!me||building)menuing=false;$('tomenu').hidden=!me;$('mebar').hidden=!menuing;$('tomenu').setAttribute('aria-expanded',menuing);$('tomenu').textContent=menuing?'閉じる':'メニュー';$('mename').textContent=me?me.name+'さん':'';$('toself').textContent=me&&!me.mail?'メールアドレスを登録する':'自分の登録';$('toadmin').hidden=!me?.admin;$('version').textContent=`集合住宅区域 バージョン ${NUMBER}${me?.live?'':'（テスト版）'}\n${BUILT} 更新　${VERSION}`;
+  if(!me||building)menuing=false;$('tomenu').hidden=!me;$('mebar').hidden=!menuing;$('tomenu').setAttribute('aria-expanded',menuing);$('tomenu').textContent=menuing?'閉じる':'メニュー';$('mename').textContent=me?me.name+'さん':'';$('toself').textContent=me&&!me.mail?'メールアドレスを登録する':'自分の登録';$('manbox').hidden=!me?.admin;$('version').textContent=`集合住宅区域 バージョン ${NUMBER}${me?.live?'':'（テスト版）'}\n${BUILT} 更新　${VERSION}`;
   $('areas').hidden=$('top').hidden=!!building;$('buildings').hidden=!!(building||lang);{const o=[...stale].filter(k=>lang||showing().includes(k)),bad=o.filter(k=>failed.has(k)&&!reading.has(k));$('oldsay').hidden=!o.length;
     $('oldsay').replaceChildren(...(bad.length?['前回の内容です。最新を確かめられませんでした。 ',el('button',{type:'button',textContent:'もう一度確かめる',onclick(){bad.forEach(k=>read(k,true));draw()}})]:['前回の内容です。最新に直しています…（このまま使えます）']))}
   $('pick').hidden=!!building;$('langlist').hidden=!lang||view==='map';$('langkey').hidden=!lang;$('mapkey').hidden=!!lang;$('lang').hidden=!lang||!!building;
@@ -719,15 +734,22 @@ $('doorform').onsubmit=async e=>{
   b.disabled=false;
 };
 $('logout').onclick=async()=>{if(waiting){say('書き終わってから、もう一度押してください');return}const t=token;$('logout').disabled=true;await send({do:'logout'}).catch(()=>{});$('logout').disabled=false;if(t===token||!token){got.clear();stale.clear();rooms=[];gate('ログアウトしました')}};
-// 使う人と記録。管理する人だけ
+// 管理する人だけの3つの画面。使う人、使用の記録、区域表のデータ
 let logs=[];
-$('toadmin').onclick=()=>{page('admin');scrollTo(0,0);$('invited').hidden=true;$('recopybox').hidden=$('gobox').hidden=!real||me.live;$('matchbox').hidden=!real;$('matchsay').textContent='';gone(false);people();$('logbox').open=false};
+function admin(k,name){page('admin');scrollTo(0,0);$('adminname').textContent=name;for(const x of['people','log','data'])$('a-'+x).hidden=x!==k}
+$('toadmin').onclick=()=>{admin('people','使う人・招待');$('invited').hidden=true;$('invitebox').open=false;$('find').value='';people()};
+$('tolog').onclick=()=>{admin('log','使用の記録');showLog()};
+$('todata').onclick=()=>{admin('data','区域表のデータ');$('recopybox').hidden=$('gobox').hidden=!real||me.live;$('matchbox').hidden=!real;$('nodata').hidden=real;$('matchsay').textContent='';gone(false)};
+// 人が増えても見渡せるように、1人1行に畳む。11人からは、名前でさがす欄も出す
+const sift=()=>{const t=$('find').value.normalize('NFKC').replace(/\s/g,'').toLowerCase();for(const x of $('people').children)x.hidden=!!t&&!x.dataset?.name.includes(t)};
+$('find').oninput=sift;
 $('adminback').onclick=()=>{page('app');draw()};
 async function people(){
   if(!$('people').children.length)$('people').textContent='読んでいます…';
   try{const j=await send({do:'people'});
-    canMail=j.canMail;$('sendmail').hidden=!canMail;$('nomail').hidden=canMail;$('makelink').className=canMail?'':'main';$('people').replaceChildren(...j.people.map(p=>el('div',{className:'person'},el('b',{textContent:p.name||p.mail}),` ${p.admin?'（管理する人）':''}${p.me?'（自分）':''}`,...(p.name&&p.mail?[el('div',{},el('small',{textContent:p.mail}))]:[]),el('div',{},el('small',{textContent:!p.on?'使えなくしています':!p.ready?'招待中。まだ暗証番号を決めていません':p.last?`最後に使った日：${p.last}`:'登録済み'})),
-      ...(p.me?[]:[el('div',{className:'bar'},...(p.on?[['again','招待を出し直す',`${p.name||p.mail}さんの招待を出し直しますか？${canMail&&p.mail?'\n新しい招待メールを送ります。':''}\n今の暗証番号と、ログイン中の端末は使えなくなります。`],['stop','使えなくする',`${p.name||p.mail}さんを使えなくしますか？\nすぐにログアウトされます。`]]:[['start','使えるように戻す','']]).map(([d,t,ask])=>el('button',{type:'button',textContent:t,onclick(e){if(!ask||confirm(ask))manage(e.target,{do:d,id:p.id,send:canMail})}})))]))));
+    canMail=j.canMail;$('sendmail').hidden=!canMail;$('nomail').hidden=canMail;$('makelink').className=canMail?'':'main';$('peoplen').textContent=`（${j.people.length}人）`;$('findbox').hidden=j.people.length<11;if($('findbox').hidden)$('find').value='';
+    $('people').replaceChildren(...j.people.map(p=>{const x=el(p.me?'div':'details',{className:'person'},el(p.me?'div':'summary',{},el('b',{textContent:p.name||p.mail}),`${p.admin?'（管理する人）':''}${p.me?'（自分）':''}`,el('small',{textContent:!p.on?'使えなくしています':!p.ready?'招待中。まだ暗証番号を決めていません':p.last?`最後に使った日：${p.last}`:'登録済み'})),...(p.name&&p.mail?[el('div',{},el('small',{textContent:p.mail}))]:[]),
+      ...(p.me?[]:[el('div',{className:'bar'},...(p.on?[['again','招待を出し直す',`${p.name||p.mail}さんの招待を出し直しますか？${canMail&&p.mail?'\n新しい招待メールを送ります。':''}\n今の暗証番号と、ログイン中の端末は使えなくなります。`],['stop','使えなくする',`${p.name||p.mail}さんを使えなくしますか？\nすぐにログアウトされます。`]]:[['start','使えるように戻す','']]).map(([d,t,ask])=>el('button',{type:'button',textContent:t,onclick(e){if(!ask||confirm(ask))manage(e.target,{do:d,id:p.id,send:canMail})}})))]));x.dataset.name=((p.name||'')+(p.mail||'')).normalize('NFKC').replace(/\s/g,'').toLowerCase();return x}));sift();
   }catch(e){if(!e.login)$('people').textContent='読めませんでした。画面を開き直してください。'}
 }
 let canMail=false;
@@ -744,7 +766,7 @@ async function manage(b,q){
     }
     // 招待できなかった人は、直して送り直せるように残す
     if(q.do==='invite'){$('newpeople').value=j.list.filter(x=>x.error).map(x=>[x.name,x.mail].filter(Boolean).join(' ')).join('\n');$('newadmin').checked=false}
-    people();showLog();
+    people();
   }catch(e){if(!e.login)say(e instanceof TypeError?'電波が届きませんでした':e.message)}
   b.disabled=false;
 }
@@ -767,10 +789,7 @@ $('selfform').onsubmit=async e=>{
   b.disabled=false;
 };
 $('invitedok').onclick=()=>{$('invited').hidden=true;$('invitedlist').replaceChildren()};
-// 使用の記録は長いので、ふだんは畳んでおく。開いたときだけ読む
-$('logbox').ontoggle=()=>showLog();
 async function showLog(){
-  if(!$('logbox').open)return;
   if(!logs.length)$('log').textContent='読んでいます…';
   try{logs=(await send({do:'log'})).log;const now=$('logwho').value;$('logwho').replaceChildren(...['全員',...new Set(logs.map(x=>x[1]))].map(x=>el('option',{textContent:x})));if(now)$('logwho').value=now;if(!$('logwho').value)$('logwho').value='全員';listLog()}
   catch(e){if(!e.login)$('log').textContent='読めませんでした。画面を開き直してください。'}
@@ -795,7 +814,7 @@ $('recopy').onclick=async e=>{
       const{names}=await go({k,step:'names'});
       for(const[i,name]of names.entries()){if(copied.has(k+'|'+name))continue;at=`${a.name}の「${name}」`;b.textContent=`${a.name} ${i+1}/${names.length}枚目を写しています…（閉じないでください）`;await go({k,step:'sheet',name});copied.add(k+'|'+name)}
       await go({k,step:'end'});copied.add(k);got.delete(a.k);rooms=rooms.filter(r=>r.k!==a.k)}
-    copied=new Set();say('写し直しました');showLog();if(area===ALL||isReal(area))read(area)
+    copied=new Set();say('写し直しました');if(area===ALL||isReal(area))read(area)
   }catch(x){if(!x.login)say(`${at}で止まりました。もう一度押すと、続きから写します。\n理由：${x instanceof TypeError?'通信が切れました':x.message}`,null,true)}
   awake?.release?.().catch(()=>{});b.disabled=$('renote').disabled=false;b.textContent=copied.size?'写し直しの続きをする':'実データを本番から写し直す'};
 // 本番への切り替え。点検が通り、コピーを取った印を付けたときだけ押せる。1回使うと、二度と出ない
@@ -804,12 +823,12 @@ function gone(ok,text=''){checked=ok;$('gosay').textContent=text;$('gostep').hid
 $('gocopied').onchange=()=>{$('golive').disabled=!(checked&&$('gocopied').checked)};
 $('gocheck').onclick=async e=>{const b=e.target;b.disabled=true;gone(false,'調べています…（1分ほど。閉じないでください）');try{const r=await send({do:'ready'});gone(r.fine,r.lines.join('\n'))}catch(x){gone(false,x.login?'':'点検できませんでした。もう一度押してください')}b.disabled=false};
 $('golive').onclick=async()=>{if(!confirm('本番の区域表につなぎますか？\nこれからアプリに書いた訪問の記録は、全員の分が、本番の区域表に入ります。テストの記録は引き継がれません。'))return;const b=$('golive');b.disabled=$('gocheck').disabled=true;$('gosay').textContent='つないでいます…（1分ほど。閉じないでください）';try{await send({do:'golive',copied:$('gocopied').checked});alert('本番の区域表につながりました。');location.reload()}catch(x){gone(false,x.login?'':x.message+'\n画面を開き直して、上の黄色い帯が「本番の区域表につながっています」になっていなければ、つながっていません。')}$('gocheck').disabled=false};
-$('renote').onclick=async e=>{const b=e.target,t=b.textContent;let n=0,skip=[];b.disabled=true;try{for(const a of REAL){b.textContent=`${a.name}を調べています…（閉じないでください）`;const r=await send({do:'notes',k:a.k.slice(5)});n+=r.changed;skip.push(...r.skip);if(r.changed){got.delete(a.k);rooms=rooms.filter(x=>x.k!==a.k)}}say((n?`${n}棟の注意書きを直しました`:'注意書きは、もう最新です')+(skip.length?`\n部屋の数が変わったため、直せなかったシート：${skip.join('、')}`:''),null,!!skip.length);showLog();read(area)}catch(x){if(!x.login)say('取り直せませんでした。もう一度押してください',null,true)}b.disabled=false;b.textContent=t};
+$('renote').onclick=async e=>{const b=e.target,t=b.textContent;let n=0,skip=[];b.disabled=true;try{for(const a of REAL){b.textContent=`${a.name}を調べています…（閉じないでください）`;const r=await send({do:'notes',k:a.k.slice(5)});n+=r.changed;skip.push(...r.skip);if(r.changed){got.delete(a.k);rooms=rooms.filter(x=>x.k!==a.k)}}say((n?`${n}棟の注意書きを直しました`:'注意書きは、もう最新です')+(skip.length?`\n部屋の数が変わったため、直せなかったシート：${skip.join('、')}`:''),null,!!skip.length);read(area)}catch(x){if(!x.login)say('取り直せませんでした。もう一度押してください',null,true)}b.disabled=false;b.textContent=t};
 let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){wide=innerWidth;draw()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 // 新しい画面が公開されていたら、アドレスを変えずに、自動で読み直す。「ひらく」などを押した直後の読み直しは、iPhoneで真っ白のまま止まったと見られるので（2027年1月2日）、
 // 表紙かログインの画面が出ている間か、一覧や地図で8秒触っていないときに行う。書いている途中、棟や部屋、管理などの画面を開いている間は待つ。読み直しても変わらなかったときだけ、ボタンを出す
-const VERSION='8cb9a9ed';
+const VERSION='87929e18';
 // 画面に出す番号。テストの間は 0.9、本番で使い始めるときに 1.0 にし、その後は機能を変えるたびに上げる。日付は、公開したときに build.py が入れる
 const NUMBER='0.9',BUILT='2027/1/2';
 let next='',touched=Date.now();
@@ -866,7 +885,7 @@ $('toippan').onclick=()=>{if(confirm('一般区域の報告画面を開きます
 $('tocal').onclick=()=>{page('cal');scrollTo(0,0);turn(0)};$('calprev').onclick=()=>turn(-1);$('calnext').onclick=()=>turn(1);$('calnow').onclick=()=>turn(0);$('calback').onclick=()=>{page('app');draw()};
 // 見た目は、このスマホに控える。形は1つで、選べるのは色だけ。初めは紺（kon）。表紙は、ログインしている人に1日1回だけ出す。見た目は「メニュー」から選ぶ（表紙を見本にして、その場で変わる）
 // 自分の登録や見た目などは、右上の「メニュー」を押したときだけ出す
-$('tomenu').onclick=()=>{menuing=!menuing;draw()};
+$('tomenu').onclick=()=>{menuing=!menuing;$('manbox').open=false;$('setbox').open=!me.mail;draw()}; // メールアドレスが未登録の人には、登録のボタンが見えるようにする
 $('mebar').addEventListener('click',e=>{if(e.target.closest('button')){menuing=false;draw()}});
 const LOOKS=['kon','mura','ai','daidai','enji'];
 function dress(k){
