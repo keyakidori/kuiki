@@ -519,10 +519,10 @@ async function manage(b,q){
   b.disabled=true;
   try{const j=await send(q);
     if(j.list){
-      const link=x=>location.origin+location.pathname+'#i='+x.code,text=x=>`${x.name?x.name+'さんの':''}区域アプリ（練習用）の招待です。ほかの人には送らないでください。\n${link(x)}`,who=x=>[x.name,x.mail].filter(Boolean).join('　'),left=j.list.filter(x=>x.code),sent=j.list.filter(x=>x.sent),bad=j.list.filter(x=>x.error);
+      const link=x=>location.origin+location.pathname+'#i='+x.code,text=x=>`${x.name?x.name+'さんの':''}区域アプリ（練習用）の招待です。ほかの人には送らないでください。\n${link(x)}`,who=x=>[x.name,x.mail].filter(Boolean).join('　'),left=j.list.filter(x=>x.code&&!x.sent),sent=j.list.filter(x=>x.sent),bad=j.list.filter(x=>x.error);
       const copy=(b,t)=>navigator.clipboard.writeText(t).then(()=>{b.textContent='コピーしました'},()=>say('コピーできませんでした。リンクを長押しして選んでください'));
-      $('invitedsay').textContent=[sent.length&&`${sent.length}人に招待メールを送りました。`,left.length&&`${left.length}人分のリンクを作りました。それぞれ本人だけに送ってください。閉じると、もう出せません。`,bad.length&&`${bad.length}人は招待できませんでした。`].filter(Boolean).join('');
-      $('invitedlist').replaceChildren(...bad.map(x=>el('div',{className:'inv',style:'color:#c62017',textContent:`${who(x)}：${x.error}`})),...left.map(x=>el('div',{className:'inv'},el('b',{textContent:who(x)}),el('small',{textContent:link(x)}),el('button',{type:'button',textContent:'コピー',onclick(e){copy(e.target,text(x))}}))),...sent.map(x=>el('div',{className:'inv',textContent:`${who(x)}：送りました`})));
+      $('invitedsay').textContent=[sent.length&&`${sent.length}人に招待メールを送りました。届かないときは、迷惑メールの欄を見てもらうか、下のリンクをLINEなどで本人に送ってください。`,left.length&&`${left.length}人分のリンクを作りました。それぞれ本人だけに送ってください。閉じると、もう出せません。`,bad.length&&`${bad.length}人は招待できませんでした。`].filter(Boolean).join('');
+      $('invitedlist').replaceChildren(...bad.map(x=>el('div',{className:'inv',style:'color:#c62017',textContent:`${who(x)}：${x.error}`})),...[...left,...sent].map(x=>el('div',{className:'inv'},el('b',{textContent:who(x)+(x.sent?'：送りました':'')}),...(x.why?[el('div',{style:'color:#c62017',textContent:`メールを送れませんでした：${x.why}`})]:[]),el('small',{textContent:link(x)}),el('button',{type:'button',textContent:'コピー',onclick(e){copy(e.target,text(x))}}))));
       $('copylink').hidden=left.length<2;$('copylink').textContent='招待を全部コピー';$('copylink').onclick=e=>copy(e.target,left.map(x=>`【${who(x)}】\n${text(x)}`).join('\n\n'));
       $('invited').hidden=false;$('invited').scrollIntoView({block:'start'});
     }
@@ -562,7 +562,7 @@ $('recopy').onclick=async e=>{if(!confirm('実データを本番から写し直�
 let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){wide=innerWidth;draw()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 // 新しい画面が公開されていたら、アドレスを変えずに読み直す。書いている途中や、部屋を開いているときは待つ
-const VERSION='346cb814';
+const VERSION='7e78d463';
 async function renew(){
   try{
     const r=await fetch(location.pathname+location.search,{cache:'reload'}),v=((r.ok?await r.text():'').match(/const VERSION='(\w+)'/)||[])[1];
