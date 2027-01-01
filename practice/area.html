@@ -116,10 +116,15 @@ body{overflow-x:clip}
 [data-look=now] #cover .foot p{display:none}[data-look=now] #cover .mei{text-align:center}[data-look=now] #cover #enter{color:#fff;border-color:#1a5fd0;font-family:inherit}#cover .looks{display:flex;gap:6px;width:100%;max-width:420px}#cover .looks button{flex:1;min-width:0;min-height:64px;padding:5px;font-size:15px;line-height:1.3;color:var(--ai);background:var(--kami)}#cover .looks i{display:block;height:28px;margin-bottom:3px;border-radius:2px}
 :root[data-look] #cover .looks button[aria-pressed=true]{outline:3px solid var(--ai);outline-offset:-1px;font-weight:700}
 /* 上の帯 */
-#top:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 14px;position:relative;margin:0 calc(50% - 50vw) 12px;background:var(--obi);color:var(--ai);padding:14px max(16px,calc(50vw - 504px)) calc(var(--gh) + 12px)}
+#top:not([hidden]){display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 14px;position:relative;margin:0 calc(50% - 50vw) 12px;background:var(--obi);color:var(--ai);padding:14px max(16px,calc(50vw - 504px)) calc(var(--gh) + 12px)}
 [data-look=now] #top{margin-bottom:0;padding-bottom:0}
 #top:after{content:"";position:absolute;inset:auto 0 0;height:var(--gh);background:var(--gara) center top/var(--gs)}
-#title{margin:0;line-height:0}#title svg{height:38px;width:auto}#daybar{margin:0;font-size:16px}
+#title{margin:0;line-height:0}#title svg{height:38px;width:auto}#daybar{margin:0;font-size:15px;grid-column:1}#tomenu{grid-area:1/2/3/3;font-weight:700;font-size:16px}
+/* 右上の「メニュー」を押すと出る。1行に1つ */
+#mebar:not([hidden]){display:block;margin:0 0 14px;padding:0 14px;border:1.5px solid var(--waku);border-radius:6px;background:#fff}
+#mename{margin:0;padding:10px 0 6px;font-weight:700}:root[data-look] #mebar button{display:block;width:100%;min-height:52px;padding:8px 0;border:0;border-top:1px solid var(--waku);border-radius:0;background:none;text-align:left;font-size:17px}#mebar button:after{content:"›";float:right}
+#areas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#areas button{padding:6px 3px;font-size:15px;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
+.chips.even{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}.chips.even button{padding:6px 2px}
 :root:not([data-look=now]) #app{padding-top:0}
 /* 区域の種類：帳面の目次のように */
 :root:not([data-look=now]) #areas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:12px;border:1.5px solid var(--waku);background:var(--waku);gap:1px;border-radius:4px;overflow:hidden}
@@ -201,8 +206,8 @@ body{overflow-x:clip}
 </main>
 <main id="app">
 <header id="top"><h1 id="title" aria-label="区域帖"><svg viewBox="0 0 120 40" aria-hidden="true"><path transform="translate(0 33.44) scale(0.038 -0.038)" fill="currentColor" d="M671 704C646 624 613 547 574 475C502 514 412 552 300 588L293 577C385 521 464 458 529 396C448 265 351 154 255 76L264 65C392 128 504 211 600 323C658 257 700 196 722 148C822 73 926 236 671 416C713 477 751 545 785 621C809 617 823 626 829 637ZM101 757V-92H123C184 -92 221 -63 221 -54V-13H945C960 -13 970 -8 973 3C926 44 847 103 847 103L778 16H221V728H903C917 728 928 733 931 744C886 784 811 841 811 841L745 757H234L101 812Z"/><path transform="translate(40 33.44) scale(0.038 -0.038)" fill="currentColor" d="M273 125 334 11C344 14 353 23 357 36C502 107 604 164 673 204L670 217C505 176 341 137 273 125ZM637 835C637 776 638 716 640 658H336L344 630H641C649 473 666 324 707 198C631 81 531 1 402 -65L408 -81C546 -35 654 25 739 115C763 63 793 16 829 -24C868 -71 929 -108 971 -74C989 -59 982 -15 958 29L980 213L970 214C957 173 934 117 920 91C910 74 902 76 891 88C859 119 833 160 813 208C864 285 905 378 939 493C967 492 976 498 981 511L845 554C826 469 803 394 776 329C756 421 747 525 744 630H948C962 630 972 635 975 646L910 704C938 737 922 804 787 811L778 805C804 781 827 738 829 700C836 695 844 691 851 689L828 658H743C743 703 743 747 744 791C768 796 777 807 778 820ZM448 492H531V330H448ZM16 143 85 13C96 17 105 29 108 42C226 127 307 195 361 243V218H376C421 218 448 238 448 244V302H531V250H546C575 250 620 268 621 275V486C634 489 643 495 647 499L564 562L524 521H452L384 548C353 584 298 637 298 637L249 558V786C276 790 283 801 286 815L135 828V558H29L37 530H135V180C84 163 42 150 16 143ZM361 521V256L249 217V530H359H361Z"/><path transform="translate(80 33.44) scale(0.038 -0.038)" fill="currentColor" d="M292 237V609H342V250C342 240 339 235 329 235ZM150 146V609H199V-87H215C254 -87 291 -65 292 -58V222C311 216 320 206 326 192C332 177 334 151 334 121C426 129 437 168 437 239V593C457 597 471 605 478 613L376 689L332 637H298V805C324 808 332 817 333 832L194 845V637H155L58 679V115H72C113 115 150 137 150 146ZM776 834 627 847V372H601L478 419V-87H498C555 -87 590 -67 590 -59V-4H780V-77H800C859 -77 896 -56 896 -50V335C920 339 930 346 937 354L831 436L776 372H740V572H944C958 572 969 577 972 588C932 625 867 679 867 679L808 600H740V806C766 810 774 819 776 834ZM590 25V344H780V25Z"/></svg></h1>
-<p class="bar" id="daybar"><span>今日：<b id="today"></b></span><span id="move"><button type="button" data-d="1">1日進める</button> <button type="button" data-d="30">30日進める</button></span></p></header>
-<p class="bar" id="mebar" hidden><span id="mename"></span><button type="button" id="tolook">見た目を変える</button><button type="button" id="toself">自分の登録</button><button type="button" id="toadmin">使う人と記録</button><button type="button" id="logout">ログアウト</button></p>
+<p class="bar" id="daybar"><span>今日：<b id="today"></b></span><span id="move"><button type="button" data-d="1">1日進める</button> <button type="button" data-d="30">30日進める</button></span></p><button type="button" id="tomenu" aria-controls="mebar" aria-expanded="false" hidden>メニュー</button></header>
+<div id="mebar" hidden><p id="mename"></p><button type="button" id="tolook">見た目を変える</button><button type="button" id="toself">自分の登録</button><button type="button" id="toadmin">使う人と記録</button><button type="button" id="logout">ログアウト</button></div>
 <div class="chips" id="areas" role="group" aria-label="区域の種類"></div>
 <p id="camp" hidden>キャンペーン中です。不在の部屋の水色は、3か月ではなく21日で消えます。</p>
 <section id="lang" hidden>
@@ -330,7 +335,7 @@ const open_=(j,at)=>[].concat(...j.buildings.map(b=>{const rule=(j.rules||{})[b.
 const $=i=>document.getElementById(i),el=(t,p={},...c)=>{const e=Object.assign(document.createElement(t),p);e.append(...c);return e};
 const date=d=>d?`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`:'なし';
 const ALL='すべて';
-let also=new Set(),lang='',langTop=0,view='list',field=null,fitted='',want='',today,areas=[],rooms=[],area,sheet={},building=null,order='stair',only=false,room=null,writes=0,waiting=0,line=Promise.resolve();
+let menuing=false,also=new Set(),lang='',langTop=0,view='list',field=null,fitted='',want='',today,areas=[],rooms=[],area,sheet={},building=null,order='stair',only=false,room=null,writes=0,waiting=0,line=Promise.resolve();
 const got=new Set(),reading=new Set(),failed=new Set(),stale=new Set(); // stale：前回の一覧を出していて、まだ最新を確かめていない区域
 function take(j){
   const t=j.today?j.today.split('/').map(Number):null,n=new Date();
@@ -351,10 +356,10 @@ function draw(){
   follow();
   $('today').textContent=today?date(today):'読んでいます…';
   // 区域の種類と「外国語をさがす」を、1つのメニューに並べる
-  const menu=(text,on,onclick)=>{const b=el('button',{type:'button',textContent:text,onclick});b.setAttribute('aria-pressed',on);return b};
+  const menu=(text,on,onclick)=>{const b=el('button',{type:'button',textContent:text.replace('・','・\u200b'),onclick});b.setAttribute('aria-pressed',on);return b};
   // 「すべて」は、4つの種類をまとめて出す
   $('areas').replaceChildren(menu(ALL,!lang&&area===ALL,()=>{area=ALL;also.clear();building=null;lang='';shut();read(ALL);draw()}),...areas.map(a=>menu(a.name.replace('実データ：',''),!lang&&a.k===area,()=>{area=a.k;also.clear();building=null;lang='';shut();read(area);draw()})),menu('外国語をさがす',!!lang,()=>{lang=ALL;building=null;shut();areas.forEach(a=>read(a.k));draw()}));
-  $('mebar').hidden=!me||!!building;$('mename').textContent=me?me.name+'さん':'';$('toself').textContent=me&&!me.mail?'メールアドレスを登録する':'自分の登録';$('toadmin').hidden=!me?.admin;
+  if(!me||building)menuing=false;$('tomenu').hidden=!me;$('mebar').hidden=!menuing;$('tomenu').setAttribute('aria-expanded',menuing);$('tomenu').textContent=menuing?'閉じる':'メニュー';$('mename').textContent=me?me.name+'さん':'';$('toself').textContent=me&&!me.mail?'メールアドレスを登録する':'自分の登録';$('toadmin').hidden=!me?.admin;
   $('areas').hidden=$('top').hidden=!!building;$('buildings').hidden=!!(building||lang);{const o=[...stale].filter(k=>lang||showing().includes(k)),bad=o.filter(k=>failed.has(k)&&!reading.has(k));$('oldsay').hidden=!o.length;
     $('oldsay').replaceChildren(...(bad.length?['前回の内容です。最新を確かめられませんでした。 ',el('button',{type:'button',textContent:'もう一度確かめる',onclick(){bad.forEach(k=>read(k,true));draw()}})]:['前回の内容です。最新に直しています…（このまま使えます）']))}
   $('pick').hidden=!!building;$('langlist').hidden=!lang||view==='map';$('langkey').hidden=!lang;$('mapkey').hidden=!!lang;$('lang').hidden=!lang||!!building;
@@ -367,7 +372,8 @@ function draw(){
     $('aname').textContent=(area===ALL?'すべての種類':areas.find(a=>a.k===area).name.replace('実データ：',''))+(ok?`　訪ねる部屋 ${sum(rooms.filter(inArea))}`:'');$('sheets').hidden=$('view').hidden=!ok;
     if(!ok){$('mapbox').hidden=true;$('blist').hidden=false;$('blist').replaceChildren(bad?el('button',{type:'button',textContent:'読めませんでした。押すと、もう一度読みます',onclick(){need.forEach(k=>got.has(k)||read(k));draw()}}):el('p',{textContent:'部屋を読んでいます…'}));return}
     const here=rooms.filter(inArea),names=area===ALL?[]:[...new Set(here.map(r=>r.sheet))],now=sheet[area]??=ALL; // はじめは全部の棟を出す
-    $('sheets').replaceChildren(...(names.length>1?[ALL,...names]:names).map(n=>{const b=el('button',{type:'button',textContent:n.replace(/^.*｜/,''),onclick(){sheet[area]=n;draw()}});b.setAttribute('aria-pressed',n===now||names.length===1);return b}));
+    let head=names.length>1?names.reduce((a,b)=>{let i=0;while(i<a.length&&a[i]===b[i])i++;return a.slice(0,i)}):'';if(!/団地$/.test(head)||names.includes(head))head='';$('sheets').className='chips'+(head&&names.length<6?' even':'');
+    $('sheets').replaceChildren(...(names.length>1?[ALL,...names]:names).map(n=>{const b=el('button',{type:'button',textContent:n.slice(n===ALL?0:head.length).replace(/^.*｜/,''),onclick(){sheet[area]=n;draw()}});b.setAttribute('aria-pressed',n===now||names.length===1);return b}));
     const g=new Map();here.filter(r=>now===ALL||r.sheet===now).forEach(r=>{const k=r.sheet+'|'+r.addr;g.set(k,[...(g.get(k)||[]),r])});
     $('blist').hidden=view==='map';$('mapbox').hidden=view!=='map';
     if(view==='map'){
@@ -688,7 +694,7 @@ $('recopy').onclick=async e=>{if(!confirm('実データを本番から写し直�
 let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){wide=innerWidth;draw()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 // 新しい画面が公開されていたら、アドレスを変えずに読み直す。書いている途中や、部屋を開いているときは待つ
-const VERSION='fe9b5ae4';
+const VERSION='692afa0f';
 async function renew(){
   try{
     const r=await fetch(location.pathname+location.search,{cache:'reload'}),v=((r.ok?await r.text():'').match(/const VERSION='(\w+)'/)||[])[1];
@@ -708,6 +714,9 @@ function banner(){
   $('demo').textContent=real&&me?.live?'本番の区域表につながっています。ここに書いた訪問の記録は、そのまま区域表に入ります。':real?'テスト用の画面です。棟と日付は、本番の区域表の写しです。写した後の本番の変更は入りません。ここに書いた訪問の記録も本番には入らないので、実際の奉仕は、今までの区域表に記入してください。「外国語・訪問拒否などを報告する」だけは、本番に届きます。':'練習用の画面です。部屋はすべて架空です。地図の場所も架空で、代々木公園の中に並べています。'+(API?'練習用のシートにつながっています。':'シートにはつながっていません。書いた内容は、この画面を閉じると消えます。');
 }
 // 見た目は、このスマホに控える。初めは標準（now）。表紙は、ログインしている人に1日1回だけ出し、ここで見た目を選べる
+// 自分の登録や見た目などは、右上の「メニュー」を押したときだけ出す
+$('tomenu').onclick=()=>{menuing=!menuing;draw()};
+$('mebar').addEventListener('click',e=>{if(e.target.closest('button')){menuing=false;draw()}});
 const LOOKS=['now','nami','ichi','wakaba'];
 function dress(k){
   if(!LOOKS.includes(k))k='now';document.documentElement.dataset.look=k;store.set('look',k);
