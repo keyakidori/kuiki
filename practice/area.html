@@ -205,7 +205,8 @@ function look(F,H,J,now,mode='Normal',words=RED){
   const red=words.test(J),h=H instanceof Date?H:null,m=n=>h?plus(h,n):new Date(0),normal=mode==='Normal';
   // A1がどちらでもないと、シートの計算もエラーになり、色が付かない
   const N=!normal&&mode!=='キャンペーン'?null:{不在:normal?m(3):h&&new Date(+h+21*DAY),会えた:m(6),手紙投函:m(6)}[F];
-  const O={不在:m(3)}[F],P=['不在','会えた','手紙投函'].includes(F)?m(6):null,Q=P&&m(8);
+  // 不在は、3か月で水色が消えて「訪ねてよい」、4か月で●（早期）。間の1か月に印がないのは、わざと
+  const O={不在:m(4)}[F],P=['不在','会えた','手紙投函'].includes(F)?m(6):null,Q=P&&m(8);
   const mark=red?'':Q&&now>=Q?'■':P&&now>=P?'▲':O&&now>=O?'●':F===''?'■':'';
   return{mark,color:red?'赤':N&&N>now?{不在:'水色',会えた:'緑',手紙投函:'青'}[F]:''};
 }
@@ -565,7 +566,7 @@ $('recopy').onclick=async e=>{if(!confirm('実データを本番から写し直�
 let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){wide=innerWidth;draw()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 // 新しい画面が公開されていたら、アドレスを変えずに読み直す。書いている途中や、部屋を開いているときは待つ
-const VERSION='3ad1546b';
+const VERSION='936e4412';
 async function renew(){
   try{
     const r=await fetch(location.pathname+location.search,{cache:'reload'}),v=((r.ok?await r.text():'').match(/const VERSION='(\w+)'/)||[])[1];
