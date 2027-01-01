@@ -6,8 +6,8 @@
  "start_url": "./area.html",
  "scope": "./",
  "display": "browser",
- "background_color": "#cfe8cb",
- "theme_color": "#cfe8cb",
+ "background_color": "#dcefd6",
+ "theme_color": "#dcefd6",
  "icons": [
   {"src": "area-192.png", "sizes": "192x192", "type": "image/png"},
   {"src": "area-512.png", "sizes": "512x512", "type": "image/png"},
