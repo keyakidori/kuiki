@@ -12,7 +12,7 @@ body{margin:0;font:18px/1.6 system-ui,"Hiragino Sans","Noto Sans JP",sans-serif;
 button,select{font:inherit;color:inherit}
 button{min-height:48px;border:1px solid #c5cad1;border-radius:10px;background:#fff;cursor:pointer;padding:8px 14px}
 button:focus-visible,a:focus-visible{outline:3px solid #1a5fd0;outline-offset:2px}
-.demo{margin:0;padding:10px 16px;background:#ffd400;font-weight:700;text-align:center;font-size:16px}
+.demo{text-wrap:balance;margin:0;padding:10px 16px;background:#ffd400;font-weight:700;text-align:center;font-size:16px}
 main{max-width:1040px;margin:0 auto;padding:12px 16px 120px}
 h1{font-size:22px;margin:8px 0}
 h2{font-size:20px;margin:18px 0 6px}
@@ -91,7 +91,7 @@ a.go{display:block;text-align:center;padding:12px;border:1px solid #1a5fd0;borde
 #caldays{width:100%;table-layout:fixed;border-collapse:collapse;margin-bottom:16px}#caldays th{padding:8px 0;font-size:16px}#caldays td{height:56px;padding:0;text-align:center;font-size:21px;border-top:1px solid #d9dde2}
 #caldays td span{display:inline-grid;place-items:center;width:44px;height:44px;max-width:100%}#caldays .now span{border:2.5px solid currentColor;border-radius:50%;font-weight:700}
 #caldays .red,#caldays th:first-child{color:#c62017}#caldays .blue,#caldays th:last-child{color:#1a4fb0}#calnow{display:block;margin:0 auto}
-#version{margin:0;padding:10px 0;border-top:1px solid #d9dde2;font-size:13px;color:#5b616a}
+#version{white-space:pre-line;margin:0;padding:10px 0;border-top:1px solid #d9dde2;font-size:13px;color:#5b616a}
 /* 見た目。使う人が選んだものを html の data-look に入れる。now（標準。今までの見た目）、nami（淡い青海波）、ichi（淡い市松）、wakaba（そよぐ若葉） */
 body{overflow-x:clip}
 #top svg{display:block}
@@ -372,7 +372,7 @@ function draw(){
   const menu=(text,on,onclick)=>{const b=el('button',{type:'button',textContent:text.replace('・','・\u200b'),onclick});b.setAttribute('aria-pressed',on);return b};
   // 「すべて」は、4つの種類をまとめて出す
   $('areas').replaceChildren(menu(ALL,!lang&&area===ALL,()=>{area=ALL;also.clear();building=null;lang='';shut();read(ALL);draw()}),...areas.map(a=>menu(a.name.replace('実データ：',''),!lang&&a.k===area,()=>{area=a.k;also.clear();building=null;lang='';shut();read(area);draw()})),menu('外国語をさがす',!!lang,()=>{lang=ALL;building=null;shut();areas.forEach(a=>read(a.k));draw()}));
-  if(!me||building)menuing=false;$('tomenu').hidden=!me;$('mebar').hidden=!menuing;$('tomenu').setAttribute('aria-expanded',menuing);$('tomenu').textContent=menuing?'閉じる':'メニュー';$('mename').textContent=me?me.name+'さん':'';$('toself').textContent=me&&!me.mail?'メールアドレスを登録する':'自分の登録';$('toadmin').hidden=!me?.admin;$('version').textContent=`区域帖 バージョン ${NUMBER}${me?.live?'':'（テスト版）'}　${BUILT} 更新　${VERSION}`;
+  if(!me||building)menuing=false;$('tomenu').hidden=!me;$('mebar').hidden=!menuing;$('tomenu').setAttribute('aria-expanded',menuing);$('tomenu').textContent=menuing?'閉じる':'メニュー';$('mename').textContent=me?me.name+'さん':'';$('toself').textContent=me&&!me.mail?'メールアドレスを登録する':'自分の登録';$('toadmin').hidden=!me?.admin;$('version').textContent=`区域帖 バージョン ${NUMBER}${me?.live?'':'（テスト版）'}\n${BUILT} 更新　${VERSION}`;
   $('areas').hidden=$('top').hidden=!!building;$('buildings').hidden=!!(building||lang);{const o=[...stale].filter(k=>lang||showing().includes(k)),bad=o.filter(k=>failed.has(k)&&!reading.has(k));$('oldsay').hidden=!o.length;
     $('oldsay').replaceChildren(...(bad.length?['前回の内容です。最新を確かめられませんでした。 ',el('button',{type:'button',textContent:'もう一度確かめる',onclick(){bad.forEach(k=>read(k,true));draw()}})]:['前回の内容です。最新に直しています…（このまま使えます）']))}
   $('pick').hidden=!!building;$('langlist').hidden=!lang||view==='map';$('langkey').hidden=!lang;$('mapkey').hidden=!!lang;$('lang').hidden=!lang||!!building;
@@ -707,7 +707,7 @@ $('recopy').onclick=async e=>{if(!confirm('実データを本番から写し直�
 let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){wide=innerWidth;draw()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 // 新しい画面が公開されていたら、アドレスを変えずに読み直す。書いている途中や、部屋を開いているときは待つ
-const VERSION='f180739f';
+const VERSION='645f826f';
 // 画面に出す番号。テストの間は 0.9、本番で使い始めるときに 1.0 にし、その後は機能を変えるたびに上げる。日付は、公開したときに build.py が入れる
 const NUMBER='0.9',BUILT='2027/1/1';
 async function renew(){
