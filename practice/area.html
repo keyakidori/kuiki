@@ -73,6 +73,7 @@ h2{font-size:20px;margin:18px 0 6px}
 .gpin{position:absolute;padding:0;border:0;background:none;min-height:0;overflow:visible}
 .gpin .name{position:absolute;top:100%;left:50%;transform:translateX(-50%);padding:0 4px;border-radius:3px;background:#fffd;font-size:13px;line-height:1.5;font-weight:700;white-space:nowrap}
 #field:not(.near) .name{display:none}
+.me{pointer-events:none}.me i{display:block;width:100%;height:100%;border:3px solid #fff;border-radius:50%;background:#1a73e8;box-shadow:0 0 0 2px #1a73e8,0 1px 5px #0008}
 .pop b{font-size:18px;font-weight:700!important}.gm-style .pop{padding:0 14px 14px 0}.pop .map{display:flex;margin-top:6px;font-size:15px}.pop button{display:block;width:100%;margin-top:8px;background:#1a5fd0;color:#fff;font-weight:700}
 .n>span{margin-left:8px}
 .off{opacity:.28}
@@ -140,7 +141,7 @@ a.go{display:block;text-align:center;padding:12px;border:1px solid #1a5fd0;borde
 <section id="buildings"><h2 id="aname"></h2><div class="chips" id="sheets" role="group" aria-label="シート"></div></section>
 <section id="pick">
   <div class="seg" id="view" role="group" aria-label="建物の選び方" style="margin:10px 0"><button type="button" data-v="list">一覧で選ぶ</button><button type="button" data-v="map">地図で選ぶ</button></div>
-  <div id="mapbox" hidden><div class="chips" id="also" role="group" aria-label="いっしょに出す区域"></div><div id="field"></div><p class="key" id="shapekey" hidden></p><p class="key" id="langkey" hidden>青い丸の数字は、選んだ言語の部屋の数です。<span><span class="sw" style="background:#c62017"></span>訪問禁止など</span><br>地図を大きくすると、数と棟の名前が出ます。丸を押すと、部屋番号が見え、棟をひらけます。</p><p class="key" id="mapkey"><b>印の色</b>は、先に訪ねたい「最優先」の部屋の多さです。<br><span><span class="sw p2"></span>多い（部屋の半分以上）</span><span><span class="sw p1"></span>少しある</span><span><span class="sw p0"></span>ない</span><span><span class="sw" style="background:#c62017"></span>訪問禁止など</span><br>地図を大きくすると、最優先の部屋の数と棟の名前が出ます。丸を押すと棟をひらけます。</p></div><div class="list" id="blist"></div><div class="list" id="langlist"></div></section>
+  <div id="mapbox" hidden><div class="chips" id="also" role="group" aria-label="いっしょに出す区域"></div><p class="bar" style="margin:8px 0"><button type="button" id="here">現在地を出す</button><span id="heresay" role="status"></span></p><div id="field"></div><p class="key" id="shapekey" hidden></p><p class="key" id="langkey" hidden>青い丸の数字は、選んだ言語の部屋の数です。<span><span class="sw" style="background:#c62017"></span>訪問禁止など</span><br>地図を大きくすると、数と棟の名前が出ます。丸を押すと、部屋番号が見え、棟をひらけます。</p><p class="key" id="mapkey"><b>印の色</b>は、先に訪ねたい「最優先」の部屋の多さです。<br><span><span class="sw p2"></span>多い（部屋の半分以上）</span><span><span class="sw p1"></span>少しある</span><span><span class="sw p0"></span>ない</span><span><span class="sw" style="background:#c62017"></span>訪問禁止など</span><br>地図を大きくすると、最優先の部屋の数と棟の名前が出ます。丸を押すと棟をひらけます。</p></div><div class="list" id="blist"></div><div class="list" id="langlist"></div></section>
 <section id="building" hidden>
   <div class="bar"><button type="button" id="back">‹ 建物を選ぶ</button><h2 id="bname" style="margin:0"></h2></div>
   <div class="bar"><span id="lot"></span><a class="map" id="map" target="_blank" rel="noopener">地図で開く</a></div>
@@ -274,6 +275,7 @@ const seeing=r=>look(r.state,r.seen,r.note,today,r.mode,r.red);
 const count=l=>{const c={'■':0,'▲':0,'●':0};l.forEach(r=>{const m=!ban(r)&&seeing(r).mark;if(m)c[m]++});return c};
 const sum=l=>Object.values(count(l)).reduce((a,b)=>a+b,0);
 function draw(){
+  follow();
   $('today').textContent=today?date(today):'読んでいます…';
   // 区域の種類と「外国語をさがす」を、1つのメニューに並べる
   const menu=(text,on,onclick)=>{const b=el('button',{type:'button',textContent:text,onclick});b.setAttribute('aria-pressed',on);return b};
@@ -364,7 +366,17 @@ async function googleMap(){
     onRemove(){this.b.remove()}
   }
   map.addListener('zoom_changed',()=>zoomed(map.getZoom()));
-  return{map,show(list,fit){
+  class Me extends G.OverlayView{
+    onAdd(){this.b=el('div',{className:'me',innerHTML:'<i></i>'});this.b.style.cssText='position:absolute;z-index:9;width:20px;height:20px';this.getPanes().overlayMouseTarget.append(this.b)}
+    draw(){const q=this.getProjection().fromLatLngToDivPixel(ll(this.at));this.b.style.left=q.x-10+'px';this.b.style.top=q.y-10+'px'}
+    onRemove(){this.b.remove()}
+  }
+  let dot=null,ring=null;
+  return{map,me(at,m,go){
+    if(!dot){dot=new Me();dot.at=at;dot.setMap(map);ring=new G.Circle({map,clickable:false,strokeColor:'#1a73e8',strokeWeight:1,fillColor:'#1a73e8',fillOpacity:.12})}
+    dot.at=at;if(dot.b)dot.draw();ring.setOptions({center:ll(at),radius:m});
+    if(go){map.setOptions({maxZoom:20});map.setCenter(ll(at));if(map.getZoom()<17)map.setZoom(17)}
+  },show(list,fit){
     info.close();shown.forEach(x=>x.setMap(null));shown=list.map(p=>new Pin(p));
     if(fit.length){const b=new G.LatLngBounds();fit.forEach(a=>b.extend(ll(a)));map.setOptions({maxZoom:18});map.fitBounds(b,24);G.event.addListenerOnce(map,'idle',()=>map.setOptions({maxZoom:20}))}
   }};
@@ -374,7 +386,12 @@ async function gsiMap(){
   $('field').textContent='';const map=L.map('field',{maxZoom:20}),pins=L.layerGroup().addTo(map);
   L.tileLayer('https://cyberjapandata.gsi.go.jp/xyz/pale/{z}/{x}/{y}.png',{maxNativeZoom:18,maxZoom:20,attribution:'<a href="https://maps.gsi.go.jp/development/ichiran.html" target="_blank" rel="noopener">地理院タイル</a>'}).addTo(map);
   map.on('zoomend',()=>zoomed(map.getZoom()));
-  return{map,show(list,fit){
+  let dot=null,ring=null;
+  return{map,me(at,m,go){
+    if(!dot){ring=L.circle(at,{radius:m,interactive:false,color:'#1a73e8',weight:1,fillOpacity:.12}).addTo(map);dot=L.marker(at,{interactive:false,keyboard:false,zIndexOffset:1e4,icon:L.divIcon({className:'me',html:'<i></i>',iconSize:[20,20]})}).addTo(map)}
+    dot.setLatLng(at);ring.setLatLng(at).setRadius(m);
+    if(go)map.setView(at,Math.max(map.getZoom(),17),{animate:false});
+  },show(list,fit){
     map.invalidateSize();pins.clearLayers();
     list.forEach(p=>L.marker(p.at,{title:p.name,alt:p.name,icon:L.divIcon({className:p.cls,html:p.html,iconSize:[p.size,p.size]})}).bindPopup(p.pop).bindTooltip(p.short,{permanent:true,direction:'bottom',offset:[0,p.size/2-2],className:'name'}).addTo(pins));
     if(fit.length)map.fitBounds(fit,{padding:[24,24],maxZoom:18});
@@ -400,8 +417,29 @@ async function drawMap(rooms_,key){
   }
   // 棟から戻ったときは、見ていた場所のままにする
   const fit=fitted===key?[]:list.map(p=>p.at);fitted=key;
-  m.show(list,fit);
+  m.show(list,fit);if(spot)m.me(spot.at,spot.m,aim);if(spot)aim=false;
 }
+// 現在地。押した人のスマホの中だけで使い、受け取り口には送らない。地図を見ている間だけ調べる（電池を使うため）
+let spot=null,aim=false,finding=false,watch=null;
+const heresay=t=>{$('heresay').textContent=t};
+function follow(){
+  const on=finding&&view==='map'&&!building&&!document.hidden;
+  if(!on&&watch!==null){navigator.geolocation.clearWatch(watch);watch=null}
+  if(on&&watch===null)watch=navigator.geolocation.watchPosition(async({coords:c})=>{
+    spot={at:[c.latitude,c.longitude],m:c.accuracy};heresay(`青い丸が現在地です（ずれ 約${Math.max(1,Math.round(c.accuracy))}m）`);
+    const m=await ready?.catch?.(()=>null);if(m&&field===m.map&&view==='map'&&!building){m.me(spot.at,spot.m,aim);aim=false}
+  },e=>{
+    if(e.code===1){finding=aim=false;spot=null;follow();heresay('現在地を使う許可がありません。スマホの設定で、このブラウザーの「位置情報」を許可してから、もう一度押してください。')}
+    else if(!spot)heresay('現在地が分かりませんでした。空の見える所で、少し待ってください。');
+  },{enableHighAccuracy:true,maximumAge:5000,timeout:20000});
+}
+$('here').onclick=async()=>{
+  if(!navigator.geolocation){heresay('このブラウザーでは、現在地を使えません。');return}
+  finding=aim=true;const m=spot&&await ready?.catch?.(()=>null);
+  if(m&&field===m.map){m.me(spot.at,spot.m,true);aim=false}else heresay('現在地を調べています…');
+  follow();
+};
+document.addEventListener('visibilitychange',()=>follow());
 // 1棟が画面の幅に入らないときは、階段の切れ目で2段以上に分ける
 function fold(s,px){
   const w=s.whole;if(!w)return[s];
@@ -577,7 +615,7 @@ $('recopy').onclick=async e=>{if(!confirm('実データを本番から写し直�
 let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){wide=innerWidth;draw()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 // 新しい画面が公開されていたら、アドレスを変えずに読み直す。書いている途中や、部屋を開いているときは待つ
-const VERSION='f1cdef2f';
+const VERSION='9646d090';
 async function renew(){
   try{
     const r=await fetch(location.pathname+location.search,{cache:'reload'}),v=((r.ok?await r.text():'').match(/const VERSION='(\w+)'/)||[])[1];
