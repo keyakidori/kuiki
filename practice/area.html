@@ -11,20 +11,20 @@
 <meta name="apple-mobile-web-app-title" content="集合区域">
 <style>
 *{box-sizing:border-box}
-body{margin:0;font:18px/1.6 system-ui,"Hiragino Sans","Noto Sans JP",sans-serif;color:#1b1f24;background:#f5f6f8}
+body{margin:0;font:calc(18px*var(--mid,1))/1.6 system-ui,"Hiragino Sans","Noto Sans JP",sans-serif;color:#1b1f24;background:#f5f6f8}
 [hidden]{display:none!important}
 button,select{font:inherit;color:inherit}
 button{min-height:48px;border:1px solid #c5cad1;border-radius:10px;background:#fff;cursor:pointer;padding:8px 14px}
 button:focus-visible,a:focus-visible{outline:3px solid #1a5fd0;outline-offset:2px}
-.demo{text-wrap:balance;margin:0;padding:10px 16px;background:#ffd400;font-weight:700;text-align:center;font-size:16px}
+.demo{text-wrap:balance;margin:0;padding:10px 16px;background:#ffd400;font-weight:700;text-align:center;font-size:calc(16px*var(--mid,1))}
 main{max-width:1040px;margin:0 auto;padding:12px 16px 120px}
-h1{font-size:22px;margin:8px 0}
-h2{font-size:20px;margin:18px 0 6px}
+h1{font-size:calc(22px*var(--top,1));margin:8px 0}
+h2{font-size:calc(20px*var(--top,1));margin:18px 0 6px}
 .seg button[aria-pressed=true]{background:#1a5fd0;border-color:#1a5fd0;color:#fff;font-weight:700}
-.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{min-height:44px;padding:6px 12px;font-size:16px}.chips button[aria-pressed=true]{background:#1b1f24;color:#fff}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{min-height:44px;padding:6px 12px;font-size:calc(16px*var(--mid,1))}.chips button[aria-pressed=true]{background:#1b1f24;color:#fff}
 .list{display:grid;gap:8px;margin-top:8px}
 .list button{text-align:left;display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 16px}
-.list b{display:block}.list small{color:#525a64;font-size:15px}
+.list b{display:block}.list small{color:#525a64;font-size:calc(15px*var(--mid,1))}
 .n{white-space:nowrap;font-weight:700}
 .bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}
 .seg{display:flex}.seg button{border-radius:0}.seg button:first-child{border-radius:10px 0 0 10px}.seg button:last-child{border-radius:0 10px 10px 0;border-left:0}
@@ -32,27 +32,27 @@ h2{font-size:20px;margin:18px 0 6px}
 .stair:only-child{grid-column:1/-1;max-width:680px}
 .stair{background:#fff;border:1px solid #d9dde2;border-radius:12px;padding:10px}
 @media(min-width:600px){.stair.broad{grid-column:span 2}}
-.stair h3{margin:0 0 8px;font-size:17px}
+.stair h3{margin:0 0 8px;font-size:calc(17px*var(--mid,1))}
 .grid{display:grid;gap:8px}
-@media(max-width:480px){.wide{gap:5px}.wide .room{padding:5px}.wide .room b{font-size:17px}.wide .room span{font-size:13px}.wide .room i{right:4px;top:4px;font-size:14px}}
+@media(max-width:480px){.wide{gap:5px}.wide .room{padding:5px}.wide .room b{font-size:calc(17px*var(--mid,1))}.wide .room span{font-size:calc(13px*var(--mid,1))}.wide .room i{right:4px;top:4px;font-size:calc(14px*var(--mid,1))}}
 .room{min-height:66px;padding:6px 8px;text-align:left;line-height:1.35;position:relative}
-.room b{font-size:20px;padding-right:16px}.room span{display:block;font-size:15px}
+.room b{font-size:calc(20px*var(--top,1));padding-right:16px}.room span{display:block;font-size:calc(15px*var(--mid,1))}
 .room i{position:absolute;right:8px;top:6px;font-style:normal;font-weight:700}
 .c-赤{background:#d3261a;border-color:#d3261a;color:#fff}.c-緑{background:#8fd38f}.c-青{background:#a4c2f4}.c-水色{background:#00ffff}
-.whole{display:grid;gap:6px 3px;overflow-x:auto}.whole h3{margin:0;text-align:center;font-size:15px}
+.whole{display:grid;gap:6px 3px;overflow-x:auto}.whole h3{margin:0;text-align:center;font-size:calc(15px*var(--mid,1))}
 .whole .room{min-width:0;padding:6px}
 .stair.all{grid-column:1/-1;max-width:none}
-.whole.many .room{padding:6px 5px}.whole.many .room span{font-size:12px;white-space:nowrap}
+.whole.many .room{padding:6px 5px}.whole.many .room span{font-size:calc(12px*var(--mid,1));white-space:nowrap}
 @media(max-width:759px){.all{padding:8px 6px}}
-.whole.small .room{min-height:58px;padding:4px 0;text-align:center;border-radius:7px}.whole.small .room b{font-size:15px;padding:0}.whole.small .four b{font-size:12.5px;letter-spacing:-.4px}.whole.small .room span{display:none}.whole.small .room i{position:static;display:block;height:20px;font-size:14px}.whole.small h3{font-size:13px}
+.whole.small .room{min-height:58px;padding:4px 0;text-align:center;border-radius:7px}.whole.small .room b{font-size:calc(15px*var(--mid,1));padding:0}.whole.small .four b{font-size:calc(12.5px*var(--mid,1));letter-spacing:-.4px}.whole.small .room span{display:none}.whole.small .room i{position:static;display:block;height:20px;font-size:calc(14px*var(--mid,1))}.whole.small h3{font-size:calc(13px*var(--mid,1))}
 .key span{white-space:nowrap}
 .sw{display:inline-block;width:1em;height:1em;border:1px solid #8a929c;border-radius:3px;vertical-align:-2px;margin:0 4px 0 10px}
 /* ねらう部屋の色。区域表の文字の色と同じ（■ #ff00ff、▲ #ff9900、● #9fc5e8）。番号は読めるように少し濃くする */
 .room.m-■{border:3px solid #ff00ff;background:#ffe3ff}.room.m-▲{border:3px solid #ff9900;background:#fff1dc}.room.m-●{border:3px solid #9fc5e8;background:#eef6fd}
 .m-■ b{color:#b800b8}.m-▲ b{color:#a85f00}
 .k-■,.m-■ i{color:#ff00ff}.k-▲,.m-▲ i{color:#ff9900}.k-●,.m-● i{color:#6fa8dc}
-.room em{display:block;font-style:normal;font-size:14px}.room em.long{font-weight:700}
-.whole.small .room em{font-size:11px;line-height:1.2;white-space:nowrap}.whole.many .room em{font-size:13px}.room u{display:inline-block;text-decoration:none;font-weight:700}.whole.many .room i{font-size:12px;letter-spacing:-2px;right:5px;top:5px}.whole .room em.why{white-space:normal;overflow-wrap:anywhere;font-weight:700}
+.room em{display:block;font-style:normal;font-size:calc(14px*var(--mid,1))}.room em.long{font-weight:700}
+.whole.small .room em{font-size:calc(11px*var(--mid,1));line-height:1.2;white-space:nowrap}.whole.many .room em{font-size:calc(13px*var(--mid,1))}.room u{display:inline-block;text-decoration:none;font-weight:700}.whole.many .room i{font-size:calc(12px*var(--mid,1));letter-spacing:-2px;right:5px;top:5px}.whole .room em.why{white-space:normal;overflow-wrap:anywhere;font-weight:700}
 .map{display:inline-flex;align-items:center;justify-content:center;min-height:48px;padding:6px 16px;border:1px solid #1a5fd0;border-radius:10px;background:#fff;color:#1a5fd0;font-weight:700;text-decoration:none;white-space:nowrap}
 .line{display:flex;gap:6px}.line button{flex:1;min-width:0}
 #field{height:min(68vh,620px);border:1px solid #c5cad1;border-radius:12px;z-index:0}
@@ -62,23 +62,23 @@ h2{font-size:20px;margin:18px 0 6px}
 .t-auto{border-radius:4px!important}.t-oneroom{border-radius:50% 50% 50% 0!important}.t-ur{border-radius:50% 50% 0 0!important}.sh{display:inline-block;width:18px;height:18px;border:2px solid #4a525c;border-radius:50%;background:#fff;vertical-align:-3px;margin:0 4px 0 10px}#also{align-items:center;margin:0 0 8px}
 .pin .pl{background:#1a5fd0;border-color:#0d3d8f;color:#fff}.pin .p0{border-color:#8a929c}.pin .no{background:#c62017;border-color:#7a0d07;color:#fff}
 #oldsay{margin:10px 0;padding:8px 12px;border-radius:8px;background:#fff3cd}
-#door,#admin,#self,#cal{max-width:680px}#door form,#admin form,#self form{display:grid;gap:14px;margin:14px 0}#door form[hidden]{display:none}label{display:block}label input:not([type=checkbox]),textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:12px;font:inherit;border:1px solid #8a929c;border-radius:10px}label[hidden]{display:none}.check input{width:22px;height:22px;vertical-align:middle}button.main{background:#1a5fd0;color:#fff;border-color:#1a5fd0;font-weight:700}#door>p{white-space:pre-line}select{font:inherit;padding:8px;border-radius:10px}#mebar{font-size:15px}
+#door,#admin,#self,#cal{max-width:680px}#door form,#admin form,#self form{display:grid;gap:14px;margin:14px 0}#door form[hidden]{display:none}label{display:block}label input:not([type=checkbox]),textarea{display:block;width:100%;box-sizing:border-box;margin-top:4px;padding:12px;font:inherit;border:1px solid #8a929c;border-radius:10px}label[hidden]{display:none}.check input{width:22px;height:22px;vertical-align:middle}button.main{background:#1a5fd0;color:#fff;border-color:#1a5fd0;font-weight:700}#door>p{white-space:pre-line}select{font:inherit;padding:8px;border-radius:10px}#mebar{font-size:calc(15px*var(--mid,1))}
 .person{border:1px solid #c5cad1;border-radius:10px;background:#fff;padding:10px 14px}.person .bar{margin:6px 0 0}#invited{margin:12px 0;padding:12px 14px;border-radius:10px;background:#e3f4e3;overflow-wrap:anywhere}
 .inv{padding:8px 0;border-top:1px solid #b9d9b9}.inv small{display:block}
 #log div{padding:8px 0;border-bottom:1px solid #dfe3e8}#log small{color:#4a525c}
 #camp{margin:8px 0;padding:8px 14px;border-radius:10px;background:#e3f4e3;font-weight:700}
 #memo{white-space:pre-line;margin:8px 0;color:#4a525c}#memo.care{padding:10px 14px;border-radius:10px;background:#fff2cc;color:#1b1f24}#memo.stop{padding:12px 14px;border-radius:10px;background:#c62017;color:#fff;font-weight:700}
-.found{display:block;margin-top:4px;font-size:16px}.line .found b{display:inline-block;min-width:52px}#langsay button{margin:8px 0}#only-lang{margin:8px 0;font-weight:700}
-.tag{display:inline-block;margin-left:8px;padding:0 8px;border-radius:6px;background:#c62017;color:#fff;font-size:14px;font-weight:700}
+.found{display:block;margin-top:4px;font-size:calc(16px*var(--mid,1))}.line .found b{display:inline-block;min-width:52px}#langsay button{margin:8px 0}#only-lang{margin:8px 0;font-weight:700}
+.tag{display:inline-block;margin-left:8px;padding:0 8px;border-radius:6px;background:#c62017;color:#fff;font-size:calc(14px*var(--mid,1));font-weight:700}
 /* 縮小したときは、重ならないように小さい丸だけにする。押せる広さは変えない */
 #field:not(.mid) .pin i{width:15px;height:15px;font-size:0;border-width:1.5px}
-.leaflet-container{font:16px/1.5 system-ui,"Hiragino Sans","Noto Sans JP",sans-serif}
-.leaflet-tooltip.name{padding:0 4px;font-size:13px;font-weight:700;border:0;background:#fffd;box-shadow:none}.leaflet-tooltip.name:before{display:none}
+.leaflet-container{font:calc(16px*var(--mid,1))/1.5 system-ui,"Hiragino Sans","Noto Sans JP",sans-serif}
+.leaflet-tooltip.name{padding:0 4px;font-size:calc(13px*var(--mid,1));font-weight:700;border:0;background:#fffd;box-shadow:none}.leaflet-tooltip.name:before{display:none}
 .gpin{position:absolute;padding:0;border:0;background:none;min-height:0;overflow:visible}
-.gpin .name{position:absolute;top:100%;left:50%;transform:translateX(-50%);padding:0 4px;border-radius:3px;background:#fffd;font-size:13px;line-height:1.5;font-weight:700;white-space:nowrap}
+.gpin .name{position:absolute;top:100%;left:50%;transform:translateX(-50%);padding:0 4px;border-radius:3px;background:#fffd;font-size:calc(13px*var(--mid,1));line-height:1.5;font-weight:700;white-space:nowrap}
 #field:not(.near) .name{display:none}
 .me{pointer-events:none}.me i{display:block;width:100%;height:100%;border:3px solid #fff;border-radius:50%;background:#1a73e8;box-shadow:0 0 0 2px #1a73e8,0 1px 5px #0008}
-.pop b{font-size:18px;font-weight:700!important}.gm-style .pop{padding:0 14px 14px 0}.pop .map{display:flex;margin-top:6px;font-size:15px}.pop button{display:block;width:100%;margin-top:8px;background:#1a5fd0;color:#fff;font-weight:700}
+.pop b{font-size:calc(18px*var(--mid,1));font-weight:700!important}.gm-style .pop{padding:0 14px 14px 0}.pop .map{display:flex;margin-top:6px;font-size:calc(15px*var(--mid,1))}.pop button{display:block;width:100%;margin-top:8px;background:#1a5fd0;color:#fff;font-weight:700}
 .n>span{margin-left:8px}
 .off{opacity:.28}
 #sheet{position:fixed;inset:auto 0 0;background:#fff;border-top:2px solid #1b1f24;padding:14px 16px 20px;max-height:85vh;overflow:auto;box-shadow:0 -6px 24px #0003}
@@ -89,15 +89,15 @@ h2{font-size:20px;margin:18px 0 6px}
 #msg{position:fixed;left:16px;right:16px;bottom:16px;margin:auto;max-width:520px;background:#1b1f24;color:#fff;border-radius:10px;white-space:pre-line;padding:12px 16px}
 #msg:not([hidden]){display:flex;align-items:center;gap:10px}#msg span{flex:1}#msg button{color:#1b1f24;flex:none}
 a.go{display:block;text-align:center;padding:12px;border:1px solid #1a5fd0;border-radius:10px;color:#1a5fd0;margin:8px 0}
-.key{font-size:15px;color:#3b424b}
+.key{font-size:calc(15px*var(--mid,1));color:#3b424b}
 #nearby[aria-pressed=true]{background:#1a5fd0;border-color:#1a5fd0;color:#fff;font-weight:700}#nearsay{flex-basis:100%;text-wrap:balance}#herebar{flex-wrap:wrap}
 #tofix,#fixbox label{display:block}#fixbox label{margin:10px 0}#fixbox select,#fixbox input{display:block;width:100%;min-height:48px;font:inherit;padding:6px 10px;border:1px solid #8a919b;border-radius:10px;background:#fff;color:#1b1f24;margin-top:4px}#fixsay{color:#c62017;font-weight:700}#tofix{margin:8px 0;width:100%}
 /* カレンダー。日曜と祝日は赤、土曜は青、今日は枠で囲む */
-.calhead{display:flex;align-items:center;justify-content:space-between;margin:14px 0 8px}.calhead b{font-size:24px}.calhead button{min-width:64px;font-size:24px;line-height:1}
-#caldays{width:100%;table-layout:fixed;border-collapse:collapse;margin-bottom:16px}#caldays th{padding:8px 0;font-size:16px}#caldays td{height:56px;padding:0;text-align:center;font-size:21px;border-top:1px solid #d9dde2}
+.calhead{display:flex;align-items:center;justify-content:space-between;margin:14px 0 8px}.calhead b{font-size:calc(24px*var(--top,1))}.calhead button{min-width:64px;font-size:calc(24px*var(--top,1));line-height:1}
+#caldays{width:100%;table-layout:fixed;border-collapse:collapse;margin-bottom:16px}#caldays th{padding:8px 0;font-size:calc(16px*var(--mid,1))}#caldays td{height:56px;padding:0;text-align:center;font-size:calc(21px*var(--top,1));border-top:1px solid #d9dde2}
 #caldays td span{display:inline-grid;place-items:center;width:44px;height:44px;max-width:100%}#caldays .now span{border:2.5px solid currentColor;border-radius:50%;font-weight:700}
 #caldays .red,#caldays th:first-child{color:#c62017}#caldays .blue,#caldays th:last-child{color:#1a4fb0}#calnow{display:block;margin:0 auto}
-#version{white-space:pre-line;margin:0;padding:10px 0;border-top:1px solid #d9dde2;font-size:13px;color:#5b616a}
+#version{white-space:pre-line;margin:0;padding:10px 0;border-top:1px solid #d9dde2;font-size:calc(13px*var(--mid,1));color:#5b616a}
 [data-look=kon]{--ai:#1e3259;--usu:#e9edf3;--waku:#b9c3da;--ura:#e9edf3}.g-kon{background:#1e3259}
 [data-look=mura]{--ai:#5b3d8f;--usu:#ece7f5;--waku:#c6b8de;--ura:#eeebf5}.g-mura{background:#5b3d8f}
 [data-look=ai]{--ai:#43679b;--usu:#e5ecf5;--waku:#a9bbd4;--ura:#e9eef4}.g-ai{background:#43679b}
@@ -117,7 +117,7 @@ body{overflow-x:clip}
 #cover .art{flex:1;min-height:0;position:relative;overflow:hidden;margin:24px 24px 0}
 .nm{position:absolute;inset:26% 0 auto}.nm>*{display:block;padding:0 20px}.nm i{font:600 25px/1.4 "Helvetica Neue",Inter,Arial,sans-serif;letter-spacing:.08em}.nm b{margin:4px 0;background:var(--usu);font-size:min(10.2vw,42px);line-height:1.5;white-space:nowrap}.nm span{font-size:20px;line-height:1.7}
 #cover .foot{flex:none;position:relative;display:flex;flex-direction:column;align-items:center;gap:14px;padding:16px 44px max(46px,calc(env(safe-area-inset-bottom) + 36px))}
-:root[data-look] #enter{width:100%;max-width:420px;min-height:64px;font-weight:700;font-size:23px;letter-spacing:.1em;background:var(--ai);border:2px solid var(--ai);color:#fff}
+:root[data-look] #enter{width:100%;max-width:420px;min-height:64px;font-weight:700;font-size:calc(23px*var(--top,1));letter-spacing:.1em;background:var(--ai);border:2px solid var(--ai);color:#fff}
 /* 色を選ぶボタンは、3つずつ。横向きで背が低いときは1行 */
 #cover .looks{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;width:100%;max-width:420px}#cover .looks button{grid-column:span 2;min-width:0;min-height:64px;padding:5px 1px;font-size:15px;line-height:1.3;white-space:nowrap}#cover .looks button:nth-child(4){grid-column:2/span 2}#cover .looks i{display:block;height:28px;margin:0 4px 3px;border-radius:5px}
 :root[data-look] #cover .looks button[aria-pressed=true]{outline:3px solid var(--ai);outline-offset:-1px;font-weight:700}
@@ -125,36 +125,36 @@ body{overflow-x:clip}
 @media(max-height:480px){#cover .looks{grid-template-columns:repeat(5,1fr)}#cover .looks button,#cover .looks button:nth-child(4){grid-column:auto}.nm{inset:0}.nm b{font-size:30px}.nm i{font-size:18px}.nm span{font-size:16px}}
 /* 上の帯 */
 #top:not([hidden]){display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 14px;position:relative;margin:0 calc(50% - 50vw) 12px;border-bottom:1px solid var(--waku);background:#fff;color:var(--ai);padding:14px max(16px,calc(50vw - 504px)) 12px}
-#title{margin:0;min-width:0;font-size:27px;line-height:1.4;white-space:nowrap}#daybar{margin:0;font-size:15px;grid-column:1}#tomenu{grid-area:1/2/3/3;font-weight:700;font-size:16px}
+#title{margin:0;min-width:0;font-size:calc(27px*var(--top,1));line-height:1.4;white-space:nowrap}#daybar{margin:0;font-size:calc(15px*var(--mid,1));grid-column:1}#tomenu{grid-area:1/2/3/3;font-weight:700;font-size:calc(16px*var(--mid,1))}
 /* 右上の「メニュー」を押すと出る。1行に1つ */
 #mebar:not([hidden]){display:block;margin:0 0 14px;padding:0 14px;border:1.5px solid var(--waku);border-radius:6px;background:#fff}
-#mename{margin:0;padding:10px 0 6px;font-weight:700}:root[data-look] #mebar button{display:block;width:100%;min-height:52px;padding:8px 0;border:0;border-top:1px solid var(--waku);border-radius:0;background:none;text-align:left;font-size:17px}#mebar button:after{content:"›";float:right}
-#areas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#areas button{padding:6px 3px;font-size:15px;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
+#mename{margin:0;padding:10px 0 6px;font-weight:700}:root[data-look] #mebar button{display:block;width:100%;min-height:52px;padding:8px 0;border:0;border-top:1px solid var(--waku);border-radius:0;background:none;text-align:left;font-size:calc(17px*var(--mid,1))}#mebar button:after{content:"›";float:right}
+#areas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}#areas button{padding:6px 3px;font-size:calc(15px*var(--mid,1));line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
 .chips.even{display:grid;grid-auto-flow:column;grid-auto-columns:1fr}.chips.even button{padding:6px 2px}
 :root[data-look] #app{padding-top:0}
 /* 区域の種類：帳面の目次のように */
 :root[data-look] #areas{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin-top:12px;border:1.5px solid var(--waku);background:var(--waku);gap:1px;border-radius:8px;overflow:hidden}
-:root[data-look] #areas button{border:0;border-radius:0;min-height:56px;font-weight:700;font-size:15px;line-height:1.3;padding:6px 3px;word-break:keep-all;overflow-wrap:anywhere}
+:root[data-look] #areas button{border:0;border-radius:0;min-height:56px;font-weight:700;font-size:calc(15px*var(--mid,1));line-height:1.3;padding:6px 3px;word-break:keep-all;overflow-wrap:anywhere}
 :root[data-look] #areas button[aria-pressed=true],:root[data-look] .chips button[aria-pressed=true],:root[data-look] .seg button[aria-pressed=true],:root[data-look] #only[aria-pressed=true],:root[data-look] #nearby[aria-pressed=true]{background:var(--ai);border-color:var(--ai);color:#fff;font-weight:700}
-:root[data-look] #aname{font-size:22px;margin:22px 0 8px}
+:root[data-look] #aname{font-size:calc(22px*var(--top,1));margin:22px 0 8px}
 :root[data-look] .seg button{border-radius:0;font-weight:700;flex:1}:root[data-look] #view{width:100%}:root[data-look] #order{flex:1 1 220px}
 /* 建物：罫線で区切った帳面 */
 :root[data-look] #blist,:root[data-look] #langlist{gap:0;border-top:2px solid var(--waku)}
 :root[data-look] .line{border-bottom:1px solid #e1e5ec;gap:0;align-items:center}
 :root[data-look] .line button{border:0;background:none;padding:13px 4px;gap:8px;color:var(--sumi)}
 /* 印と数は、改行せずに右へ寄せ、上下の建物と縦にそろえる */
-.line button>span:first-child{flex:1;min-width:0}.line .n{display:grid;grid-template-columns:repeat(3,minmax(38px,auto));gap:3px;font-size:16px}.line .n>span{margin:0}.line small>span{white-space:nowrap}
-:root[data-look] .line b{font-size:20px;color:var(--ai)}:root[data-look] .line .found b{font-size:17px}:root[data-look] .list small{color:#4d5563}
-:root[data-look] .line .map{min-width:52px;padding:6px 8px;font-size:16px;color:var(--ai)}
+.line button>span:first-child{flex:1;min-width:0}.line .n{display:grid;grid-template-columns:repeat(3,minmax(38px,auto));gap:3px;font-size:calc(16px*var(--mid,1))}.line .n>span{margin:0}.line small>span{white-space:nowrap}
+:root[data-look] .line b{font-size:calc(20px*var(--top,1));color:var(--ai)}:root[data-look] .line .found b{font-size:calc(17px*var(--mid,1))}:root[data-look] .list small{color:#4d5563}
+:root[data-look] .line .map{min-width:52px;padding:6px 8px;font-size:calc(16px*var(--mid,1));color:var(--ai)}
 /* 部屋 */
 :root[data-look] #building>.bar:first-child{background:#fff;color:var(--ai);box-shadow:0 0 0 100vmax #fff;clip-path:inset(0 -100vmax);padding:12px 0;margin:0 0 10px;flex-wrap:nowrap}
-:root[data-look] #back{flex:none;font-weight:700}:root[data-look] #bname{font-size:22px;line-height:1.3}
-:root[data-look] .stair{background:#fff;border:1px solid #e1e5ec;border-radius:8px}:root[data-look] .stair h3{color:var(--ai);font-size:18px}
+:root[data-look] #back{flex:none;font-weight:700}:root[data-look] #bname{font-size:calc(22px*var(--top,1));line-height:1.3}
+:root[data-look] .stair{background:#fff;border:1px solid #e1e5ec;border-radius:8px}:root[data-look] .stair h3{color:var(--ai);font-size:calc(18px*var(--mid,1))}
 :root[data-look] .room{border-radius:8px;color:var(--sumi)}:root[data-look] .room.c-赤{color:#fff}:root[data-look] .room.c-:not([class*=" m-"]){background:#fff;border-color:#e1e5ec}
 /* 部屋を押したとき */
 :root[data-look] #sheet{background:#fff;border-top:0;padding-top:20px;box-shadow:0 -6px 30px #0003}
-:root[data-look] #rname{font-size:22px;color:var(--ai)}
-:root[data-look] .states button{min-height:66px;font-size:21px;color:#16181d}
+:root[data-look] #rname{font-size:calc(22px*var(--top,1));color:var(--ai)}
+:root[data-look] .states button{min-height:66px;font-size:calc(21px*var(--top,1));color:#16181d}
 :root[data-look] .states button:first-child:not(:only-child){grid-column:1/-1;background:var(--c1);border-color:#4f8a4f}
 :root[data-look] .states button:nth-child(2){background:var(--c2);border-color:#2b8f9c}:root[data-look] .states button:nth-child(3){background:var(--c3);border-color:#6683b8}
 :root[data-look] #msg{background:var(--ai);border-radius:8px}:root[data-look] .pop button{background:var(--ai)!important;color:#fff}
@@ -172,7 +172,15 @@ body{overflow-x:clip}
 /* 選んでいない区域のボタンは薄い地。角は丸くする */
 :root[data-look] :is(#areas,.chips) button[aria-pressed=false]{background:var(--usu)}
 :root[data-look] button:not(.room):where(:not(.gm-style *,.gpin,#areas *,.seg *,.line *)){border-radius:8px}:root[data-look] .seg{overflow:hidden;border-radius:8px}
+/* 大きい文字のとき：詰めて並べている所を、広く並べ直す。1年以上の印は、全部が太字なので下線にする */
+:root:not([data-big]) .large,:root[data-big] .usual{display:none}:root[data-big] .room em.long{text-decoration:underline}
+:root[data-big] #areas{grid-template-columns:1fr 1fr}:root[data-big] .chips.even{display:flex}:root[data-big] .chips.even button{flex:0 1 auto;padding:6px 10px}
+:root[data-big] .line button{flex-wrap:wrap}:root[data-big] .line button>span:first-child{flex:1 1 100%}:root[data-big] .line .n{grid-template-columns:repeat(3,minmax(58px,auto))}
+:root[data-big] #title{font-size:min(30px,8.2vw)}:root[data-big] #tomenu{padding:8px 10px}
+:root[data-big] :is(button,a.go){text-wrap:balance}:root[data-big] #sheet .bar:first-child{flex-wrap:nowrap}:root[data-big] #close{flex:none}:root[data-big] :is(select,input){max-width:100%}
+:root[data-big] .person{overflow-wrap:anywhere}
 
+:root[data-big]{--mid:1.25;--top:1.12}:root[data-big] body{font-weight:700}
 </style>
 </head>
 <body>
@@ -223,7 +231,7 @@ body{overflow-x:clip}
 <main id="app">
 <header id="top"><h1 id="title">集合住宅区域</h1>
 <p class="bar" id="daybar"><span>今日：<b id="today"></b></span><span id="move"><button type="button" data-d="1">1日進める</button> <button type="button" data-d="30">30日進める</button></span></p><button type="button" id="tomenu" aria-controls="mebar" aria-expanded="false" hidden>メニュー</button></header>
-<div id="mebar" hidden><p id="mename"></p><button type="button" id="toippan">一般区域の報告</button><button type="button" id="tocal">カレンダー</button><button type="button" id="tolook">色を変える</button><button type="button" id="toself">自分の登録</button><button type="button" id="toadmin">使う人と記録</button><button type="button" id="logout">ログアウト</button><p id="version"></p></div>
+<div id="mebar" hidden><p id="mename"></p><button type="button" id="toippan">一般区域の報告</button><button type="button" id="tocal">カレンダー</button><button type="button" id="tolook">色を変える</button><button type="button" id="tobig"></button><button type="button" id="toself">自分の登録</button><button type="button" id="toadmin">使う人と記録</button><button type="button" id="logout">ログアウト</button><p id="version"></p></div>
 <div class="chips" id="areas" role="group" aria-label="区域の種類"></div>
 <p id="camp" hidden>キャンペーン中です。不在の部屋の水色は、3か月ではなく21日で消えます。</p>
 <section id="lang" hidden>
@@ -245,7 +253,7 @@ body{overflow-x:clip}
   <div class="bar"><div class="seg" id="order" role="group" aria-label="部屋の並び"><button type="button" data-o="stair">階段ごと</button><button type="button" data-o="floor">1棟まとめて</button></div>
   <button type="button" id="only" aria-pressed="false">訪ねる部屋だけ目立たせる</button></div>
   <div class="stairs" id="rooms"></div>
-  <p class="key"><span class="k-■">■</span>最優先　<span class="k-▲">▲</span>優先　<span class="k-●">●</span>早期　＊情報あり。<br><span><span class="sw c-緑"></span>会えた</span><span><span class="sw c-水色"></span>不在</span><span><span class="sw c-青"></span>手紙投函</span><span><span class="sw c-赤"></span>訪問しない</span><br>部屋の下の「8か月」「2年」は、最後に会えてからの期間です。1年以上は太字、「－」や「記録なし」は会えた記録がない部屋です。</p>
+  <p class="key"><span class="k-■">■</span>最優先　<span class="k-▲">▲</span>優先　<span class="k-●">●</span>早期　＊情報あり。<br><span><span class="sw c-緑"></span>会えた</span><span><span class="sw c-水色"></span>不在</span><span><span class="sw c-青"></span>手紙投函</span><span><span class="sw c-赤"></span>訪問しない</span><br>部屋の下の「8か月」「2年」は、最後に会えてからの期間です。<span class="usual">1年以上は太字</span><span class="large">1年以上は下線</span>、「－」や「記録なし」は会えた記録がない部屋です。</p>
 </section>
 </main>
 <div id="sheet" role="dialog" aria-modal="false" aria-labelledby="rname" hidden><div>
@@ -415,13 +423,13 @@ function draw(){
  $('map').href=mapUrl(l[0].place,l[0].lot);
   $('order').firstElementChild.textContent=(l[0].type||l[0].k)==='danchi'?'階段ごと':'大きく';
   $('order').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===order));
-  $('only').setAttribute('aria-pressed',only);$('only').style.fontWeight=only?700:400;
-  const px=$('rooms').clientWidth-24;
+  $('only').setAttribute('aria-pressed',only);$('only').style.fontWeight=only?700:'';
+  const zoom=document.documentElement.dataset.big?1.25:1,px=($('rooms').clientWidth-24)/zoom; // 文字が大きいときは、その分せまいものとして並べる
   $('rooms').replaceChildren(...stairs(l,order).flatMap(s=>fold(s,px)).map(s=>{
     const w=s.whole,fl=x=>Math.floor(Number(x.room)/100),top=w&&Math.max(...s.rooms.map(fl)),g=el('div',{className:w?'whole':s.cols>2?'grid wide':'grid'});
     // 1棟まとめて：建物を外から見た形。1つの階を横1列に置き、階段と階段の間を少し空ける
     const col=n=>w.step?n+Math.floor((n-1)/w.step):n;if(w)g.classList.add(px/w.width<72?'small':w.width>8?'many':'fit');
-    g.style.gridTemplateColumns=w?Array.from({length:col(w.width)},(_,i)=>w.step&&i%(w.step+1)===w.step?'4px':'minmax(34px,1fr)').join(' '):`repeat(${s.cols},minmax(0,1fr))`;
+    g.style.gridTemplateColumns=w?Array.from({length:col(w.width)},(_,i)=>w.step&&i%(w.step+1)===w.step?'4px':`minmax(${34*zoom}px,1fr)`).join(' '):`repeat(${zoom>1?Math.min(s.cols,Math.max(2,Math.floor(px*zoom/105))):s.cols},minmax(0,1fr))`;
     if(w&&w.step)for(let n=1;n<=w.width/w.step;n++){const h=el('h3',{textContent:'階段'+(w.from/w.step+n)});h.style.gridArea=`1/${(n-1)*(w.step+1)+1}/2/span ${w.step}`;if(w.from+n*w.step<=w.last)g.append(h)}
     g.append(...s.rooms.map((r,i)=>{
       const k=seeing(r),red=k.color==='赤',tight=w&&(px/w.width<72||w.width>8),state=red?'訪問しない':r.state||'まだ',ago=since(r.met,today),b=el('button',{type:'button',className:`room c-${k.color}${k.mark&&' m-'+k.mark}${Number(r.room)>999?' four':''}${lang?hit(r)?'':' off':ban(r)||only&&!k.mark?' off':''}`,onclick:()=>openRoom(r)},el('b',{textContent:r.room}),el('i',{textContent:k.mark+(r.note?'＊':'')}),el('span',{textContent:state},...(red&&!tight?[el('u',{textContent:`（${why(r.note,r.red)}）`})]:[])),el('em',{className:red&&tight?'why':ago[1].endsWith('年')?'long':'',textContent:tight?red?why(r.note,r.red).replace('の記入',''):ago[1]:ago[0]}));
@@ -757,7 +765,7 @@ $('recopy').onclick=async e=>{if(!confirm('実データを本番から写し直�
 let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){wide=innerWidth;draw()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 // 新しい画面が公開されていたら、アドレスを変えずに読み直す。書いている途中や、部屋を開いているときは待つ
-const VERSION='9cfdb262';
+const VERSION='f47ff2bb';
 // 画面に出す番号。テストの間は 0.9、本番で使い始めるときに 1.0 にし、その後は機能を変えるたびに上げる。日付は、公開したときに build.py が入れる
 const NUMBER='0.9',BUILT='2027/1/1';
 async function renew(){
@@ -817,6 +825,10 @@ function cover(on,pick=false){$('cover').hidden=!on;$('looks').hidden=!pick;$('e
 $('cover').onclick=e=>{const k=e.target.closest('[data-l]')?.dataset.l;if(k)dress(k)};
 $('enter').onclick=()=>{store.set('cover',new Date().toDateString());cover(false)};
 $('tolook').onclick=()=>cover(true,true);
+// 文字を大きく太くする。大きさの決まりは build.py の grow
+function enlarge(on){if(on)document.documentElement.dataset.big='1';else delete document.documentElement.dataset.big;store.set('big',on?'1':'');$('tobig').textContent=on?'文字をふつうに戻す':'文字を大きくする'}
+$('tobig').onclick=()=>{enlarge(!document.documentElement.dataset.big);draw();scrollTo(0,0)};
+enlarge(!!store.get('big'));
 dress(store.get('look'));
 if(token&&store.get('cover')!==new Date().toDateString())cover(true);
 (()=>{

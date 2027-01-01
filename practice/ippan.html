@@ -14,16 +14,16 @@
 --main:#4a6da7;--deep:#275197;--on:#fff;--pale:#f1f1f1;
 --line:#8a8a8a;--err:#b3261e;--rule:#d0d0d0}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 system-ui,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink);font:calc(17px*var(--mid,1))/1.6 system-ui,"Hiragino Sans","Noto Sans JP","Yu Gothic UI",Meiryo,sans-serif}
 header{background:#292929;color:#fff;padding:16px;border-bottom:4px solid var(--main)}
 header>div,main{max-width:680px;margin:auto}
-h1{font-size:24px;line-height:1.3;margin:0}header p{margin:4px 0 0;font-size:15px;color:#d6d6d6}
+h1{font-size:calc(24px*var(--top,1));line-height:1.3;margin:0}header p{margin:4px 0 0;font-size:calc(15px*var(--mid,1));color:#d6d6d6}
 main{padding:8px 16px 48px}
 fieldset{border:0;margin:0;padding:0}
 .q{margin:26px 0 0}
-.q>label,legend,.t{display:block;font-weight:700;font-size:18px;padding:0;margin:0 0 6px}
-.req{color:var(--err);font-size:14px;margin-left:8px}
-.h{color:var(--sub);font-size:15px;margin:0 0 8px}
+.q>label,legend,.t{display:block;font-weight:700;font-size:calc(18px*var(--mid,1));padding:0;margin:0 0 6px}
+.req{color:var(--err);font-size:calc(14px*var(--mid,1));margin-left:8px}
+.h{color:var(--sub);font-size:calc(15px*var(--mid,1));margin:0 0 8px}
 input[type=text],input[type=date],textarea,select{width:100%;min-height:50px;padding:10px 12px;font:inherit;color:inherit;background:var(--bg);border:1.5px solid var(--line);border-radius:8px}
 textarea{resize:vertical}
 :focus-visible{outline:3px solid var(--main);outline-offset:2px}
@@ -32,29 +32,31 @@ textarea{resize:vertical}
 .op{position:relative;display:flex}
 .op input{position:absolute;inset:0;opacity:0;width:100%;height:100%;margin:0;cursor:pointer}
 .op span{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;min-height:50px;padding:8px 14px;border:1.5px solid var(--line);border-radius:8px;line-height:1.35}
-.op small{display:block;color:inherit;font-size:14px}
+.op small{display:block;color:inherit;font-size:calc(14px*var(--mid,1))}
 .op input:checked+span{background:var(--deep);border-color:var(--deep);color:var(--on);font-weight:700}
 .op input:focus-visible+span{outline:3px solid var(--main);outline-offset:2px}
 .wide{grid-column:1/-1}
 button{font:inherit;min-height:46px;padding:8px 16px;border-radius:8px;border:1.5px solid var(--main);background:var(--bg);color:var(--deep);cursor:pointer}
-button.p{width:100%;min-height:58px;background:var(--main);color:var(--on);font-weight:700;font-size:19px}
+button.p{width:100%;min-height:58px;background:var(--main);color:var(--on);font-weight:700;font-size:calc(19px*var(--mid,1))}
 button:disabled{opacity:.6}
 .chips{margin-top:8px}.chips button{min-height:44px;padding:4px 14px;background:var(--pale);border-color:transparent;color:var(--ink)}
-.e{color:var(--err);font-weight:700;font-size:15px;margin:6px 0 0}
+.e{color:var(--err);font-weight:700;font-size:calc(15px*var(--mid,1));margin:6px 0 0}
 .bad input,.bad textarea,.bad .op span{border-color:var(--err)}
 .split{display:grid;grid-template-columns:minmax(0,1fr) 8em;gap:8px}
-.split label{font-size:15px}
+.split label{font-size:calc(15px*var(--mid,1))}
 .box{background:var(--pale);padding:12px 14px;border-radius:8px;margin:20px 0 0}
 dl{margin:16px 0}dl div{display:grid;grid-template-columns:8em minmax(0,1fr);gap:8px;padding:10px 0;border-bottom:1px solid var(--rule)}
-dt{color:var(--sub);font-size:15px}dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
+dt{color:var(--sub);font-size:calc(15px*var(--mid,1))}dd{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
 .stack{display:grid;gap:10px;margin-top:20px}
-h2{font-size:22px;margin:22px 0 4px}a{color:var(--deep)}
+h2{font-size:calc(22px*var(--top,1));margin:22px 0 4px}a{color:var(--deep)}
 #photos,#cphotos{display:flex;flex-wrap:wrap;gap:10px}#photos:not(:empty){margin:0 0 10px}
 .ph{width:140px}.ph img,#cphotos img{display:block;width:140px;height:140px;object-fit:cover;border-radius:8px;border:1px solid var(--line)}.ph button{width:100%;margin-top:6px}
 .pick{display:inline-flex}.pick span{border-color:var(--main);color:var(--deep)}
 [hidden]{display:none!important}
 @media(max-width:420px){dl div{grid-template-columns:6.5em minmax(0,1fr)}}
+:root[data-big]{--mid:1.25;--top:1.12}:root[data-big] body{font-weight:700}
 </style>
+<script>try{if(localStorage.getItem('kuiki-practice-big'))document.documentElement.dataset.big='1'}catch{}</script>
 </head>
 <body>
 <header><div><button type="button" class="home" style="margin-bottom:12px">‹ 区域に戻る</button><h1>一般区域の報告</h1><p>けやき通り会衆</p></div></header>
