@@ -226,6 +226,12 @@ body{overflow-x:clip}
   <p class="key">新しい順に200件までです。全部の記録は、操作盤の「使用の記録」シートにあります。</p>
   <div class="chips"><select id="logwho" aria-label="名前でしぼる"></select></div>
   <div id="log" role="status"></div>
+  <section id="gobox" hidden><h2>本番への切り替え</h2>
+    <p id="gonote"></p>
+    <p><button type="button" id="gocheck">切り替え前の点検（読むだけ）</button></p>
+    <p id="gosay" role="status" style="white-space:pre-line"></p>
+    <div id="gostep" hidden><p class="check"><label><input type="checkbox" id="gocopied"> 4つの区域表のコピーを取りました</label></p>
+    <p><button type="button" class="main" id="golive" disabled>本番につなぐ（1回だけ）</button></p></div></section>
   <p id="recopybox"><button type="button" id="renote">「訪問禁止」などの注意書きだけを、本番から取り直す</button><br><span class="key">試した記入は残ります。</span><br><br><button type="button" id="recopy">実データを本番から写し直す</button></p>
 </main>
 <main id="app">
@@ -707,7 +713,7 @@ $('doorform').onsubmit=async e=>{
 $('logout').onclick=async()=>{if(waiting){say('書き終わってから、もう一度押してください');return}const t=token;$('logout').disabled=true;await send({do:'logout'}).catch(()=>{});$('logout').disabled=false;if(t===token||!token){got.clear();stale.clear();rooms=[];gate('ログアウトしました')}};
 // 使う人と記録。管理する人だけ
 let logs=[];
-$('toadmin').onclick=()=>{page('admin');scrollTo(0,0);$('invited').hidden=true;$('recopybox').hidden=!real||me.live;people();showLog()};
+$('toadmin').onclick=()=>{page('admin');scrollTo(0,0);$('invited').hidden=true;$('recopybox').hidden=$('gobox').hidden=!real||me.live;gone(false);people();showLog()};
 $('adminback').onclick=()=>{page('app');draw()};
 async function people(){
   if(!$('people').children.length)$('people').textContent='読んでいます…';
@@ -761,11 +767,17 @@ async function showLog(){
 const listLog=()=>$('log').replaceChildren(...logs.filter(x=>$('logwho').value==='全員'||x[1]===$('logwho').value).map(([t,n,w,at,a,b])=>el('div',{},el('small',{textContent:t+'　'}),el('b',{textContent:n}),`　${w}${a||b?`：${a} → ${b}`:''}`,...(at?[el('br'),el('small',{textContent:at})]:[]))));
 $('logwho').onchange=listLog;
 $('recopy').onclick=async e=>{if(!confirm('実データを本番から写し直しますか？\n実データで試した記入は消えます。本番は変わりません。'))return;const b=e.target;b.disabled=true;try{for(const a of REAL){b.textContent=`${a.name}を写しています…（全部で5分ほど。閉じないでください）`;await send({do:'copy',k:a.k.slice(5),c:CODE});got.delete(a.k);rooms=rooms.filter(r=>r.k!==a.k)}say('写し直しました');showLog();if(area===ALL||isReal(area))read(area)}catch(x){if(!x.login)say('写し直せませんでした。もう一度押してください',null,true)}b.disabled=false;b.textContent='実データを本番から写し直す'};
+// 本番への切り替え。点検が通り、コピーを取った印を付けたときだけ押せる。1回使うと、二度と出ない
+let checked=false;
+function gone(ok,text=''){checked=ok;$('gosay').textContent=text;$('gostep').hidden=!me?.ready;$('gonote').textContent=me?.ready?'点検をして、問題がなければ、本番の区域表につなげます。つなぐと、このボタンは消えます。':'切り替えのボタンは、準備が終わると、ここに出ます。点検は、今でもできます。';$('golive').disabled=!(ok&&$('gocopied').checked)}
+$('gocopied').onchange=()=>{$('golive').disabled=!(checked&&$('gocopied').checked)};
+$('gocheck').onclick=async e=>{const b=e.target;b.disabled=true;gone(false,'調べています…（1分ほど。閉じないでください）');try{const r=await send({do:'ready'});gone(r.fine,r.lines.join('\n'))}catch(x){gone(false,x.login?'':'点検できませんでした。もう一度押してください')}b.disabled=false};
+$('golive').onclick=async()=>{if(!confirm('本番の区域表につなぎますか？\nこれからアプリに書いた訪問の記録は、全員の分が、本番の区域表に入ります。テストの記録は引き継がれません。'))return;const b=$('golive');b.disabled=$('gocheck').disabled=true;$('gosay').textContent='つないでいます…（1分ほど。閉じないでください）';try{await send({do:'golive',copied:$('gocopied').checked});alert('本番の区域表につながりました。');location.reload()}catch(x){gone(false,x.login?'':x.message+'\n画面を開き直して、上の黄色い帯が「本番の区域表につながっています」になっていなければ、つながっていません。')}$('gocheck').disabled=false};
 $('renote').onclick=async e=>{const b=e.target,t=b.textContent;let n=0,skip=[];b.disabled=true;try{for(const a of REAL){b.textContent=`${a.name}を調べています…（閉じないでください）`;const r=await send({do:'notes',k:a.k.slice(5)});n+=r.changed;skip.push(...r.skip);if(r.changed){got.delete(a.k);rooms=rooms.filter(x=>x.k!==a.k)}}say((n?`${n}棟の注意書きを直しました`:'注意書きは、もう最新です')+(skip.length?`\n部屋の数が変わったため、直せなかったシート：${skip.join('、')}`:''),null,!!skip.length);showLog();read(area)}catch(x){if(!x.login)say('取り直せませんでした。もう一度押してください',null,true)}b.disabled=false;b.textContent=t};
 let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){wide=innerWidth;draw()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 // 新しい画面が公開されていたら、アドレスを変えずに読み直す。書いている途中や、部屋を開いているときは待つ
-const VERSION='9986510a';
+const VERSION='fb8bc5c3';
 // 画面に出す番号。テストの間は 0.9、本番で使い始めるときに 1.0 にし、その後は機能を変えるたびに上げる。日付は、公開したときに build.py が入れる
 const NUMBER='0.9',BUILT='2027/1/1';
 async function renew(){
@@ -784,6 +796,7 @@ async function enter(){
   const first=read(area);draw();try{await first}catch{}
 }
 function banner(){
+  document.title=(real&&me?.live?'':'【練習用】')+'集合住宅区域';
   $('demo').textContent=real&&me?.live?'本番の区域表につながっています。ここに書いた訪問の記録は、そのまま区域表に入ります。':real?'テスト用の画面です。棟と日付は、本番の区域表の写しです。写した後の本番の変更は入りません。ここに書いた訪問の記録も本番には入らないので、実際の奉仕は、今までの区域表に記入してください。「外国語・訪問拒否などを報告する」だけは、本番に届きます。':'練習用の画面です。部屋はすべて架空です。地図の場所も架空で、代々木公園の中に並べています。'+(API?'練習用のシートにつながっています。':'シートにはつながっていません。書いた内容は、この画面を閉じると消えます。');
 }
 // カレンダー。見るだけで、何も記録しない。祝日は法律の決まりから計算する（2022〜2099年。祝日の法律が変わったら、ここを直す）
