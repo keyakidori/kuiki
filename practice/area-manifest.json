@@ -1,7 +1,7 @@
 {
  "id": "./area.html",
- "name": "集合住宅区域",
- "short_name": "集合住宅区域",
+ "name": "集合区域",
+ "short_name": "集合区域",
  "lang": "ja",
  "start_url": "./area.html",
  "scope": "./",
