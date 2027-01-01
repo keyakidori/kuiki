@@ -227,6 +227,10 @@ body{overflow-x:clip}#cover{touch-action:none}#newer{display:block;width:calc(10
   <p class="key">新しい順に200件までです。全部の記録は、操作盤の「使用の記録」シートにあります。</p>
   <div class="chips"><select id="logwho" aria-label="名前でしぼる"></select></div>
   <div id="log" role="status"></div>
+  <section id="matchbox" hidden><h2>アプリの記入の突き合わせ</h2>
+    <p class="key">アプリで書いた部屋を区域表から集めて、アプリの記録と合っているかを比べます。読むだけで、何も変えません。</p>
+    <p><button type="button" id="match">突き合わせる</button></p>
+    <p id="matchsay" role="status" style="white-space:pre-line;overflow-wrap:anywhere"></p></section>
   <section id="gobox" hidden><h2>本番への切り替え</h2>
     <p id="gonote"></p>
     <p><button type="button" id="gocheck">切り替え前の点検（読むだけ）</button></p>
@@ -714,7 +718,7 @@ $('doorform').onsubmit=async e=>{
 $('logout').onclick=async()=>{if(waiting){say('書き終わってから、もう一度押してください');return}const t=token;$('logout').disabled=true;await send({do:'logout'}).catch(()=>{});$('logout').disabled=false;if(t===token||!token){got.clear();stale.clear();rooms=[];gate('ログアウトしました')}};
 // 使う人と記録。管理する人だけ
 let logs=[];
-$('toadmin').onclick=()=>{page('admin');scrollTo(0,0);$('invited').hidden=true;$('recopybox').hidden=$('gobox').hidden=!real||me.live;gone(false);people();showLog()};
+$('toadmin').onclick=()=>{page('admin');scrollTo(0,0);$('invited').hidden=true;$('recopybox').hidden=$('gobox').hidden=!real||me.live;$('matchbox').hidden=!real;$('matchsay').textContent='';gone(false);people();showLog()};
 $('adminback').onclick=()=>{page('app');draw()};
 async function people(){
   if(!$('people').children.length)$('people').textContent='読んでいます…';
@@ -767,6 +771,13 @@ async function showLog(){
 }
 const listLog=()=>$('log').replaceChildren(...logs.filter(x=>$('logwho').value==='全員'||x[1]===$('logwho').value).map(([t,n,w,at,a,b])=>el('div',{},el('small',{textContent:t+'　'}),el('b',{textContent:n}),`　${w}${a||b?`：${a} → ${b}`:''}`,...(at?[el('br'),el('small',{textContent:at})]:[]))));
 $('logwho').onchange=listLog;
+// 区域ごとに分けて、印とアプリの記録を比べる
+$('match').onclick=async e=>{const b=e.target,out=[];let n=[0,0,0];b.disabled=true;$('matchsay').textContent='';
+  try{for(const a of REAL){b.textContent=`${a.name.replace('実データ：','')}を比べています…`;const r=await send({do:'match',k:a.k.slice(5)});n=[n[0]+r.fine,n[1]+r.later,n[2]+r.bad];out.push([r.badList,r.laterList])}
+    const all=i=>out.flatMap(x=>x[i]).map(x=>'・'+x).join('\n');
+    $('matchsay').textContent=`${n[2]?'調べるものがあります。':n[0]+n[1]?'間違いは見つかりませんでした。':'アプリの記入は、まだありません。'}\n一致：${n[0]}件\n後から書き直された（正常）：${n[1]}件\n調べる：${n[2]}件${n[2]?'\n\n【調べる】\n'+all(0):''}${n[1]?'\n\n【後から書き直された】\n'+all(1):''}`;
+  }catch(x){if(!x.login)$('matchsay').textContent='比べられませんでした。もう一度押してください。\n理由：'+(x instanceof TypeError?'通信が切れました':x.message)}
+  b.disabled=false;b.textContent='突き合わせる'};
 // 写し直し。1枚ずつ短い通信に分け、途切れたらやり直す。止まったときは、もう一度押すと続きから
 let copied=new Set();
 $('recopy').onclick=async e=>{
@@ -792,7 +803,7 @@ let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 // 新しい画面が公開されていたら、アドレスを変えずに、自動で読み直す。「ひらく」などを押した直後の読み直しは、iPhoneで真っ白のまま止まったと見られるので（2027年1月2日）、
 // 表紙かログインの画面が出ている間か、一覧や地図で8秒触っていないときに行う。書いている途中、棟や部屋、管理などの画面を開いている間は待つ。読み直しても変わらなかったときだけ、ボタンを出す
-const VERSION='10249509';
+const VERSION='5b8bafb5';
 // 画面に出す番号。テストの間は 0.9、本番で使い始めるときに 1.0 にし、その後は機能を変えるたびに上げる。日付は、公開したときに build.py が入れる
 const NUMBER='0.9',BUILT='2027/1/2';
 let next='',touched=Date.now();
