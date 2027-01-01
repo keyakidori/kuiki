@@ -91,6 +91,7 @@ h2{font-size:20px;margin:18px 0 6px}
 a.go{display:block;text-align:center;padding:12px;border:1px solid #1a5fd0;border-radius:10px;color:#1a5fd0;margin:8px 0}
 .key{font-size:15px;color:#3b424b}
 #nearby[aria-pressed=true]{background:#1a5fd0;border-color:#1a5fd0;color:#fff;font-weight:700}#nearsay{flex-basis:100%;text-wrap:balance}#herebar{flex-wrap:wrap}
+#tofix,#fixbox label{display:block}#fixbox label{margin:10px 0}#fixbox select,#fixbox input{display:block;width:100%;min-height:48px;font:inherit;padding:6px 10px;border:1px solid #8a919b;border-radius:10px;background:#fff;color:#1b1f24;margin-top:4px}#fixsay{color:#c62017;font-weight:700}#tofix{margin:8px 0;width:100%}
 /* カレンダー。日曜と祝日は赤、土曜は青、今日は枠で囲む */
 .calhead{display:flex;align-items:center;justify-content:space-between;margin:14px 0 8px}.calhead b{font-size:24px}.calhead button{min-width:64px;font-size:24px;line-height:1}
 #caldays{width:100%;table-layout:fixed;border-collapse:collapse;margin-bottom:16px}#caldays th{padding:8px 0;font-size:16px}#caldays td{height:56px;padding:0;text-align:center;font-size:21px;border-top:1px solid #d9dde2}
@@ -255,6 +256,14 @@ body{overflow-x:clip}
   <p id="rinfo" style="white-space:pre-line;margin:6px 0"></p>
   <div class="states" id="states"></div>
   <button type="button" id="undo" hidden></button>
+  <button type="button" id="tofix" hidden>記録を直す（管理する人だけ）</button>
+  <form id="fixbox" hidden>
+    <label>状況<select id="fixstate"><option>会えた</option><option>不在</option><option>手紙投函</option><option value="">記入なし</option></select></label>
+    <label id="fixseenbox">訪ねた日<input type="date" id="fixseen"></label>
+    <label id="fixmetbox">最後に会えた日（なければ空）<input type="date" id="fixmet"></label>
+    <p id="fixsay" role="alert" hidden></p>
+    <div class="bar"><button type="submit" class="main">この内容に直す</button><button type="button" id="fixno">やめる</button></div>
+  </form>
   <a class="go" id="report" target="_blank" rel="noopener">外国語・訪問拒否などを報告する</a>
 </div></div>
 <p id="msg" role="status" hidden></p>
@@ -272,7 +281,7 @@ let token=store.get('t'),me=null,invite=(location.hash.match(/^#i=(\w+)$/)||['',
 // 混んでいて受け付けてもらえなかったときは、少しずつ待って自動でやり直す。記入には番号を付けるので、二重には書かれない
 const once=(q,ms)=>fetch(API,{method:'POST',credentials:'omit',signal:ms?AbortSignal.timeout(ms):undefined,body:JSON.stringify({t:token,...q})}).then(r=>r.text()).then(t=>{try{return JSON.parse(t)}catch{return{ok:false,busy:true,error:'混み合っています。少し待って、もう一度お試しください'}}});
 async function send(q,ms){
-  if(q.do==='visit'||q.do==='undo')q={...q,id:Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('')};
+  if(/^(visit|undo|fix)$/.test(q.do))q={...q,id:Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('')};
   const again=!/^(login|copy|invite|again)$/.test(q.do);
   for(let n=1;;n++){
     const j=await once(q,ms);if(j.ok)return j;
@@ -571,6 +580,7 @@ function openRoom(r){
   // この画面で記入した部屋は、後からでも、押す前に戻せる
   const h=hist.findLast(h=>h.key===key(r));$('undo').hidden=!h;if(h){$('undo').textContent=`取り消す（「${h.state}」を押す前の「${h.old.state||'記入なし'}」に戻す）`;$('undo').onclick=()=>back(h)}
   // 実データの部屋は、本番の報告画面を開く。住所は、本番の区域表の部屋リンクと同じ形
+  $('tofix').hidden=!me?.admin;$('fixbox').hidden=true;$('states').hidden=false;
   const live=isReal(r.k);$('report').hidden=!API||live&&!r.report;$('report').onclick=e=>{if(live&&!confirm('本番の報告画面を開きます。\n送った報告は、本番の区域表に入ります。試しの報告は送らないでください。'))e.preventDefault()};
   $('report').href=(live?'../':'./')+'?addr='+encodeURIComponent(live?r.report:r.addr)+'&room='+encodeURIComponent(r.room);
   $('msg').hidden=true;$('sheet').hidden=false;$('rname').focus({preventScroll:true});
@@ -600,6 +610,26 @@ function back(h){
   const now=copy(r);hist=hist.filter(x=>x!==h);Object.assign(r,h.old);shut();draw();
   queue(`${r.room}号室：取り消して「${h.old.state||'記入なし'}」に戻しました`,null,async()=>{if(h.reply)await send({do:'undo',...h.q,was:h.reply.was,day:h.reply.day})},e=>{
     const r=find(h);Object.assign(r,now);return`${r.building} ${r.room}号室は取り消せませんでした。`+e});
+}
+// 管理する人が、後から記録を直す
+const ymd=d=>d?`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`:'',iso=d=>d?[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-'):'',dayOf=t=>{if(!t)return null;const[y,m,d]=t.split('-').map(Number);return new Date(y,m-1,d)};
+function fixform(){const s=$('fixstate').value;$('fixseenbox').hidden=!s;$('fixmetbox').hidden=s==='会えた';$('fixsay').hidden=true}
+$('tofix').onclick=()=>{const r=room;$('tofix').hidden=$('states').hidden=$('undo').hidden=$('report').hidden=true;$('fixbox').hidden=false;$('fixstate').value=r.state;$('fixseen').value=iso(r.seen);$('fixmet').value=iso(r.met);$('fixseen').max=$('fixmet').max=iso(today);fixform()};
+// 「会えた」が間違いだったときは、その前に会えた日を入れておく
+$('fixstate').onchange=()=>{const r=room,s=$('fixstate').value;$('fixmet').value=iso(r.state==='会えた'&&s!=='会えた'?r.kept:r.met);if(s&&!$('fixseen').value)$('fixseen').value=iso(today);fixform()};
+$('fixno').onclick=()=>openRoom(room);
+$('fixbox').onsubmit=e=>{
+  e.preventDefault();const r=room,state=$('fixstate').value,seen=state?dayOf($('fixseen').value):null,met=state==='会えた'?seen:dayOf($('fixmet').value),no=t=>{$('fixsay').textContent=t;$('fixsay').hidden=false};
+  if(state&&!seen)return no('訪ねた日を入れてください');
+  if(seen>today||met>today)return no('今日より先の日付は入れられません');
+  if(seen&&met&&met>seen)return no('最後に会えた日が、訪ねた日より後になっています');
+  fix(r,{state,seen,met});
+};
+function fix(r,to){
+  const old=copy(r),k=key(r),q={do:'fix',c:CODE,k:r.k,sheet:r.sheet,row:r.row,room:r.room,home:r.home,live:r.live,state:to.state,seen:ymd(to.seen),met:ymd(to.met),old:[old.state,ymd(old.seen),ymd(old.met)]};
+  if(to.state==='会えた'&&old.state!=='会えた'&&q.met!==q.old[2])r.kept=old.met;
+  Object.assign(r,to);hist=hist.filter(h=>h.key!==k);shut();draw();
+  queue(`${r.room}号室：記録を「${to.state||'記入なし'}」${q.seen}に直しました`,null,()=>send(q),e=>{const r=rooms.find(r=>key(r)===k);if(r)Object.assign(r,old);return`${r?r.building:''} ${q.room}号室は直せませんでした。`+e});
 }
 // 書き終わるのを待たずに次の部屋を記入できるよう、順番に送る
 function queue(done,undo,job,fail){
@@ -636,7 +666,7 @@ async function read(k,again){
       if(t!==token)return;
       know(j.who);
       // 読んでいる間に記入したときは、古い内容で上書きしない。前回の一覧のままなら、書き終わってから読み直す
-      if(!got.has(k)||n===writes){const open=room&&room.k===k&&key(room);take(j);stale.delete(k);if(open){const r=rooms.find(r=>key(r)===open);r?openRoom(r):shut()}break}
+      if(!got.has(k)||n===writes){const open=room&&room.k===k&&key(room);take(j);stale.delete(k);if(open){const r=rooms.find(r=>key(r)===open),was=JSON.stringify(copy(room));/* 直している途中は、中身が同じなら入力を消さない */if(r&&!$('fixbox').hidden&&was===JSON.stringify(copy(r)))room=r;else r?openRoom(r):shut()}break}
       if(!stale.has(k))break;
       while(waiting)await new Promise(f=>setTimeout(f,500));
     }
@@ -730,7 +760,7 @@ $('recopy').onclick=async e=>{if(!confirm('実データを本番から写し直�
 let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){wide=innerWidth;draw()}});
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 // 新しい画面が公開されていたら、アドレスを変えずに読み直す。書いている途中や、部屋を開いているときは待つ
-const VERSION='52c0c28a';
+const VERSION='5eb6bc65';
 // 画面に出す番号。テストの間は 0.9、本番で使い始めるときに 1.0 にし、その後は機能を変えるたびに上げる。日付は、公開したときに build.py が入れる
 const NUMBER='0.9',BUILT='2027/1/1';
 async function renew(){
