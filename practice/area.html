@@ -66,7 +66,7 @@ h2{font-size:calc(20px*var(--top,1));margin:18px 0 6px}
 .person{border:1px solid #c5cad1;border-radius:10px;background:#fff;padding:10px 14px}.person .bar{margin:6px 0 0}#invited{margin:12px 0;padding:12px 14px;border-radius:10px;background:#e3f4e3;overflow-wrap:anywhere}
 .inv{padding:8px 0;border-top:1px solid #b9d9b9}.inv small{display:block}
 #log div{padding:8px 0;border-bottom:1px solid #dfe3e8}#log small{color:#4a525c}
-#halt{max-width:680px}#halt h1{margin:12px 0;padding:14px;border-radius:10px;background:#c62017;color:#fff;text-align:center}#halt p{text-wrap:pretty}#haltwhy,#haltnow{white-space:pre-line;font-weight:700}.books{display:grid;gap:10px;margin:12px 0}.books a{display:block;padding:14px;border:2px solid currentColor;border-radius:10px;color:var(--ai,#1a5fd0);text-align:center;font-weight:700}#haltlost{margin:12px 0;padding:10px 14px;border-radius:10px;background:#fff2cc}#haltlost div{padding:6px 0;font-weight:700}#haltband{margin:8px 0;padding:10px 14px;border-radius:10px;background:#c62017;color:#fff;font-weight:700}#a-halt .big{width:100%;min-height:58px;background:#c62017;border-color:#c62017;color:#fff;font-weight:700}#a-halt .big:disabled{opacity:.5}#telltext{white-space:pre-line;overflow-wrap:anywhere;padding:12px 14px;border:1px solid #c5cad1;border-radius:10px;background:#fff}
+#halt{max-width:680px}#halt h1{margin:12px 0;padding:14px;border-radius:10px;background:#c62017;color:#fff;text-align:center}#halt p{text-wrap:pretty}#haltwhy,#haltnow{white-space:pre-line;font-weight:700}.books{display:grid;gap:10px;margin:12px 0}.books a{display:block;padding:14px;border:2px solid currentColor;border-radius:10px;color:var(--ai,#1a5fd0);text-align:center;font-weight:700}#haltlost{margin:12px 0;padding:10px 14px;border-radius:10px;background:#fff2cc}#haltlost div{padding:6px 0;font-weight:700}#haltband{margin:8px 0;padding:10px 14px;border-radius:10px;background:#c62017;color:#fff;font-weight:700}#a-halt form[hidden]{display:none}#a-halt form button:disabled{opacity:.45}#haltwordsay{color:#c62017;font-weight:700}#a-halt .big{width:100%;min-height:58px;background:#c62017;border-color:#c62017;color:#fff;font-weight:700}#telltext{white-space:pre-line;overflow-wrap:anywhere;padding:12px 14px;border:1px solid #c5cad1;border-radius:10px;background:#fff}
 #camp{margin:8px 0;padding:8px 14px;border-radius:10px;background:#e3f4e3;font-weight:700}
 #memo{white-space:pre-line;margin:8px 0;color:#4a525c}#memo.care{padding:10px 14px;border-radius:10px;background:#fff2cc;color:#1b1f24}#memo.stop{text-align:center;padding:12px 14px;border-radius:10px;background:#c62017;color:#fff;font-weight:700}
 .found{display:block;margin-top:4px;font-size:calc(16px*var(--mid,1))}.line .found b{display:inline-block;min-width:52px}#langsay button{margin:8px 0}#only-lang{margin:8px 0;font-weight:700}
@@ -261,8 +261,10 @@ summary{cursor:pointer}#mebar details{border-top:1px solid var(--waku)}#mebar su
     <p id="haltnow"></p>
     <form id="haltform"><p class="key" style="margin:0">止めると、全員がアプリから記入できなくなり、画面に「区域表に記入してください」と、4つの区域表のリンクが出ます。区域表と、外国語や拒否の報告は、今までどおり使えます。</p>
       <label>理由（全員に見えます。書かなくてもかまいません）<input id="haltreason" maxlength="100" autocomplete="off" placeholder="例：日付が正しく入らないため"></label><p class="key" style="margin:0">住所や、住人の情報は書かないでください。</p>
-      <button type="submit" class="big">アプリを止める</button></form>
-    <p id="haltback" hidden><button type="button" class="main" id="resume">アプリを再開する</button></p>
+      <label>止めるときは、下に「<b>停止</b>」と入れてください<input id="haltword" class="haltword" data-word="停止" autocomplete="off" maxlength="10"></label>
+      <button type="submit" class="big" disabled>アプリを止める</button></form>
+    <form id="haltback" hidden><label>再開するときは、下に「<b>再開</b>」と入れてください<input id="resumeword" class="haltword" data-word="再開" autocomplete="off" maxlength="10"></label><button type="submit" class="main" id="resume" disabled>アプリを再開する</button></form>
+    <p id="haltwordsay" role="alert"></p>
     <section id="tellbox" hidden><h2>全員に知らせる</h2><p id="tellwho"></p>
       <p class="bar"><button type="button" class="main" id="tellmail">全員にメールを送る</button><button type="button" id="tellcopy">LINE用の文をコピー</button></p>
       <p id="tellsay" role="status" style="white-space:pre-line"></p><div id="telltext"></div></section>
@@ -772,11 +774,14 @@ function haltview(j,tell){
   $('haltform').hidden=!!j.halt;$('haltback').hidden=!j.halt;$('testbox').hidden=!!j.halt||!j.canMail;$('tellbox').hidden=!j.halt&&!tell;$('telltext').textContent=j.text;$('tellmail').hidden=!j.canMail;$('tellmail').dataset.n=j.mails;
   $('tellwho').textContent=`登録している人は${j.people}人です。${j.canMail?`メールは${j.mails}人に届けられます。届くのが遅れたり、気づかなかったりするので、LINEでも知らせてください。`:'LINEなどで知らせてください。'}`;
 }
-$('tohalt').onclick=async()=>{admin('halt','緊急で止める・再開する');for(const x of['haltform','haltback','tellbox','testbox'])$(x).hidden=true;$('haltreason').value=$('tellsay').textContent='';$('haltnow').textContent='読んでいます…';
+$('tohalt').onclick=async()=>{admin('halt','緊急で止める・再開する');for(const x of['haltform','haltback','tellbox','testbox'])$(x).hidden=true;$('haltreason').value=$('tellsay').textContent='';noword();$('haltnow').textContent='読んでいます…';
   try{haltview(await send({do:'haltinfo'}))}catch(e){if(!e.login)$('haltnow').textContent='読めませんでした。電波のよい所で、画面を開き直してください。'}};
-const halting=async(b,q,tell)=>{b.disabled=true;peek=true;try{haltview(await send(q),tell);$('tellsay').textContent='';$('tellbox').scrollIntoView({block:'nearest'})}catch(e){if(!e.login)$('haltnow').textContent=(e instanceof TypeError?'電波が届きませんでした。':e.message+'。')+'この画面を開き直して、今の状態を確かめてください。'}b.disabled=false};
-$('haltform').onsubmit=e=>{e.preventDefault();if(waiting){say('書き終わってから、もう一度押してください');return}if(confirm('アプリを止めますか？\nすぐに、全員がアプリから記入できなくなります。'))halting(e.submitter||$('haltform').querySelector('button'),{do:'halt',why:$('haltreason').value})};
-$('resume').onclick=e=>{if(confirm('アプリを再開しますか？\n全員が、またアプリから記入できるようになります。'))halting(e.target,{do:'resume'},true)};
+// 間違えて押さないように、「停止」「再開」と打つまで、ボタンは押せない
+const words=()=>{for(const f of[$('haltform'),$('haltback')]){const x=f.querySelector('.haltword');f.querySelector('button').disabled=x.value.trim()!==x.dataset.word}},noword=()=>{$('haltword').value=$('resumeword').value=$('haltwordsay').textContent='';words()};
+$('haltword').oninput=$('resumeword').oninput=()=>{$('haltwordsay').textContent='';words()};
+const halting=async(f,q,tell)=>{const b=f.querySelector('button');if(b.disabled)return;q.word=f.querySelector('.haltword').value.trim();b.disabled=true;peek=true;let no='';try{haltview(await send(q),tell);$('tellsay').textContent='';$('tellbox').scrollIntoView({block:'nearest'})}catch(e){if(!e.login)no=e instanceof TypeError?'電波が届きませんでした。この画面を開き直して、今の状態を確かめてください。':e.message}noword();$('haltwordsay').textContent=no};
+$('haltform').onsubmit=e=>{e.preventDefault();if(waiting){say('書き終わってから、もう一度押してください');return}if(!$('haltform').querySelector('button').disabled&&confirm('アプリを止めますか？\nすぐに、全員がアプリから記入できなくなります。'))halting($('haltform'),{do:'halt',why:$('haltreason').value})};
+$('haltback').onsubmit=e=>{e.preventDefault();if(!$('resume').disabled&&confirm('アプリを再開しますか？\n全員が、またアプリから記入できるようになります。'))halting($('haltback'),{do:'resume'},true)};
 async function tell(b,test){b.disabled=true;$('tellsay').textContent='送っています…';
   try{const j=await send({do:'tell',test});const t=test?'自分にメールを送りました。届くか確かめてください。迷惑メールの欄も見てください。':`${j.sent}人にメールを送りました。${j.left.length?`\n送れなかった人：${j.left.join('、')}（${j.why}）`:''}${j.none.length?`\nメールアドレスが未登録の人：${j.none.join('、')}`:''}`;test?say(t):$('tellsay').textContent=(j.sent?'':'メールは送れませんでした。LINEで知らせてください。\n')+t}
   catch(e){if(!e.login){const t=e instanceof TypeError?'電波が届きませんでした。送れたかどうかは、分かりません。':e.message;test?say(t):$('tellsay').textContent=t}}
@@ -884,9 +889,9 @@ let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 // 新しい画面が公開されていたら、アドレスを変えずに、自動で読み直す。「ひらく」などを押した直後の読み直しは、iPhoneで真っ白のまま止まったと見られるので（2027年1月2日）、
 // 表紙かログインの画面が出ている間か、一覧や地図で8秒触っていないときに行う。書いている途中、棟や部屋、管理などの画面を開いている間は待つ。読み直しても変わらなかったときだけ、ボタンを出す
-const VERSION='0b4e5bd2';
+const VERSION='13d03389';
 // 画面に出す番号。テストの間は 0.9、本番で使い始めるときに 1.0 にし、その後は機能を変えるたびに上げる。日付は、公開したときに build.py が入れる
-const NUMBER='0.9',BUILT='2027/1/2';
+const NUMBER='0.9',BUILT='2027/1/3';
 let next='',touched=Date.now();
 for(const t of['pointerdown','touchmove','scroll','keydown'])addEventListener(t,()=>{touched=Date.now()},{passive:true,capture:true});
 function swap(){
