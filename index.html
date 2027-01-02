@@ -66,6 +66,8 @@ h2{font-size:22px;margin:22px 0 4px}a{color:var(--deep)}
   <p class="box" id="target" hidden></p>
   <p class="h" style="margin:16px 0 0">奉仕中に、外国語を話す方や、拒否の方、注意者に会った場合、速やかにご記入・送信なさってください。</p>
 
+  <div class="box" id="general" hidden><b>一般区域（区域カード）の家を報告します</b>
+    <button type="button" id="tosheet" style="display:block;padding:0;border:0;background:none;font-size:15px;text-decoration:underline">区域表の部屋を報告する方はこちら</button></div>
   <fieldset class="q" id="q-area"><legend>報告する家の区域<span class="req">必須</span></legend>
     <div class="grid" id="o-area"></div></fieldset>
 
@@ -212,8 +214,12 @@ function draw(){const k=kind(),f=fields(),na=!!radio('noaddr');$('addrbox').hidd
 // 書きかけは、このタブを閉じるまでだけ保持（住人の情報を端末に残さない）
 const state=()=>Object.fromEntries([...TEXT.map(n=>[n,$(n).value]),...RADIO.map(n=>[n,radio(n)])]);
 function save(){scope();store('sessionStorage','kuiki-draft',JSON.stringify(state()))}
+// 部屋番号のリンク以外（LINEのリンクなど）で開いたら、最初から一般区域にして、区域の選択は出さない
+function areaBar(){if(AREAS.length<2)return;if(!pre.addr&&!radio('area'))setRadio('area',AREAS[1][0]);
+  const on=!pre.addr&&radio('area')===AREAS[1][0];$('general').hidden=!on;$('q-area').hidden=on}
+$('tosheet').onclick=()=>{setRadio('area',AREAS[0][0]);areaBar();save();document.querySelector('input[name=area]:checked').focus()};
 function load(s){$('target').hidden=true;TEXT.forEach(n=>$(n).value=s[n]||'');RADIO.forEach(n=>setRadio(n,s[n]||''));
-  $('date').value||=day(0);$('who').value||=store('localStorage','kuiki-who')||'';$('gpsmsg').textContent=$('photomsg').textContent='';photos=[];drawPhotos();errors({});draw()}
+  $('date').value||=day(0);$('who').value||=store('localStorage','kuiki-who')||'';$('gpsmsg').textContent=$('photomsg').textContent='';photos=[];drawPhotos();errors({});areaBar();draw()}
 
 function values(){const f=fields(),v={};for(const n of f)v[n]=n==='sex'||n==='interest'?radio(n):$(n).value.trim();
   if(kind()?.[3])v.lang=kind()[3];if(known())delete v.loc;
