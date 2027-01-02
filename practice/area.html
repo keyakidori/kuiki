@@ -188,6 +188,7 @@ summary{cursor:pointer}#mebar details{border-top:1px solid var(--waku)}#mebar su
 #admin>.bar{margin:0 0 14px;padding:10px 12px;border-left:6px solid #1d6b45;border-radius:6px;background:#e6f3ea}
 :root[data-look] .person b{display:inline}.person>div:first-child small{display:block}
 .sex{margin:0;padding:0;border:0;min-width:0}.sex[hidden]{display:none}.sex legend{padding:0}.sex label{display:inline-flex;align-items:center;gap:10px;min-height:48px;margin-right:32px}.sex label input:not([type=checkbox]){display:inline-block;width:24px;height:24px;margin:0;padding:0}
+.fold[open]{padding-bottom:14px}
 
 :root[data-big]{--mid:1.25;--top:1.12}:root[data-big] body{font-weight:700}
 </style>
@@ -215,8 +216,8 @@ summary{cursor:pointer}#mebar details{border-top:1px solid var(--waku)}#mebar su
     <label>メールアドレス（ログインに使います）<input id="s-mail" type="text" inputmode="email" autocomplete="email" autocapitalize="none" spellcheck="false" maxlength="100"></label>
     <label>お名前<input id="s-name" autocomplete="name" maxlength="30"></label>
     <fieldset id="s-sexbox" class="sex"><legend>性別</legend><label><input type="radio" name="s-sex" value="m"> 男性</label><label><input type="radio" name="s-sex" value="f"> 女性</label></fieldset>
-    <label>新しい暗証番号（変えるときだけ。4桁以上の数字）<input id="s-next" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12"></label>
-    <label>今の暗証番号<input id="s-pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12"></label>
+    <details class="fold" id="s-pinbox"><summary>暗証番号を変える</summary><label>新しい暗証番号（4桁以上の数字）<input id="s-next" type="password" inputmode="numeric" autocomplete="new-password" maxlength="12"></label></details>
+    <label id="s-now" hidden>確かめのため、今の暗証番号<input id="s-pin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="12"></label>
     <button type="submit" class="main">変更する</button>
   </form>
   <p id="selfsay" role="status"></p>
@@ -786,12 +787,17 @@ $('inviteform').onsubmit=e=>{
   manage(b,{do:'invite',people,admin:$('newadmin').checked,send:mail});
 };
 // 自分の登録
-$('toself').onclick=()=>{page('self');scrollTo(0,0);$('s-mail').value=me.mail||'';$('s-name').value=me.name;sexOf('s-sex',me.sex||'');$('s-next').value=$('s-pin').value='';$('selfsay').textContent=!me.mail?'メールアドレスを登録すると、次からメールアドレスでログインできます。':me.sex?'':'性別を選び、今の暗証番号を入れて「変更する」を押してください。'};
+$('toself').onclick=()=>{page('self');scrollTo(0,0);$('s-mail').value=me.mail||'';$('s-name').value=me.name;sexOf('s-sex',me.sex||'');$('s-next').value=$('s-pin').value='';$('s-pinbox').open=false;askPin();$('selfsay').textContent=!me.mail?'メールアドレスを登録すると、次からメールアドレスでログインできます。':me.sex?'':'性別を選んで「変更する」を押してください。'};
+// 今の暗証番号を聞くのは、メールアドレスか暗証番号を変えるときだけ
+const askPin=()=>{const on=$('s-pinbox').open||$('s-mail').value.normalize('NFKC').trim().toLowerCase()!==(me?.mail||'');$('s-now').hidden=!on;if(!on)$('s-pin').value=''};
+$('s-mail').oninput=askPin;$('s-pinbox').ontoggle=()=>{if(!$('s-pinbox').open)$('s-next').value='';askPin()};
 $('selfback').onclick=()=>{page('app');draw()};
 $('selfform').onsubmit=async e=>{
   e.preventDefault();if(!sexOf('s-sex')){$('selfsay').textContent='性別を選んでください。';return}
+  if($('s-pinbox').open&&!$('s-next').value){$('selfsay').textContent='新しい暗証番号を入れてください。変えないときは「暗証番号を変える」をもう一度押して閉じてください。';return}
+  if(!$('s-now').hidden&&!$('s-pin').value){$('selfsay').textContent='今の暗証番号を入れてください。';return}
   const b=$('selfform').querySelector('button'),n=x=>$(x).value.normalize('NFKC').trim();b.disabled=true;$('selfsay').textContent='変えています…';
-  try{const j=await send({do:'self',mail:n('s-mail'),name:$('s-name').value,sex:sexOf('s-sex'),next:n('s-next'),pin:n('s-pin')});know(j.who);store.set('m',me.mail);$('s-name').value=me.name;$('s-next').value=$('s-pin').value='';$('selfsay').textContent='変更しました。'}
+  try{const j=await send({do:'self',mail:n('s-mail'),name:$('s-name').value,sex:sexOf('s-sex'),next:n('s-next'),pin:n('s-pin')});know(j.who);store.set('m',me.mail);$('s-mail').value=me.mail;$('s-name').value=me.name;$('s-next').value=$('s-pin').value='';$('s-pinbox').open=false;askPin();$('selfsay').textContent='変更しました。'}
   catch(x){if(!x.login)$('selfsay').textContent=x instanceof TypeError?'電波が届きませんでした。もう一度押してください。':x.message}
   b.disabled=false;
 };
@@ -835,7 +841,7 @@ let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 // 新しい画面が公開されていたら、アドレスを変えずに、自動で読み直す。「ひらく」などを押した直後の読み直しは、iPhoneで真っ白のまま止まったと見られるので（2027年1月2日）、
 // 表紙かログインの画面が出ている間か、一覧や地図で8秒触っていないときに行う。書いている途中、棟や部屋、管理などの画面を開いている間は待つ。読み直しても変わらなかったときだけ、ボタンを出す
-const VERSION='a669331a';
+const VERSION='c309da6e';
 // 画面に出す番号。テストの間は 0.9、本番で使い始めるときに 1.0 にし、その後は機能を変えるたびに上げる。日付は、公開したときに build.py が入れる
 const NUMBER='0.9',BUILT='2027/1/2';
 let next='',touched=Date.now();
