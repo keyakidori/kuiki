@@ -402,7 +402,7 @@ const $=i=>document.getElementById(i),el=(t,p={},...c)=>{const e=Object.assign(d
 const WEEK=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],date=d=>d?`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`:'なし';
 const ALL='すべて';
 let menuing=false,also=new Set(),lang='',langTop=0,view='list',field=null,fitted='',want='',today,areas=[],rooms=[],area,sheet={},building=null,order='stair',only=false,room=null,writes=0,waiting=0,line=Promise.resolve();
-const got=new Set(),reading=new Set(),failed=new Set(),stale=new Set(); // stale：前回の一覧を出していて、まだ最新を確かめていない区域
+const got=new Set(),reading=new Set(),failed=new Set(),stale=new Set(),late=new Set(),LATE=15000; // late：15秒たっても確かめ終わらない区域。ふだんの数秒の知らせは、管理する人だけに出す。 stale：前回の一覧を出していて、まだ最新を確かめていない区域
 function take(j){
   const t=j.today?j.today.split('/').map(Number):null,n=new Date();
   today=t?new Date(t[0],t[1]-1,t[2]):new Date(n.getFullYear(),n.getMonth(),n.getDate());
@@ -426,8 +426,8 @@ function draw(){
   // 「すべて」は、4つの種類をまとめて出す
   $('areas').replaceChildren(menu(ALL,!lang&&area===ALL,()=>{area=ALL;also.clear();building=null;lang='';shut();read(ALL);draw()}),...areas.map(a=>menu(a.name.replace('実データ：',''),!lang&&a.k===area,()=>{area=a.k;also.clear();building=null;lang='';shut();read(area);draw()})),menu('外国語をさがす',!!lang,()=>{lang=ALL;building=null;shut();areas.forEach(a=>read(a.k));draw()}));
   if(!me||building)menuing=false;$('tomenu').hidden=!me;$('mebar').hidden=!menuing;$('tomenu').setAttribute('aria-expanded',menuing);$('tomenu').textContent=menuing?'閉じる':'メニュー';$('mename').textContent=me?titled(me):'';$('toself').textContent=me&&!me.mail?'メールアドレスを登録する':me&&!me.sex?'性別を登録する':'自分の登録';$('manbox').hidden=!me?.admin;$('version').textContent=`集合住宅区域 バージョン ${NUMBER}${me?.live?'':'（テスト版）'}\n${BUILT} 更新　${VERSION}`;
-  $('areas').hidden=$('top').hidden=!!building;$('buildings').hidden=!!(building||lang);{const o=[...stale].filter(k=>lang||showing().includes(k)),bad=o.filter(k=>failed.has(k)&&!reading.has(k));$('oldsay').hidden=!o.length;
-    $('oldsay').replaceChildren(...(bad.length?['前回の内容です。最新を確かめられませんでした。 ',el('button',{type:'button',textContent:'もう一度確かめる',onclick(){bad.forEach(k=>read(k,true));draw()}})]:['前回の内容です。最新に直しています…（このまま使えます）']))}
+  $('areas').hidden=$('top').hidden=!!building;$('buildings').hidden=!!(building||lang);{const o=[...stale].filter(k=>lang||showing().includes(k)),bad=o.filter(k=>failed.has(k)&&!reading.has(k));const slow=o.some(k=>late.has(k));$('oldsay').hidden=!bad.length&&!slow&&!(me?.admin&&o.length);
+    $('oldsay').replaceChildren(...(bad.length?['最新を確かめられませんでした。前に読んだ内容を出しています。 ',el('button',{type:'button',textContent:'もう一度確かめる',onclick(){bad.forEach(k=>read(k,true));draw()}})]:[slow?'電波が弱いようです。前に読んだ内容を出しています。最新を確かめています…（このまま使えます）':'前回の内容です。最新に直しています…（このまま使えます）']))}
   $('pick').hidden=!!building;$('langlist').hidden=!lang||view==='map';$('langkey').hidden=!lang;$('mapkey').hidden=!!lang;$('lang').hidden=!lang||!!building;
   $('view').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===view));
   const from=building?rooms.filter(r=>r.sheet+'|'+r.addr===building):lang?[]:rooms.filter(r=>inArea(r)&&(!sheet[area]||sheet[area]===ALL||r.sheet===sheet[area]));$('camp').hidden=!from.some(r=>r.mode==='キャンペーン');
@@ -696,7 +696,7 @@ async function read(k,again){
     if(!got.has(k)){
       const j=await send({do:'list',k,c:CODE,fast:true},12000).catch(e=>{if(e.login)throw e;return{none:true}});
       if(t!==token)return;
-      if(!j.none){know(j.who);take(j);stale.add(k);draw()}
+      if(!j.none){know(j.who);take(j);stale.add(k);late.delete(k);setTimeout(()=>{if(t===token&&stale.has(k)){late.add(k);draw()}},LATE);draw()}
     }
     for(;;){
       const n=writes,j=await send({do:'list',k,c:CODE});
@@ -841,7 +841,7 @@ let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 // 新しい画面が公開されていたら、アドレスを変えずに、自動で読み直す。「ひらく」などを押した直後の読み直しは、iPhoneで真っ白のまま止まったと見られるので（2027年1月2日）、
 // 表紙かログインの画面が出ている間か、一覧や地図で8秒触っていないときに行う。書いている途中、棟や部屋、管理などの画面を開いている間は待つ。読み直しても変わらなかったときだけ、ボタンを出す
-const VERSION='c309da6e';
+const VERSION='de17215f';
 // 画面に出す番号。テストの間は 0.9、本番で使い始めるときに 1.0 にし、その後は機能を変えるたびに上げる。日付は、公開したときに build.py が入れる
 const NUMBER='0.9',BUILT='2027/1/2';
 let next='',touched=Date.now();
