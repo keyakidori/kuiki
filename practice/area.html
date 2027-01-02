@@ -67,7 +67,7 @@ h2{font-size:calc(20px*var(--top,1));margin:18px 0 6px}
 .inv{padding:8px 0;border-top:1px solid #b9d9b9}.inv small{display:block}
 #log div{padding:8px 0;border-bottom:1px solid #dfe3e8}#log small{color:#4a525c}
 #camp{margin:8px 0;padding:8px 14px;border-radius:10px;background:#e3f4e3;font-weight:700}
-#memo{white-space:pre-line;margin:8px 0;color:#4a525c}#memo.care{padding:10px 14px;border-radius:10px;background:#fff2cc;color:#1b1f24}#memo.stop{padding:12px 14px;border-radius:10px;background:#c62017;color:#fff;font-weight:700}
+#memo{white-space:pre-line;margin:8px 0;color:#4a525c}#memo.care{padding:10px 14px;border-radius:10px;background:#fff2cc;color:#1b1f24}#memo.stop{text-align:center;padding:12px 14px;border-radius:10px;background:#c62017;color:#fff;font-weight:700}
 .found{display:block;margin-top:4px;font-size:calc(16px*var(--mid,1))}.line .found b{display:inline-block;min-width:52px}#langsay button{margin:8px 0}#only-lang{margin:8px 0;font-weight:700}
 .tag{display:inline-block;margin-left:8px;padding:0 8px;border-radius:6px;background:#c62017;color:#fff;font-size:calc(14px*var(--mid,1));font-weight:700}
 /* 縮小したときは、重ならないように小さい丸だけにする。押せる広さは変えない */
@@ -189,6 +189,7 @@ summary{cursor:pointer}#mebar details{border-top:1px solid var(--waku)}#mebar su
 :root[data-look] .person b{display:inline}.person>div:first-child small{display:block}
 .sex{margin:0;padding:0;border:0;min-width:0}.sex[hidden]{display:none}.sex legend{padding:0}.sex label{display:inline-flex;align-items:center;gap:10px;min-height:48px;margin-right:32px}.sex label input:not([type=checkbox]){display:inline-block;width:24px;height:24px;margin:0;padding:0}
 .fold[open]{padding-bottom:14px}
+.room:disabled{filter:grayscale(1);cursor:default}
 
 :root[data-big]{--mid:1.25;--top:1.12}:root[data-big] body{font-weight:700}
 </style>
@@ -465,7 +466,7 @@ function draw(){
     g.style.gridTemplateColumns=w?Array.from({length:col(w.width)},(_,i)=>w.step&&i%(w.step+1)===w.step?'4px':`minmax(${34*zoom}px,1fr)`).join(' '):`repeat(${zoom>1?Math.min(s.cols,Math.max(2,Math.floor(px*zoom/105))):s.cols},minmax(0,1fr))`;
     if(w&&w.step)for(let n=1;n<=w.width/w.step;n++){const h=el('h3',{textContent:'階段'+(w.from/w.step+n)});h.style.gridArea=`1/${(n-1)*(w.step+1)+1}/2/span ${w.step}`;if(w.from+n*w.step<=w.last)g.append(h)}
     g.append(...s.rooms.map((r,i)=>{
-      const k=seeing(r),red=k.color==='赤',tight=w&&(px/w.width<72||w.width>8),state=red?'訪問しない':r.state||'まだ',ago=since(r.met,today),b=el('button',{type:'button',className:`room c-${k.color}${k.mark&&' m-'+k.mark}${Number(r.room)>999?' four':''}${lang?hit(r)?'':' off':ban(r)||only&&!k.mark?' off':''}`,onclick:()=>openRoom(r)},el('b',{textContent:r.room}),el('i',{textContent:k.mark+(r.note?'＊':'')}),el('span',{textContent:state},...(red&&!tight?[el('u',{textContent:`（${why(r.note,r.red)}）`})]:[])),el('em',{className:red&&tight?'why':ago[1].endsWith('年')?'long':'',textContent:tight?red?why(r.note,r.red).replace('の記入',''):ago[1]:ago[0]}));
+      const k=seeing(r),red=k.color==='赤',tight=w&&(px/w.width<72||w.width>8),state=red?'訪問しない':r.state||'まだ',ago=since(r.met,today),b=el('button',{type:'button',className:`room c-${k.color}${k.mark&&' m-'+k.mark}${Number(r.room)>999?' four':''}${ban(r)||(lang?!hit(r):only&&!k.mark)?' off':''}`,disabled:!!ban(r),onclick:()=>openRoom(r)},el('b',{textContent:r.room}),el('i',{textContent:k.mark+(r.note?'＊':'')}),el('span',{textContent:state},...(red&&!tight?[el('u',{textContent:`（${why(r.note,r.red)}）`})]:[])),el('em',{className:red&&tight?'why':ago[1].endsWith('年')?'long':'',textContent:tight?red?why(r.note,r.red).replace('の記入',''):ago[1]:ago[0]}));
       b.setAttribute('aria-label',`${r.room} ${state}${red?`（${why(r.note,r.red)}）`:''} ${k.mark}${r.note?' 情報あり':''} 最後に会えてから ${ago[0]}`);
       if(w){b.style.gridColumn=col(w.at(r)-w.from);b.style.gridRow=top-fl(r)+2}else if(i&&fl(r)!==fl(s.rooms[i-1]))b.style.gridColumnStart=1;
       return b}));
@@ -608,12 +609,13 @@ function fold(s,px){
   return Array.from({length:Math.ceil(w.width/per)},(_,i)=>({...s,rooms:s.rooms.filter(r=>Math.ceil(w.at(r)/per)===i+1),whole:{...w,width:per,from:i*per,last:w.width}}));
 }
 function openRoom(r){
+  if(ban(r)){shut();return} // 訪問禁止の棟の部屋は、押しても開かず、記入もできない
   room=r;const k=seeing(r);
   $('rname').textContent=`${r.building} ${r.room}号室`;
-  $('rinfo').textContent=[`前回：${r.state||'記入なし'}${r.seen?`（${date(r.seen)}）`:''}`,`最後に会えた日：${r.met?`${date(r.met)}（${since(r.met,today)[0]}${+r.met===+today?'':'前'}）`:'記録なし'}`,r.note&&`情報：${r.note}`,ban(r)?`※この棟は「${ban(r)}」です`:k.color==='赤'&&`※この部屋は訪問しません（${why(r.note,r.red).replace(/^(?!理由)/,'理由：')}）`].filter(Boolean).join('\n');
+  $('rinfo').textContent=[`前回：${r.state||'記入なし'}${r.seen?`（${date(r.seen)}）`:''}`,`最後に会えた日：${r.met?`${date(r.met)}（${since(r.met,today)[0]}${+r.met===+today?'':'前'}）`:'記録なし'}`,r.note&&`情報：${r.note}`,k.color==='赤'&&`※この部屋は訪問しません（${why(r.note,r.red).replace(/^(?!理由)/,'理由：')}）`].filter(Boolean).join('\n');
   $('states').replaceChildren(...['会えた','不在','手紙投函'].map(s=>el('button',{type:'button',textContent:s,onclick:()=>put(r,s)})));
   // 赤い部屋は、うっかり記入しないよう一度確かめる
-  const buttons=[...$('states').children];if(k.color==='赤'||ban(r))$('states').replaceChildren(el('button',{type:'button',textContent:'それでも記入する',onclick:()=>$('states').replaceChildren(...buttons)}));
+  const buttons=[...$('states').children];if(k.color==='赤')$('states').replaceChildren(el('button',{type:'button',textContent:'それでも記入する',onclick:()=>$('states').replaceChildren(...buttons)}));
   // この画面で記入した部屋は、後からでも、押す前に戻せる
   const h=hist.findLast(h=>h.key===key(r));$('undo').hidden=!h;if(h){$('undo').textContent=`取り消す（「${h.state}」を押す前の「${h.old.state||'記入なし'}」に戻す）`;$('undo').onclick=()=>back(h)}
   // 実データの部屋は、本番の報告画面を開く。住所は、本番の区域表の部屋リンクと同じ形
@@ -841,7 +843,7 @@ let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 // 新しい画面が公開されていたら、アドレスを変えずに、自動で読み直す。「ひらく」などを押した直後の読み直しは、iPhoneで真っ白のまま止まったと見られるので（2027年1月2日）、
 // 表紙かログインの画面が出ている間か、一覧や地図で8秒触っていないときに行う。書いている途中、棟や部屋、管理などの画面を開いている間は待つ。読み直しても変わらなかったときだけ、ボタンを出す
-const VERSION='de17215f';
+const VERSION='7ee6f9ce';
 // 画面に出す番号。テストの間は 0.9、本番で使い始めるときに 1.0 にし、その後は機能を変えるたびに上げる。日付は、公開したときに build.py が入れる
 const NUMBER='0.9',BUILT='2027/1/2';
 let next='',touched=Date.now();
