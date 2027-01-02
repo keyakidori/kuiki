@@ -66,6 +66,7 @@ h2{font-size:calc(20px*var(--top,1));margin:18px 0 6px}
 .person{border:1px solid #c5cad1;border-radius:10px;background:#fff;padding:10px 14px}.person .bar{margin:6px 0 0}#invited{margin:12px 0;padding:12px 14px;border-radius:10px;background:#e3f4e3;overflow-wrap:anywhere}
 .inv{padding:8px 0;border-top:1px solid #b9d9b9}.inv small{display:block}
 #log div{padding:8px 0;border-bottom:1px solid #dfe3e8}#log small{color:#4a525c}
+#halt{max-width:680px}#halt h1{margin:12px 0;padding:14px;border-radius:10px;background:#c62017;color:#fff;text-align:center}#halt p{text-wrap:pretty}#haltwhy,#haltnow{white-space:pre-line;font-weight:700}.books{display:grid;gap:10px;margin:12px 0}.books a{display:block;padding:14px;border:2px solid currentColor;border-radius:10px;color:var(--ai,#1a5fd0);text-align:center;font-weight:700}#haltlost{margin:12px 0;padding:10px 14px;border-radius:10px;background:#fff2cc}#haltlost div{padding:6px 0;font-weight:700}#haltband{margin:8px 0;padding:10px 14px;border-radius:10px;background:#c62017;color:#fff;font-weight:700}#a-halt .big{width:100%;min-height:58px;background:#c62017;border-color:#c62017;color:#fff;font-weight:700}#a-halt .big:disabled{opacity:.5}#telltext{white-space:pre-line;overflow-wrap:anywhere;padding:12px 14px;border:1px solid #c5cad1;border-radius:10px;background:#fff}
 #camp{margin:8px 0;padding:8px 14px;border-radius:10px;background:#e3f4e3;font-weight:700}
 #memo{white-space:pre-line;margin:8px 0;color:#4a525c}#memo.care{padding:10px 14px;border-radius:10px;background:#fff2cc;color:#1b1f24}#memo.stop{text-align:center;padding:12px 14px;border-radius:10px;background:#c62017;color:#fff;font-weight:700}
 .found{display:block;margin-top:4px;font-size:calc(16px*var(--mid,1))}.line .found b{display:inline-block;min-width:52px}#langsay button{margin:8px 0}#only-lang{margin:8px 0;font-weight:700}
@@ -211,7 +212,17 @@ summary{cursor:pointer}#mebar details{border-top:1px solid var(--waku)}#mebar su
     <button type="submit" class="main">ログイン</button>
   </form>
   <button type="button" id="doorretry" hidden>もう一度つなぐ</button>
+  <div id="doorbooks"></div>
   <p id="doortrain"><button type="button" id="totrain0">練習モードを使ってみる</button><br><span class="key">登録しなくても使えます。建物も部屋も架空で、どこにも記録されません。</span></p>
+</main>
+<main id="halt" hidden>
+  <h1>アプリを止めています</h1>
+  <p><b>訪問の記録は、区域表に記入してください。</b><br>再開したら、お知らせします。</p>
+  <p id="haltwhy"></p>
+  <div id="haltlost" role="alert" hidden></div>
+  <div class="books" id="haltbooks"></div>
+  <p><button type="button" id="haltagain">再開したか確かめる</button> <button type="button" id="haltadmin" hidden>管理の画面へ</button></p>
+  <p id="haltsay" role="status"></p>
 </main>
 <main id="self" hidden>
   <div class="bar"><button type="button" id="selfback">‹ 区域に戻る</button><h2 style="margin:0">自分の登録</h2></div>
@@ -246,6 +257,17 @@ summary{cursor:pointer}#mebar details{border-top:1px solid var(--waku)}#mebar su
   <div class="chips"><select id="logwho" aria-label="名前でしぼる"></select></div>
   <div id="log" role="status"></div>
   </section>
+  <section id="a-halt">
+    <p id="haltnow"></p>
+    <form id="haltform"><p class="key" style="margin:0">止めると、全員がアプリから記入できなくなり、画面に「区域表に記入してください」と、4つの区域表のリンクが出ます。区域表と、外国語や拒否の報告は、今までどおり使えます。</p>
+      <label>理由（全員に見えます。書かなくてもかまいません）<input id="haltreason" maxlength="100" autocomplete="off" placeholder="例：日付が正しく入らないため"></label><p class="key" style="margin:0">住所や、住人の情報は書かないでください。</p>
+      <button type="submit" class="big">アプリを止める</button></form>
+    <p id="haltback" hidden><button type="button" class="main" id="resume">アプリを再開する</button></p>
+    <section id="tellbox" hidden><h2>全員に知らせる</h2><p id="tellwho"></p>
+      <p class="bar"><button type="button" class="main" id="tellmail">全員にメールを送る</button><button type="button" id="tellcopy">LINE用の文をコピー</button></p>
+      <p id="tellsay" role="status" style="white-space:pre-line"></p><div id="telltext"></div></section>
+    <p id="testbox"><button type="button" id="telltest">お知らせのメールを、自分だけに試しに送る</button><br><span class="key">アプリは止まりません。</span></p>
+  </section>
   <section id="a-data">
   <section id="matchbox" hidden><h2>アプリの記入の突き合わせ</h2>
     <p class="key">アプリで書いた部屋を区域表から集めて、アプリの記録と合っているかを比べます。読むだけで、何も変えません。</p>
@@ -266,9 +288,10 @@ summary{cursor:pointer}#mebar details{border-top:1px solid var(--waku)}#mebar su
 <div id="mebar" hidden><p id="mename"></p>
   <button type="button" id="toippan">一般区域の報告</button><button type="button" id="tocal">カレンダー</button><button type="button" id="totrain">練習モード</button><button type="button" id="tomanual">使い方（マニュアル）</button>
   <details id="setbox"><summary>設定<small>色、文字の大きさ、自分の登録、ログアウト</small></summary><button type="button" id="tolook">色を変える</button><button type="button" id="tobig"></button><button type="button" id="toself">自分の登録</button><button type="button" id="logout">ログアウト</button></details>
-  <details id="manbox" hidden><summary>管理<b class="only">管理する人だけ</b></summary><button type="button" id="toadmin">使う人・招待</button><button type="button" id="tolog">使用の記録</button><button type="button" id="todata">区域表のデータ</button></details>
+  <details id="manbox" hidden><summary>管理<b class="only">管理する人だけ</b></summary><button type="button" id="toadmin">使う人・招待</button><button type="button" id="tolog">使用の記録</button><button type="button" id="todata">区域表のデータ</button><button type="button" id="tohalt">緊急で止める・再開する</button></details>
   <p id="version"></p></div>
 <div class="chips" id="areas" role="group" aria-label="区域の種類"></div>
+<p id="haltband" role="status" hidden>アプリを止めています。今は、だれも記入できません。</p>
 <p id="camp" hidden>キャンペーン中です。不在の部屋の水色は、3か月ではなく21日で消えます。</p>
 <section id="lang" hidden>
   <h2>外国語をさがす</h2>
@@ -319,15 +342,16 @@ const TRAIN=true;
 const store={get(k){try{return localStorage.getItem('kuiki-practice-'+k)||''}catch{return''}},set(k,v){try{v?localStorage.setItem('kuiki-practice-'+k,v):localStorage.removeItem('kuiki-practice-'+k)}catch{}}};
 // 登録した人には実データを出す。受け取り口に実データがないときだけ、架空の区域にする
 let real=!!API&&store.get('r')!=='no';
-const know=w=>{if(!w)return;const was=me?.live;me=w;if(!!was!==!!w.live)setTimeout(banner);real=w.real;store.set('r',real?'1':'no')};
+const know=w=>{if(!w)return;const was=me?.live;me=w;if(w.books)store.set('books',JSON.stringify(w.books));halted(w.halt||null);if(!!was!==!!w.live)setTimeout(banner);real=w.real;store.set('r',real?'1':'no')};
 let token=store.get('t'),me=null,invite=(location.hash.match(/^#i=(\w+)$/)||['',''])[1]||store.get('i');
 // 混んでいて受け付けてもらえなかったときは、少しずつ待って自動でやり直す。記入には番号を付けるので、二重には書かれない
 const once=(q,ms)=>fetch(API,{method:'POST',credentials:'omit',signal:ms?AbortSignal.timeout(ms):undefined,body:JSON.stringify({t:token,...q})}).then(r=>r.text()).then(t=>{try{return JSON.parse(t)}catch{return{ok:false,busy:true,error:'混み合っています。少し待って、もう一度お試しください'}}});
 async function send(q,ms){
   if(/^(visit|undo|fix)$/.test(q.do))q={...q,id:Array.from(crypto.getRandomValues(new Uint8Array(12)),x=>x.toString(16).padStart(2,'0')).join('')};
-  const again=!/^(login|copy|invite|again)$/.test(q.do);
+  const again=!/^(login|copy|invite|again|tell)$/.test(q.do);
   for(let n=1;;n++){
     const j=await once(q,ms);if(j.ok)return j;
+    if(j.halt){halted(j.halt);const e=Error('');e.login=e.halt=true;throw e} // login：知らせは止めた画面で出すので、ほかの知らせは出さない
     if(j.busy&&again&&n<7){await new Promise(k=>setTimeout(k,(1000+Math.random()*2000)*Math.min(n,3)));continue}
     const e=Error(j.error&&j.error!=='server'?j.error:'うまくいきませんでした。もう一度お試しください');e.login=!!j.login;if(e.login)gate(token?'もう一度ログインしてください':'');throw e;
   }
@@ -442,7 +466,7 @@ function draw(){
   if(!building){
     const need=area===ALL?areas.map(a=>a.k):[area],ok=need.every(k=>got.has(k)),bad=need.some(k=>failed.has(k));
     $('aname').textContent=(area===ALL?'すべての種類':areas.find(a=>a.k===area).name.replace('実データ：',''))+(ok?`　訪ねる部屋 ${sum(rooms.filter(inArea))}`:'');$('sheets').hidden=$('view').hidden=!ok;
-    $('herebar').hidden=!ok||view!=='map';if(!ok){$('mapbox').hidden=true;$('blist').hidden=false;$('blist').replaceChildren(bad?el('button',{type:'button',textContent:'読めませんでした。押すと、もう一度読みます',onclick(){need.forEach(k=>got.has(k)||read(k));draw()}}):el('p',{textContent:'部屋を読んでいます…'}));return}
+    $('herebar').hidden=!ok||view!=='map';if(!ok){$('mapbox').hidden=true;$('blist').hidden=false;$('blist').replaceChildren(...(bad?[el('button',{type:'button',textContent:'読めませんでした。押すと、もう一度読みます',onclick(){need.forEach(k=>got.has(k)||read(k));draw()}}),helpbooks(el('div'))]:[el('p',{textContent:'部屋を読んでいます…'})]));return}
     const here=rooms.filter(inArea),names=area===ALL?[]:[...new Set(here.map(r=>r.sheet))],now=sheet[area]??=ALL; // はじめは全部の棟を出す
     let head=names.length>1?names.reduce((a,b)=>{let i=0;while(i<a.length&&a[i]===b[i])i++;return a.slice(0,i)}):'';if(!/団地$/.test(head)||names.includes(head))head='';$('sheets').className='chips'+(head&&names.length<6?' even':'');
     $('sheets').replaceChildren(...(names.length>1?[ALL,...names]:names).map(n=>{const b=el('button',{type:'button',textContent:n.slice(n===ALL?0:head.length).replace(/^.*｜/,''),onclick(){sheet[area]=n;draw()}});b.setAttribute('aria-pressed',n===now||names.length===1);return b}));
@@ -616,13 +640,13 @@ function put(r,state){
   const redo=r.state&&r.state!==state&&hist.some(x=>x.key===h.key);
   visit(r,state,today);hist.push(h);shut();draw();train(redo?'redo':state);
   queue(`${r.room}号室：${state}`,()=>back(h),async()=>{h.reply=await send({do:'visit',...h.q})},e=>{
-    hist=hist.filter(x=>x!==h);const r=find(h);if(r)Object.assign(r,h.old);return`${r?r.building:""} ${h.q.room}号室は書けませんでした。もう一度記入してください。`+e});
+    hist=hist.filter(x=>x!==h);const r=find(h);if(r)Object.assign(r,h.old);return halt?`${r?r.building:''} ${h.q.room}号室　${state}`:`${r?r.building:""} ${h.q.room}号室は書けませんでした。もう一度記入してください。`+e});
 }
 function back(h){
   const r=find(h);if(!r||!hist.includes(h))return;
   const now=copy(r);hist=hist.filter(x=>x!==h);Object.assign(r,h.old);shut();draw();train('undo');
   queue(`${r.room}号室：取り消して「${h.old.state||'記入なし'}」に戻しました`,null,async()=>{if(h.reply)await send({do:'undo',...h.q,was:h.reply.was,day:h.reply.day})},e=>{
-    const r=find(h);Object.assign(r,now);return`${r.building} ${r.room}号室は取り消せませんでした。`+e});
+    const r=find(h);if(r)Object.assign(r,now);if(halt)return`${r?.building||''} ${h.q.room}号室　「${h.state}」の取り消し`;return`${r.building} ${r.room}号室は取り消せませんでした。`+e});
 }
 // 管理する人が、後から記録を直す
 const ymd=d=>d?`${d.getFullYear()}/${d.getMonth()+1}/${d.getDate()}`:'',iso=d=>d?[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-'):'',dayOf=t=>{if(!t)return null;const[y,m,d]=t.split('-').map(Number);return new Date(y,m-1,d)};
@@ -642,7 +666,7 @@ function fix(r,to){
   const old=copy(r),k=key(r),q={do:'fix',c:CODE,k:r.k,sheet:r.sheet,row:r.row,room:r.room,home:r.home,live:r.live,state:to.state,seen:ymd(to.seen),met:ymd(to.met),old:[old.state,ymd(old.seen),ymd(old.met)]};
   if(to.state==='会えた'&&old.state!=='会えた'&&q.met!==q.old[2])r.kept=old.met;
   Object.assign(r,to);hist=hist.filter(h=>h.key!==k);shut();draw();
-  queue(`${r.room}号室：記録を「${to.state||'記入なし'}」${q.seen}に直しました`,null,()=>send(q),e=>{const r=rooms.find(r=>key(r)===k);if(r)Object.assign(r,old);return`${r?r.building:''} ${q.room}号室は直せませんでした。`+e});
+  queue(`${r.room}号室：記録を「${to.state||'記入なし'}」${q.seen}に直しました`,null,()=>send(q),e=>{const r=rooms.find(r=>key(r)===k);if(r)Object.assign(r,old);return halt?`${r?r.building:''} ${q.room}号室　「${to.state||'記入なし'}」${q.seen}への直し`:`${r?r.building:''} ${q.room}号室は直せませんでした。`+e});
 }
 // 書き終わるのを待たずに次の部屋を記入できるよう、順番に送る
 function queue(done,undo,job,fail){
@@ -652,7 +676,7 @@ function queue(done,undo,job,fail){
   line=line.then(async()=>{
     try{await job()}catch(e){lost.push(fail(e instanceof TypeError?'（電波が届きませんでした）':e.message||''));draw()}
     waiting--;
-    if(waiting)left();else if(lost.length){say(lost.join('\n'),null,true);lost=[];showing().forEach(k=>read(k,true))}else say(...last,false,Date.now()-pressed);
+    if(waiting)left();else if(lost.length&&halt){unsent(lost);lost=[];$('msg').hidden=true}else if(lost.length){say(lost.join('\n'),null,true);lost=[];showing().forEach(k=>read(k,true))}else say(...last,false,Date.now()-pressed);
   });
 }
 $('back').onclick=()=>{building=null;shut();draw();if(lang)scrollTo(0,langTop)};$('close').onclick=shut;
@@ -661,7 +685,7 @@ $('view').onclick=e=>{if(e.target.dataset.v){view=e.target.dataset.v;draw();if(v
 $('only').onclick=()=>{only=!only;train('only');draw()};
 $('move').onclick=e=>{const d=+e.target.dataset.d;if(d){today=new Date(today.getFullYear(),today.getMonth(),today.getDate()+d);shut();draw()}};
 // 報告の画面から戻ったら、J列に入った内容を読み直す
-document.addEventListener('visibilitychange',()=>{if(API&&!document.hidden&&token&&got.size)showing().forEach(k=>read(k,true))});
+document.addEventListener('visibilitychange',()=>{if(API&&!document.hidden&&token&&!$('halt').hidden)recheck();else if(API&&!document.hidden&&token&&got.size)showing().forEach(k=>read(k,true))});
 // 1つの区域の表だけを読む。again は、読み直すとき
 async function read(k,again){
   if(k===ALL){await Promise.all(areas.map(a=>read(a.k,again)));return}
@@ -685,22 +709,22 @@ async function read(k,again){
     }
   }
   catch(e){if(t!==token)return;if(!got.has(k)||stale.has(k))failed.add(k);if(!got.size)throw e}
-  finally{reading.delete(k);if(got.size)draw()}
+  finally{reading.delete(k);if(got.size||failed.size&&!$('app').hidden)draw()} // 1つも読めなかったときも、「読めませんでした」を出す
 }
 /* ----- ログイン ----- */
 let how='',gating=false;
-const page=id=>{for(const x of['door','admin','self','cal','app'])$(x).hidden=x!==id;if(id!=='app'){shut();$('msg').hidden=true}};
+const page=id=>{for(const x of['door','halt','admin','self','cal','app'])$(x).hidden=x!==id;if(id!=='app'){shut();$('msg').hidden=true}};
 // 呼び方。性別がまだの人は「さん」。sexOf は、性別の選択を読む。2つ目を渡すと、選び直す
 const titled=x=>x.sex?x.call:x.name+'さん',sexOf=(n,v)=>{const l=[...document.getElementsByName(n)];if(v!==undefined)l.forEach(x=>{x.checked=x.value===v});return l.find(x=>x.checked)?.value||''};
 async function gate(text=''){
   if(gating)return;gating=true;token='';store.set('t','');me=null;got.clear();stale.clear();rooms=[];hist=[];building=null;lang='';page('door');
-  $('doorform').hidden=$('doorretry').hidden=true;$('doorsay').textContent='確かめています…';
+  $('doorform').hidden=$('doorretry').hidden=true;$('doorbooks').replaceChildren();$('doorsay').textContent='確かめています…';
   try{const j=await send({do:'door',i:invite,c:CODE});how=j.how;
     const fresh=how==='new'||how==='first',asks={mail:how==='mail'||how==='first'||how==='new'&&!j.mail,name:how==='first'||how==='new'&&!j.name};$('mailbox').hidden=!asks.mail;$('mailword').textContent=how==='mail'&&CODE?'メールアドレス（前に名前だけで登録した人は、お名前）':'メールアドレス';if(!$('mymail').value)$('mymail').value=store.get('m');
     $('namebox').hidden=!asks.name;$('sexbox').hidden=!(how==='first'||how==='new'&&!j.sex);sexOf('sex','');$('pin2box').hidden=!fresh;$('pinword').textContent=fresh?'暗証番号を決めてください（4桁以上の数字）':'暗証番号';$('pin').autocomplete=fresh?'new-password':'current-password';
     $('doorsay').textContent=(text?text+'\n':'')+({new:`${j.name?j.name+'さん、':''}はじめまして。登録すると使えるようになります。${j.mail?`\nメールアドレス：${j.mail}`:''}`,pin:`${titled(j)}、暗証番号を入れてください。`,mail:'メールアドレスと暗証番号を入れてください。\nはじめての人は、届いた招待のリンクから開いてください。'+(CODE?'':'\nメールアドレスを登録していない人は、ここからは入れません。前に使っていたリンクから開き、「メニュー」でメールアドレスを登録してください。'),first:'まだだれも登録されていません。\n最初に登録した人が、管理する人になります。メールアドレスとお名前を入れ、暗証番号を決めてください。',none:'この画面は、登録した人だけが使えます。\n管理する人から届いた、あなた用の招待のリンクから開いてください。'}[how]);
     $('doorform').hidden=how==='none';$('pin').value=$('pin2').value='';
-  }catch{$('doorsay').textContent='つながりませんでした。電波のよい所で、もう一度つないでください。';$('doorretry').hidden=false}
+  }catch{$('doorsay').textContent='つながりませんでした。電波のよい所で、もう一度つないでください。';$('doorretry').hidden=false;helpbooks($('doorbooks'))}
   gating=false;
 }
 $('doorretry').onclick=()=>gate();
@@ -716,17 +740,60 @@ $('doorform').onsubmit=async e=>{
   catch(x){$('doorsay').textContent=x instanceof TypeError?'電波が届きませんでした。もう一度押してください。':x.message}
   b.disabled=false;
 };
-$('logout').onclick=async()=>{if(waiting){say('書き終わってから、もう一度押してください');return}const t=token;$('logout').disabled=true;await send({do:'logout'}).catch(()=>{});$('logout').disabled=false;if(t===token||!token){got.clear();stale.clear();rooms=[];gate('ログアウトしました')}};
-// 管理する人だけの3つの画面。使う人、使用の記録、区域表のデータ
+$('logout').onclick=async()=>{if(waiting){say('書き終わってから、もう一度押してください');return}const t=token;$('logout').disabled=true;await send({do:'logout'}).catch(()=>{});$('logout').disabled=false;store.set('books','');if(t===token||!token){got.clear();stale.clear();rooms=[];gate('ログアウトしました')}};
+// 緊急で止めているとき。halt は止めている内容、peek は管理する人が中を見ているか。書けなかった記入は、失わないように並べる
+let halt=null,peek=false;
+const books=l=>(l||[]).map(b=>el('a',{href:b.url,target:'_blank',rel:'noopener',textContent:b.name+'をひらく'}));
+// 受け取り口につながらないとき。前に受け取った区域表のリンクを出す
+function helpbooks(at){let l=[];try{l=JSON.parse(store.get('books')||'[]')}catch{}at.replaceChildren(...(l.length?[el('p',{textContent:'急ぐときは、区域表に直接記入してください。'}),el('div',{className:'books'},...books(l))]:[]));return at}
+function halted(h){
+  const was=halt;halt=h;$('haltband').hidden=!h;
+  if(!h){peek=false;if(was&&!$('halt').hidden)setTimeout(()=>{unsent([]);got.clear();stale.clear();rooms=[];hist=[];enter().then(()=>{if(!halt)say('アプリは再開しています')})});return}
+  $('haltwhy').textContent=(h.why?`理由：${h.why}\n`:'')+`止めた日時：${h.at}`;$('haltbooks').replaceChildren(...books(h.books));$('haltadmin').hidden=!me?.admin;
+  if(!peek&&$('halt').hidden&&$('admin').hidden&&$('door').hidden)stopped();
+}
+function stopped(){building=null;menuing=false;$('cover').hidden=true;$('haltsay').textContent='';page('halt');scrollTo(0,0)}
+function unsent(l){
+  if(!l.length){$('haltlost').hidden=true;$('haltlost').replaceChildren();return}
+  if($('haltlost').hidden)$('haltlost').replaceChildren(el('p',{textContent:'まだ入っていない記入があります。次の部屋を、区域表に記入してください。'}));
+  $('haltlost').append(...l.map(t=>el('div',{textContent:t})));$('haltlost').hidden=false;if($('halt').hidden&&$('admin').hidden)stopped();
+}
+async function recheck(){
+  const b=$('haltagain');if(b.disabled)return;b.disabled=true;$('haltsay').textContent='確かめています…';
+  try{know((await send({do:'list',k:real?'real_danchi':'danchi',c:CODE,fast:true},20000)).who);$('haltsay').textContent=halt?'まだ止めています。':''}
+  catch(e){$('haltsay').textContent=e.halt?'まだ止めています。':e.login?'':'確かめられませんでした。電波のよい所で、もう一度押してください。'}
+  b.disabled=false;
+}
+$('haltagain').onclick=recheck;
+$('haltadmin').onclick=()=>{peek=true;$('tohalt').click()};
+// 止める、再開する、知らせる
+function haltview(j,tell){
+  halted(j.halt);$('haltnow').textContent=j.halt?`今：止めています（${j.halt.at}から）${j.halt.why?`\n理由：${j.halt.why}`:''}`:'今：動いています';
+  $('haltform').hidden=!!j.halt;$('haltback').hidden=!j.halt;$('testbox').hidden=!!j.halt||!j.canMail;$('tellbox').hidden=!j.halt&&!tell;$('telltext').textContent=j.text;$('tellmail').hidden=!j.canMail;$('tellmail').dataset.n=j.mails;
+  $('tellwho').textContent=`登録している人は${j.people}人です。${j.canMail?`メールは${j.mails}人に届けられます。届くのが遅れたり、気づかなかったりするので、LINEでも知らせてください。`:'LINEなどで知らせてください。'}`;
+}
+$('tohalt').onclick=async()=>{admin('halt','緊急で止める・再開する');for(const x of['haltform','haltback','tellbox','testbox'])$(x).hidden=true;$('haltreason').value=$('tellsay').textContent='';$('haltnow').textContent='読んでいます…';
+  try{haltview(await send({do:'haltinfo'}))}catch(e){if(!e.login)$('haltnow').textContent='読めませんでした。電波のよい所で、画面を開き直してください。'}};
+const halting=async(b,q,tell)=>{b.disabled=true;peek=true;try{haltview(await send(q),tell);$('tellsay').textContent='';$('tellbox').scrollIntoView({block:'nearest'})}catch(e){if(!e.login)$('haltnow').textContent=(e instanceof TypeError?'電波が届きませんでした。':e.message+'。')+'この画面を開き直して、今の状態を確かめてください。'}b.disabled=false};
+$('haltform').onsubmit=e=>{e.preventDefault();if(waiting){say('書き終わってから、もう一度押してください');return}if(confirm('アプリを止めますか？\nすぐに、全員がアプリから記入できなくなります。'))halting(e.submitter||$('haltform').querySelector('button'),{do:'halt',why:$('haltreason').value})};
+$('resume').onclick=e=>{if(confirm('アプリを再開しますか？\n全員が、またアプリから記入できるようになります。'))halting(e.target,{do:'resume'},true)};
+async function tell(b,test){b.disabled=true;$('tellsay').textContent='送っています…';
+  try{const j=await send({do:'tell',test});const t=test?'自分にメールを送りました。届くか確かめてください。迷惑メールの欄も見てください。':`${j.sent}人にメールを送りました。${j.left.length?`\n送れなかった人：${j.left.join('、')}（${j.why}）`:''}${j.none.length?`\nメールアドレスが未登録の人：${j.none.join('、')}`:''}`;test?say(t):$('tellsay').textContent=(j.sent?'':'メールは送れませんでした。LINEで知らせてください。\n')+t}
+  catch(e){if(!e.login){const t=e instanceof TypeError?'電波が届きませんでした。送れたかどうかは、分かりません。':e.message;test?say(t):$('tellsay').textContent=t}}
+  b.disabled=false}
+$('tellmail').onclick=e=>{if(confirm(`${$('tellmail').dataset.n}人に、すぐメールを送りますか？`))tell(e.target,false)};
+$('telltest').onclick=e=>tell(e.target,true);
+$('tellcopy').onclick=()=>navigator.clipboard.writeText($('telltext').textContent).then(()=>{$('tellsay').textContent='コピーしました。LINEに貼り付けて送ってください。'},()=>{$('tellsay').textContent='コピーできませんでした。下の文を長押しして選んでください。'});
+// 管理する人だけの4つの画面。使う人、使用の記録、区域表のデータ、緊急で止める
 let logs=[];
-function admin(k,name){page('admin');scrollTo(0,0);$('adminname').textContent=name;for(const x of['people','log','data'])$('a-'+x).hidden=x!==k}
+function admin(k,name){page('admin');scrollTo(0,0);$('adminname').textContent=name;for(const x of['people','log','data','halt'])$('a-'+x).hidden=x!==k}
 $('toadmin').onclick=()=>{admin('people','使う人・招待');$('invited').hidden=true;$('invitebox').open=false;$('find').value='';people()};
 $('tolog').onclick=()=>{admin('log','使用の記録');showLog()};
 $('todata').onclick=()=>{admin('data','区域表のデータ');$('recopybox').hidden=$('gobox').hidden=!real||me.live;$('matchbox').hidden=!real;$('nodata').hidden=real;$('matchsay').textContent='';gone(false)};
 // 人が増えても見渡せるように、1人1行に畳む。11人からは、名前でさがす欄も出す
 const sift=()=>{const t=$('find').value.normalize('NFKC').replace(/\s/g,'').toLowerCase();for(const x of $('people').children)x.hidden=!!t&&!x.dataset?.name.includes(t)};
 $('find').oninput=sift;
-$('adminback').onclick=()=>{page('app');draw()};
+$('adminback').onclick=()=>{page('app');if(!got.size)enter();else draw()};
 async function people(){
   if(!$('people').children.length)$('people').textContent='読んでいます…';
   try{const j=await send({do:'people'});
@@ -817,7 +884,7 @@ let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 // 新しい画面が公開されていたら、アドレスを変えずに、自動で読み直す。「ひらく」などを押した直後の読み直しは、iPhoneで真っ白のまま止まったと見られるので（2027年1月2日）、
 // 表紙かログインの画面が出ている間か、一覧や地図で8秒触っていないときに行う。書いている途中、棟や部屋、管理などの画面を開いている間は待つ。読み直しても変わらなかったときだけ、ボタンを出す
-const VERSION='7078063a';
+const VERSION='71b852fe';
 // 画面に出す番号。テストの間は 0.9、本番で使い始めるときに 1.0 にし、その後は機能を変えるたびに上げる。日付は、公開したときに build.py が入れる
 const NUMBER='0.9',BUILT='2027/1/2';
 let next='',touched=Date.now();
@@ -826,7 +893,7 @@ function swap(){
   if(!next||document.hidden||waiting||/INPUT|SELECT|TEXTAREA/.test(document.activeElement?.tagName))return;
   if(sessionStorage.getItem('kuiki-practice-v')===next){$('newer').hidden=false;return}
   const idle=Date.now()-touched>8000;
-  if($('cover').hidden?$('door').hidden?$('app').hidden||building||room||menuing||!idle:$('pin').value:!$('looks').hidden)return;
+  if($('cover').hidden?$('door').hidden?$('halt').hidden?$('app').hidden||building||room||menuing||!idle:!$('haltlost').hidden:$('pin').value:!$('looks').hidden)return;
   sessionStorage.setItem('kuiki-practice-v',next);$('enter').disabled=true;location.reload();
 }
 async function renew(){
@@ -839,7 +906,7 @@ renew();document.addEventListener('visibilitychange',()=>{if(!document.hidden)re
 // ログインしてから、最初の区域を読む
 const REAL=[['danchi','団地'],['auto','オートロック'],['oneroom','ワンルーム'],['ur','UR・一般マンション']].map(([k,n])=>({k:'real_'+k,name:'実データ：'+n}));
 async function enter(){
-  page('app');banner();area=real?REAL[0].k:'danchi';building=null;lang='';
+  page('app');if(halt&&!peek)stopped();banner();area=real?REAL[0].k:'danchi';building=null;lang='';
   areas=real?REAL:DEMO.areas;
   const first=read(area);draw();try{await first}catch{}
 }
