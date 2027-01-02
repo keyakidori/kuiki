@@ -213,7 +213,7 @@ function draw(){const k=kind(),f=fields(),na=!!radio('noaddr');$('addrbox').hidd
 const state=()=>Object.fromEntries([...TEXT.map(n=>[n,$(n).value]),...RADIO.map(n=>[n,radio(n)])]);
 function save(){scope();store('sessionStorage','kuiki-general-draft',JSON.stringify(state()))}
 function load(s){$('target').hidden=true;TEXT.forEach(n=>$(n).value=s[n]||'');RADIO.forEach(n=>setRadio(n,s[n]||''));setRadio('area',AREAS[0][0]);
-  $('date').value||=day(0);$('who').value||=store('localStorage','kuiki-who')||'';$('gpsmsg').textContent=$('photomsg').textContent='';photos=[];drawPhotos();errors({});draw()}
+  $('date').value||=day(0);$('who').value||=store('localStorage','kuiki-who')||'';$('gpsmsg').textContent=$('photomsg').textContent='';photos=[];drawPhotos();errors({});if(!pre.addr&&!radio('area'))setRadio('area',AREAS.at(-1)[0]);draw()}
 
 function values(){const f=fields(),v={};for(const n of f)v[n]=n==='sex'||n==='interest'?radio(n):$(n).value.trim();
   if(kind()?.[3])v.lang=kind()[3];if(known())delete v.loc;
