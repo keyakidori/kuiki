@@ -433,7 +433,7 @@ function draw(){
   const menu=(text,on,onclick)=>{const b=el('button',{type:'button',textContent:text.replace('・','・\u200b'),onclick});b.setAttribute('aria-pressed',on);return b};
   // 「すべて」は、4つの種類をまとめて出す
   $('areas').replaceChildren(menu(ALL,!lang&&area===ALL,()=>{area=ALL;also.clear();building=null;lang='';shut();read(ALL);draw()}),...areas.map(a=>menu(a.name.replace('実データ：',''),!lang&&a.k===area,()=>{area=a.k;also.clear();building=null;lang='';shut();read(area);draw()})),menu('外国語をさがす',!!lang,()=>{lang=ALL;building=null;shut();areas.forEach(a=>read(a.k));draw()}));
-  if(building)train('open');else if(lang)train('lang');else if(view==='map')train('map');
+  if(building)train('open');else if(!lang&&view==='map')train('map');
   if(!me||building)menuing=false;$('tomenu').hidden=!me;$('mebar').hidden=!menuing;$('tomenu').setAttribute('aria-expanded',menuing);$('tomenu').textContent=menuing?'閉じる':'メニュー';$('mename').textContent=me?titled(me):'';$('toself').textContent=me&&!me.mail?'メールアドレスを登録する':me&&!me.sex?'性別を登録する':'自分の登録';$('manbox').hidden=!me?.admin;$('version').textContent=`集合住宅区域 バージョン ${NUMBER}${me?.live?'':'（テスト版）'}\n${BUILT} 更新　${VERSION}`;
   $('areas').hidden=$('top').hidden=!!building;$('buildings').hidden=!!(building||lang);{const o=[...stale].filter(k=>lang||showing().includes(k)),bad=o.filter(k=>failed.has(k)&&!reading.has(k));const slow=o.some(k=>late.has(k));$('oldsay').hidden=!bad.length&&!slow&&!(me?.admin&&o.length);
     $('oldsay').replaceChildren(...(bad.length?['最新を確かめられませんでした。前に読んだ内容を出しています。 ',el('button',{type:'button',textContent:'もう一度確かめる',onclick(){bad.forEach(k=>read(k,true));draw()}})]:[slow?'電波が弱いようです。前に読んだ内容を出しています。最新を確かめています…（このまま使えます）':'前回の内容です。最新に直しています…（このまま使えます）']))}
@@ -693,7 +693,7 @@ function queue(done,undo,job,fail){
 $('back').onclick=()=>{building=null;shut();draw();if(lang)scrollTo(0,langTop)};$('close').onclick=shut;
 $('order').onclick=e=>{if(e.target.dataset.o){order=e.target.dataset.o;draw()}};
 $('view').onclick=e=>{if(e.target.dataset.v){view=e.target.dataset.v;draw();if(view==='map')$('view').scrollIntoView({block:'start'})}};
-$('only').onclick=()=>{only=!only;draw()};
+$('only').onclick=()=>{only=!only;train('only');draw()};
 $('move').onclick=e=>{const d=+e.target.dataset.d;if(d){today=new Date(today.getFullYear(),today.getMonth(),today.getDate()+d);shut();draw()}};
 // 報告の画面から戻ったら、J列に入った内容を読み直す
 document.addEventListener('visibilitychange',()=>{if(API&&!document.hidden&&token&&got.size)showing().forEach(k=>read(k,true))});
@@ -852,7 +852,7 @@ let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 // 新しい画面が公開されていたら、アドレスを変えずに、自動で読み直す。「ひらく」などを押した直後の読み直しは、iPhoneで真っ白のまま止まったと見られるので（2027年1月2日）、
 // 表紙かログインの画面が出ている間か、一覧や地図で8秒触っていないときに行う。書いている途中、棟や部屋、管理などの画面を開いている間は待つ。読み直しても変わらなかったときだけ、ボタンを出す
-const VERSION='6ee123af';
+const VERSION='eb948c44';
 // 画面に出す番号。テストの間は 0.9、本番で使い始めるときに 1.0 にし、その後は機能を変えるたびに上げる。日付は、公開したときに build.py が入れる
 const NUMBER='0.9',BUILT='2027/1/2';
 let next='',touched=Date.now();
@@ -883,7 +883,7 @@ function banner(){
   $('demo').textContent=real&&me?.live?'本番の区域表につながっています。ここに書いた訪問の記録は、そのまま区域表に入ります。':real?'テスト用の画面です。棟と日付は、本番の区域表の写しです。写した後の本番の変更は入りません。ここに書いた訪問の記録も本番には入らないので、実際の奉仕は、今までの区域表に記入してください。「外国語・訪問拒否などを報告する」と「一般区域の報告」だけは、本番に届きます。':'練習用の画面です。部屋はすべて架空です。地図の場所も架空で、代々木公園の中に並べています。'+(API?'練習用のシートにつながっています。':'シートにはつながっていません。書いた内容は、この画面を閉じると消えます。');
 }
 // 練習モード。課題を1つずつ出し、できたら次へ進む。順番どおりでなくてもよい。記録はこの画面の中だけで、閉じると消える
-const LESSON=[['open','一覧から、建物を1つ押してください。'],['会えた','部屋を1つ押して、「会えた」を押してください。'],['undo','間違えたことにします。下に出る「取り消す」を押してください。消えたときは、同じ部屋をもう一度押すと出ます。'],['不在','部屋を1つ押して、「不在」を押してください。'],['redo','今「不在」にした部屋をもう一度押して、「会えた」に変えてください。'],['map','「建物を選ぶ」で戻り、「地図で選ぶ」を押してください。'],['lang','画面を上に戻して、「外国語をさがす」を押してください。']],learned=new Set();
+const LESSON=[['open','一覧から、建物を1つ押してください。'],['会えた','部屋を1つ押して、「会えた」を押してください。'],['undo','間違えたことにします。下に出る「取り消す」を押してください。消えたときは、同じ部屋をもう一度押すと出ます。'],['不在','部屋を1つ押して、「不在」を押してください。'],['redo','今「不在」にした部屋をもう一度押して、「会えた」に変えてください。'],['only','「訪ねる部屋だけ目立たせる」を押してください。先に訪ねたい部屋だけが、濃く残ります。'],['map','画面を上に戻して「建物を選ぶ」で戻り、「地図で選ぶ」を押してください。']],learned=new Set();
 function train(x){
   if(!TRAIN)return;
   if(x)learned.add(x);const n=LESSON.filter(l=>learned.has(l[0])).length,now=LESSON.find(l=>!learned.has(l[0]));
