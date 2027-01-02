@@ -66,8 +66,7 @@ h2{font-size:22px;margin:22px 0 4px}a{color:var(--deep)}
   <p class="box" id="target" hidden></p>
   <p class="h" style="margin:16px 0 0">奉仕中に、外国語を話す方や、拒否の方、注意者に会った場合、速やかにご記入・送信なさってください。</p>
 
-  <div class="box" id="general" hidden><b>一般区域（区域カード）の家を報告します</b>
-    <button type="button" id="tosheet" style="display:block;padding:0;border:0;background:none;font-size:15px;text-decoration:underline">区域表の部屋を報告する方はこちら</button></div>
+  <p class="box" id="general" hidden><b>一般区域（区域カード）の家を報告します</b></p>
   <fieldset class="q" id="q-area"><legend>報告する家の区域<span class="req">必須</span></legend>
     <div class="grid" id="o-area"></div></fieldset>
 
@@ -214,10 +213,10 @@ function draw(){const k=kind(),f=fields(),na=!!radio('noaddr');$('addrbox').hidd
 // 書きかけは、このタブを閉じるまでだけ保持（住人の情報を端末に残さない）
 const state=()=>Object.fromEntries([...TEXT.map(n=>[n,$(n).value]),...RADIO.map(n=>[n,radio(n)])]);
 function save(){scope();store('sessionStorage','kuiki-draft',JSON.stringify(state()))}
-// 部屋番号のリンク以外（LINEのリンクなど）で開いたら、最初から一般区域にして、区域の選択は出さない
-function areaBar(){if(AREAS.length<2)return;if(!pre.addr&&!radio('area'))setRadio('area',AREAS[1][0]);
-  const on=!pre.addr&&radio('area')===AREAS[1][0];$('general').hidden=!on;$('q-area').hidden=on}
-$('tosheet').onclick=()=>{setRadio('area',AREAS[0][0]);areaBar();save();document.querySelector('input[name=area]:checked').focus()};
+// LINEのリンクなどで開いたら、一般区域だけの報告にして、区域の選択は出さない。区域表の部屋は、部屋番号のリンクか「?area=sheet」で開く
+const sheet=q.get('area')==='sheet',general=AREAS.length>1&&!pre.addr&&!sheet;
+function areaBar(){if(general)setRadio('area',AREAS[1][0]);else if(sheet&&!radio('area'))setRadio('area',AREAS[0][0]);
+  if(general){$('general').hidden=false;$('q-area').hidden=true}}
 function load(s){$('target').hidden=true;TEXT.forEach(n=>$(n).value=s[n]||'');RADIO.forEach(n=>setRadio(n,s[n]||''));
   $('date').value||=day(0);$('who').value||=store('localStorage','kuiki-who')||'';$('gpsmsg').textContent=$('photomsg').textContent='';photos=[];drawPhotos();errors({});areaBar();draw()}
 
