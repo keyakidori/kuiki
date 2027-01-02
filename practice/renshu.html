@@ -767,7 +767,7 @@ async function people(){
   try{const j=await send({do:'people'});
     canMail=j.canMail;$('sendmail').hidden=!canMail;$('nomail').hidden=canMail;$('makelink').className=canMail?'':'main';$('peoplen').textContent=`（${j.people.length}人）`;$('findbox').hidden=j.people.length<11;if($('findbox').hidden)$('find').value='';
     $('people').replaceChildren(...j.people.map(p=>{const x=el(p.me?'div':'details',{className:'person'},el(p.me?'div':'summary',{},el('b',{textContent:p.call||p.mail}),`${p.admin?'（管理する人）':''}${p.me?'（自分）':''}`,el('small',{textContent:!p.on?'使えなくしています':!p.ready?'招待中。まだ暗証番号を決めていません':p.last?`最後に使った日：${p.last}`:'登録済み'})),...(p.name&&p.mail?[el('div',{},el('small',{textContent:p.mail}))]:[]),
-      ...(p.me?[]:[el('div',{className:'bar'},...(p.on?[['again','招待を出し直す',`${p.name?titled(p):p.mail+'さん'}の招待を出し直しますか？${canMail&&p.mail?'\n新しい招待メールを送ります。':''}\n今の暗証番号と、ログイン中の端末は使えなくなります。`],['stop','使えなくする',`${p.name?titled(p):p.mail+'さん'}を使えなくしますか？\nすぐにログアウトされます。`]]:[['start','使えるように戻す','']]).map(([d,t,ask])=>el('button',{type:'button',textContent:t,onclick(e){if(!ask||confirm(ask))manage(e.target,{do:d,id:p.id,send:canMail})}})))]));x.dataset.name=((p.call||'')+(p.mail||'')).normalize('NFKC').replace(/\s/g,'').toLowerCase();return x}));sift();
+      ...(p.me?[]:[el('div',{className:'bar'},...(p.on?[['again','招待を出し直す',`${p.name?titled(p):p.mail+'さん'}の招待を出し直しますか？${canMail&&p.mail?'\n新しい招待メールを送ります。':''}\n今の暗証番号と、ログイン中の端末は使えなくなります。`],['stop','使えなくする',`${p.name?titled(p):p.mail+'さん'}を使えなくしますか？\nすぐにログアウトされます。`],p.admin?['lower','管理をやめてもらう',`${p.name?titled(p):p.mail+'さん'}を、ふつうの使う人に戻しますか？\n区域の画面は、今までどおり使えます。`]:['raise','管理する人にする',`${p.name?titled(p):p.mail+'さん'}を、管理する人にしますか？\n人の招待や停止、記録の直し、写し直し、本番への切り替えができるようになります。`]]:[['start','使えるように戻す','']]).map(([d,t,ask])=>el('button',{type:'button',textContent:t,onclick(e){if(!ask||confirm(ask))manage(e.target,{do:d,id:p.id,send:canMail})}})))]));x.dataset.name=((p.call||'')+(p.mail||'')).normalize('NFKC').replace(/\s/g,'').toLowerCase();return x}));sift();
   }catch(e){if(!e.login)$('people').textContent='読めませんでした。画面を開き直してください。'}
 }
 let canMail=false;
@@ -852,7 +852,7 @@ let wide=innerWidth;addEventListener('resize',()=>{if(innerWidth!==wide&&today){
 addEventListener('keydown',e=>{if(e.key==='Escape')shut()});
 // 新しい画面が公開されていたら、アドレスを変えずに、自動で読み直す。「ひらく」などを押した直後の読み直しは、iPhoneで真っ白のまま止まったと見られるので（2027年1月2日）、
 // 表紙かログインの画面が出ている間か、一覧や地図で8秒触っていないときに行う。書いている途中、棟や部屋、管理などの画面を開いている間は待つ。読み直しても変わらなかったときだけ、ボタンを出す
-const VERSION='a512dc88';
+const VERSION='7e82fda7';
 // 画面に出す番号。テストの間は 0.9、本番で使い始めるときに 1.0 にし、その後は機能を変えるたびに上げる。日付は、公開したときに build.py が入れる
 const NUMBER='0.9',BUILT='2027/1/2';
 let next='',touched=Date.now();
